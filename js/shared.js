@@ -3,33 +3,56 @@ import {
   state, GAME_CATEGORIES, escapeText, formatDateTime, fileToDataUrl, fileToText, bindDropZone, openModal, triggerRender
 } from "./store.js";
 
+let chatExpanded = false;
+let chatLimit = 25;
+
 export function renderSharedSpace() {
   const filteredGames = state.selectedGameCategory === "Tất cả"
     ? state.games
     : state.games.filter(g => (g.category || "Khác") === state.selectedGameCategory);
 
+  const visibleMessages = state.messages.slice(0, chatLimit);
+  const hasMoreMessages = state.messages.length > chatLimit;
+
+  setTimeout(() => {
+    const feed = document.getElementById("chat-feed");
+    if (feed) feed.scrollTop = feed.scrollHeight;
+  }, 0);
+
   return `
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col min-h-[580px]">
-        <div class="border-b border-slate-100 pb-3 mb-3 flex items-center justify-between gap-2">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+        <div class="border-b border-slate-100 pb-3 mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-base">Góc tương tác & Gửi bài tập chung</h2>
-            <p class="text-xs text-slate-500">Tin nhắn tự lưu ngày giờ tháng năm • Gửi ảnh, file hoặc giao bài tập tức thì.</p>
+            <p class="text-xs text-slate-500">Tự cuộn xuống tin mới nhất • Gửi ảnh, file hoặc giao bài tập.</p>
           </div>
-          <button onclick="openSendAssignmentToPartnerModal()" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 shrink-0">
-            Giao bài cho đối phương
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleChatHeight()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+              ${chatExpanded ? "Thu gọn khung" : "Mở rộng khung"}
+            </button>
+            <button onclick="openSendAssignmentToPartnerModal()" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700">
+              Giao bài cho đối phương
+            </button>
+          </div>
         </div>
 
-        <div id="chat-feed" class="flex-1 overflow-y-auto custom-scroll space-y-3 pr-1">
-          ${state.messages.length === 0
+        <div id="chat-feed" class="${chatExpanded ? 'h-[560px]' : 'h-[360px]'} overflow-y-auto custom-scroll space-y-2.5 pr-1 transition-all">
+          ${hasMoreMessages ? `
+            <div class="text-center pb-1">
+              <button type="button" onclick="loadMoreChat()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">
+                ↑ Xem thêm tin nhắn cũ hơn (còn ${state.messages.length - chatLimit} tin)
+              </button>
+            </div>
+          ` : ""}
+          ${visibleMessages.length === 0
             ? `<div class="h-full flex items-center justify-center text-xs text-slate-400">Chưa có tin nhắn hay file nào. Hãy bắt đầu trò chuyện!</div>`
-            : [...state.messages].reverse().map(msg => {
+            : [...visibleMessages].reverse().map(msg => {
                 const isNam = msg.sender === "nam";
                 const senderName = isNam ? state.profile.namName : state.profile.ngocName;
                 const timeLabel = formatDateTime(msg.createdAt);
                 return `
-                  <div class="p-3 rounded-2xl ${isNam ? 'bg-sky-50 border border-sky-100' : 'bg-pink-50 border border-pink-100'}">
+                  <div class="p-2.5 rounded-2xl ${isNam ? 'bg-sky-50 border border-sky-100' : 'bg-pink-50 border border-pink-100'}">
                     <div class="flex items-center justify-between gap-2 text-xs mb-1">
                       <div class="flex items-center gap-2 flex-wrap">
                         <span class="font-bold ${isNam ? 'text-sky-700' : 'text-pink-700'}">${escapeText(senderName)}</span>
@@ -38,7 +61,7 @@ export function renderSharedSpace() {
                       <button onclick="deleteDocItem('messages', '${msg.id}')" class="text-[11px] text-slate-400 hover:text-rose-600">Xóa</button>
                     </div>
                     ${msg.text ? `<p class="text-sm text-slate-800 whitespace-pre-line">${escapeText(msg.text)}</p>` : ""}
-                    ${msg.imageData ? `<img src="${msg.imageData}" class="mt-2 max-h-52 rounded-xl border object-contain bg-white" />` : ""}
+                    ${msg.imageData ? `<img src="${msg.imageData}" class="mt-2 max-h-40 rounded-xl border object-contain bg-white" />` : ""}
                     ${msg.fileData ? `<a href="${msg.fileData}" download="${escapeText(msg.fileName || 'file-gui')}" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-white border text-xs font-semibold text-sky-700">Tải file: ${escapeText(msg.fileName || 'Tệp đính kèm')}</a>` : ""}
                   </div>
                 `;
@@ -65,11 +88,11 @@ export function renderSharedSpace() {
         </form>
       </div>
 
-      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col min-h-[580px]">
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
         <div class="border-b border-slate-100 pb-3 mb-3 flex items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-base">Kho Mini-game của 2 bạn</h2>
-            <p class="text-xs text-slate-500">Chia theo danh mục rõ ràng • Chọn hoặc kéo thả file .html để thêm nhanh.</p>
+            <p class="text-xs text-slate-500">Chia theo danh mục rõ ràng • Chọn hoặc kéo thả file .html.</p>
           </div>
           <button onclick="openAddGameModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shrink-0">
             + Thêm game
@@ -83,7 +106,7 @@ export function renderSharedSpace() {
           }).join("")}
         </div>
 
-        <div class="flex-1 overflow-y-auto custom-scroll space-y-2.5">
+        <div class="h-[400px] overflow-y-auto custom-scroll space-y-2.5 pr-1">
           ${filteredGames.length === 0
             ? `<div class="h-full flex flex-col items-center justify-center text-center text-xs text-slate-400 px-4">
                 <p>Chưa có mini-game nào trong mục "${escapeText(state.selectedGameCategory)}".</p>
@@ -111,6 +134,16 @@ export function renderSharedSpace() {
     </div>
   `;
 }
+
+window.toggleChatHeight = () => {
+  chatExpanded = !chatExpanded;
+  triggerRender();
+};
+
+window.loadMoreChat = () => {
+  chatLimit += 25;
+  triggerRender();
+};
 
 window.setGameCategory = (cat) => {
   state.selectedGameCategory = cat;
