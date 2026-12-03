@@ -163,7 +163,7 @@ window.openAddGameModal = () => {
     <div class="mb-4">
       <div class="text-[10px] font-bold tracking-[.18em] text-violet-500">COUPLE STUDY ARCADE</div>
       <h3 class="font-extrabold text-xl mt-1">Thêm mini-game mới</h3>
-      <p class="text-xs text-slate-500 mt-1">Chọn danh mục, tạo câu đố hoặc kéo thả thẳng file .html của bạn vào.</p>
+      <p class="text-xs text-slate-500 mt-1">Chọn file .html (trên điện thoại hoặc máy tính), kéo thả file, hoặc dán mã HTML.</p>
     </div>
     <form id="add-game-form" onsubmit="submitGame(event)" class="space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -201,15 +201,19 @@ window.openAddGameModal = () => {
       </div>
 
       <div id="game-field-embed" class="space-y-3 rounded-2xl border border-violet-100 bg-violet-50/60 p-4">
-        <div id="game-html-drop-zone" class="drop-zone text-xs text-violet-900">
-          <p class="font-bold">Kéo thả file .html vào đây để thêm game ngay</p>
-          <p id="game-html-drop-status" class="text-[11px] text-violet-600 mt-1">Tự động nhận tên game và nội dung mã HTML</p>
+        <div id="game-html-drop-zone" class="drop-zone text-xs text-violet-900 space-y-2">
+          <p class="font-bold">Kéo thả file .html (trên PC) hoặc bấm chọn file bên dưới</p>
+          <label class="inline-block cursor-pointer px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold shadow-xs">
+            Chọn file .html từ thiết bị
+            <input id="game-html-file-input" type="file" accept=".html,.htm,text/html" class="hidden" onchange="handlePickGameHtmlFile(event)" />
+          </label>
+          <p id="game-html-drop-status" class="text-[11px] text-violet-600">Tự động nhận tên game và nội dung mã HTML</p>
         </div>
         <div class="flex items-center justify-between gap-2">
           <label class="text-xs font-bold text-violet-800">MÃ NGUỒN TRÒ CHƠI</label>
           <span class="text-[10px] text-violet-500">HTML · CSS · JavaScript</span>
         </div>
-        <textarea name="htmlCode" rows="10" spellcheck="false" autocomplete="off" placeholder="Kéo file .html vào khung trên hoặc dán mã HTML hoàn chỉnh vào đây..." class="game-code-editor w-full px-3.5 py-3 rounded-xl text-xs"></textarea>
+        <textarea name="htmlCode" rows="10" spellcheck="false" autocomplete="off" placeholder="Chọn file .html ở trên hoặc dán mã HTML hoàn chỉnh vào đây..." class="game-code-editor w-full px-3.5 py-3 rounded-xl text-xs"></textarea>
       </div>
 
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -218,6 +222,35 @@ window.openAddGameModal = () => {
       </div>
     </form>
   `);
+
+  const applyHtmlFile = async (file) => {
+    const htmlContent = await fileToText(file);
+    const form = document.getElementById("add-game-form");
+    if (form) {
+      form.type.value = "embed";
+      window.toggleGameTypeFields("embed");
+      form.htmlCode.value = htmlContent;
+      if (!form.title.value.trim()) {
+        const titleMatch = htmlContent.match(/<title[^>]*>([^<]+)<\/title>/i);
+        form.title.value = (titleMatch?.[1] || file.name.replace(/\.[^/.]+$/, "")).trim();
+      }
+    }
+    const statusEl = document.getElementById("game-html-drop-status");
+    if (statusEl) statusEl.textContent = "Đã nạp file HTML: " + file.name;
+  };
+
+  window.handlePickGameHtmlFile = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      await applyHtmlFile(file);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  bindDropZone("game-html-drop-zone", applyHtmlFile);
+};
 
   bindDropZone("game-html-drop-zone", async (file) => {
     const htmlContent = await fileToText(file);
