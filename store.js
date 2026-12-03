@@ -1,0 +1,237 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+  getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
+  onSnapshot, query, orderBy
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyApS_o4wRBj-bvYVSskcixa8e76VNTH2Rk",
+  authDomain: "couplestudyapp.firebaseapp.com",
+  projectId: "couplestudyapp",
+  storageBucket: "couplestudyapp.firebasestorage.app",
+  messagingSenderId: "830310577607",
+  appId: "1:830310577607:web:3e9aae3246fc658d6515e2"
+};
+
+const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app);
+export { doc, setDoc, addDoc, updateDoc, deleteDoc };
+
+export const GAME_CATEGORIES = ["Giải trí", "Học tập / Ôn bài", "2 người chơi", "Khác"];
+
+export function createDefaultGrid(owner) {
+  const days = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6"];
+  const makeRows = (count) => Array.from({ length: count }, (_, idx) => ({
+    id: `${owner}_r_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+    time: "",
+    cells: Object.fromEntries(days.map(d => [d, ""]))
+  }));
+  return {
+    owner,
+    days,
+    topRows: makeRows(4),
+    bottomRows: makeRows(3)
+  };
+}
+
+export const state = {
+  activeRole: "nam",
+  activeSpace: "chung",
+  selectedGameCategory: "Tất cả",
+  profile: {
+    namName: "CaHeoo",
+    ngocName: "Tiểu•๑miêu❥",
+    namAvatar: "",
+    ngocAvatar: "",
+    namMood: "Đang học bài...",
+    ngocMood: "Sẵn sàng chinh phục điểm cao!",
+    lastPing: null
+  },
+  timeGrids: {
+    nam: createDefaultGrid("nam"),
+    ngoc: createDefaultGrid("ngoc")
+  },
+  schedules: [],
+  assignments: [],
+  mistakes: [],
+  mindmaps: [],
+  models3d: [],
+  messages: [],
+  games: []
+};
+
+let isInitialSnapshot = {
+  schedules: true,
+  assignments: true,
+  mistakes: true,
+  messages: true,
+  games: true
+};
+
+let onStateChangeCallback = null;
+export function setOnStateChange(fn) {
+  onStateChangeCallback = fn;
+}
+
+export function triggerRender() {
+  if (typeof onStateChangeCallback === "function") {
+    onStateChangeCallback();
+  }
+}
+
+export function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+export function formatDateTime(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(d.getHours())}:${pad(d.getMinutes())} • ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+export function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (file.size > 750 * 1024) {
+      reject(new Error("File vượt quá 750KB (giới hạn lưu trực tiếp trên Firestore miễn phí)."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+export function fileToText(file) {
+  return new Promise((resolve, reject) => {
+    if (file.size > 750 * 1024) {
+      reject(new Error("File vượt quá 750KB."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = reject;
+    reader.readAsText(file, "UTF-8");
+  });
+}
+
+export function bindDropZone(elId, onFile) {
+  const zone = document.getElementById(elId);
+  if (!zone) return;
+  ["dragenter", "dragover"].forEach(ev => {
+    zone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.add("drag-over");
+    });
+  });
+  ["dragleave", "drop"].forEach(ev => {
+    zone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.remove("drag-over");
+    });
+  });
+  zone.addEventListener("drop", async (e) => {
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    try {
+      await onFile(file);
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+}
+
+export function openModal(html) {
+  const backdrop = document.getElementById("modal-backdrop");
+  const box = document.getElementById("modal-box");
+  box.innerHTML = html;
+  backdrop.classList.remove("hidden");
+  backdrop.classList.add("flex");
+}
+
+window.closeModal = () => {
+  const backdrop = document.getElementById("modal-backdrop");
+  backdrop.classList.add("hidden");
+  backdrop.classList.remove("flex");
+};
+
+function notifyUser(title, body) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification(title, { body });
+  }
+}
+
+function isUserEditingGrid() {
+  const el = document.activeElement;
+  return Boolean(el && el.classList && el.classList.contains("ttb-cell-input"));
+}
+
+export function initRealtimeListeners() {
+  const dot = document.getElementById("rt-status-dot");
+  const txt = document.getElementById("rt-status-text");
+
+  onSnapshot(doc(db, "couple_study", "profile"), (snap) => {
+    dot.className = "inline-block w-2 h-2 rounded-full bg-emerald-500";
+    txt.textContent = "Realtime đã kết nối";
+    if (snap.exists()) {
+      const prevPing = state.profile.lastPing;
+      state.profile = { ...state.profile, ...snap.data() };
+      triggerRender();
+      if (state.profile.lastPing && state.profile.lastPing.at !== prevPing?.at && state.profile.lastPing.by !== state.activeRole) {
+        notifyUser("Nhắc học từ người thương ♥", state.profile.lastPing.message || "Vào học cùng nhau nhé!");
+      }
+    }
+  }, (err) => {
+    dot.className = "inline-block w-2 h-2 rounded-full bg-rose-500";
+    txt.textContent = "Lỗi kết nối Firestore: " + err.code;
+  });
+
+  ["nam", "ngoc"].forEach((owner) => {
+    onSnapshot(doc(db, "couple_study", `timegrid_${owner}`), (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        const fallback = createDefaultGrid(owner);
+        state.timeGrids[owner] = {
+          owner,
+          days: Array.isArray(data.days) && data.days.length ? data.days : fallback.days,
+          topRows: Array.isArray(data.topRows) && data.topRows.length ? data.topRows : fallback.topRows,
+          bottomRows: Array.isArray(data.bottomRows) ? data.bottomRows : fallback.bottomRows
+        };
+        if (state.activeSpace === owner && !isUserEditingGrid()) {
+          triggerRender();
+        }
+      }
+    });
+  });
+
+  const bindCol = (colName, stateKey, orderField = "createdAt") => {
+    const q = query(collection(db, colName), orderBy(orderField, "desc"));
+    onSnapshot(q, (snap) => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!isInitialSnapshot[stateKey] && list.length > state[stateKey].length) {
+        const newest = list[0];
+        if (newest && newest.owner !== state.activeRole && newest.sender !== state.activeRole) {
+          notifyUser("Cập nhật mới trên Couple Study Hub", `Có mục mới trong ${colName}`);
+        }
+      }
+      isInitialSnapshot[stateKey] = false;
+      state[stateKey] = list;
+      if (!isUserEditingGrid()) {
+        triggerRender();
+      }
+    });
+  };
+
+  bindCol("schedules", "schedules");
+  bindCol("assignments", "assignments");
+  bindCol("mistakes", "mistakes");
+  bindCol("mindmaps", "mindmaps");
+  bindCol("models3d", "models3d");
+  bindCol("messages", "messages");
+  bindCol("games", "games");
+}
