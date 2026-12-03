@@ -69,7 +69,7 @@ export function renderSharedSpace() {
         <div class="border-b border-slate-100 pb-3 mb-3 flex items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-base">Kho Mini-game của 2 bạn</h2>
-            <p class="text-xs text-slate-500">Chia theo danh mục rõ ràng • Kéo thả file .html để thêm nhanh.</p>
+            <p class="text-xs text-slate-500">Chia theo danh mục rõ ràng • Chọn hoặc kéo thả file .html để thêm nhanh.</p>
           </div>
           <button onclick="openAddGameModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shrink-0">
             + Thêm game
@@ -87,7 +87,7 @@ export function renderSharedSpace() {
           ${filteredGames.length === 0
             ? `<div class="h-full flex flex-col items-center justify-center text-center text-xs text-slate-400 px-4">
                 <p>Chưa có mini-game nào trong mục "${escapeText(state.selectedGameCategory)}".</p>
-                <p class="mt-1">Bấm <strong>+ Thêm game</strong> để tạo câu hỏi hoặc kéo thả file <strong>.html</strong> vào.</p>
+                <p class="mt-1">Bấm <strong>+ Thêm game</strong> để tạo câu hỏi hoặc chọn/kéo thả file <strong>.html</strong> vào.</p>
               </div>`
             : filteredGames.map(g => `
                 <div class="p-3.5 rounded-xl border border-slate-200 bg-gradient-to-br from-white to-violet-50/60 flex items-center justify-between gap-3 hover:shadow-md transition">
@@ -250,22 +250,6 @@ window.openAddGameModal = () => {
   };
 
   bindDropZone("game-html-drop-zone", applyHtmlFile);
-};
-
-  bindDropZone("game-html-drop-zone", async (file) => {
-    const htmlContent = await fileToText(file);
-    const form = document.getElementById("add-game-form");
-    if (form) {
-      form.type.value = "embed";
-      window.toggleGameTypeFields("embed");
-      form.htmlCode.value = htmlContent;
-      if (!form.title.value.trim()) {
-        const titleMatch = htmlContent.match(/<title[^>]*>([^<]+)<\/title>/i);
-        form.title.value = (titleMatch?.[1] || file.name.replace(/\.[^/.]+$/, "")).trim();
-      }
-    }
-    document.getElementById("game-html-drop-status").textContent = "Đã nạp file HTML: " + file.name;
-  });
 };
 
 window.toggleGameTypeFields = (val) => {
