@@ -15,7 +15,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
-export { doc, setDoc, addDoc, updateDoc, deleteDoc };
+export { collection, doc, setDoc, addDoc, updateDoc, deleteDoc };
 
 export const GAME_CATEGORIES = ["Giải trí", "Học tập / Ôn bài", "2 người chơi", "Khác"];
 
