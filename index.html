@@ -368,9 +368,9 @@
     import {
       db, doc, setDoc, deleteDoc,
       state, escapeText, fileToDataUrl, openModal, setOnStateChange, initRealtimeListeners
-    } from "./store.js";
-    import { renderPersonalSpace } from "./personal.js";
-    import { renderSharedSpace } from "./shared.js";
+    } from "./js/store.js";
+    import { renderPersonalSpace } from "./js/personal.js";
+    import { renderSharedSpace } from "./js/shared.js";
 
     document.getElementById("modal-backdrop").addEventListener("click", (event) => {
       if (event.target.id === "modal-backdrop") window.closeModal();
