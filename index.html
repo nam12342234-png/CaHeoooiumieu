@@ -28,13 +28,19 @@
       background-attachment: fixed;
     }
     header.sticky {
-      background: rgba(255,255,255,.82) !important;
+      background: rgba(255,255,255,.85) !important;
       border-color: rgba(120, 126, 160, .16) !important;
       box-shadow: 0 8px 28px rgba(45, 48, 88, .055) !important;
       -webkit-backdrop-filter: blur(18px);
       backdrop-filter: blur(18px);
     }
-    header .max-w-7xl { padding-top: .85rem; padding-bottom: .85rem; }
+    header .max-w-7xl { padding-top: .7rem; padding-bottom: .7rem; }
+    header.is-compact .max-w-7xl { padding-top: .35rem; padding-bottom: .35rem; gap: .4rem; }
+    header.is-compact .brand-desc,
+    header.is-compact .role-prefix { display: none; }
+    header.is-compact .brand-badge { width: 1.85rem; height: 1.85rem; font-size: .75rem; border-radius: .65rem; }
+    header.is-compact .brand-title { font-size: .875rem; }
+    header.is-compact button { padding-top: .25rem; padding-bottom: .25rem; font-size: .72rem; }
     header nav, header .bg-slate-100 { border: 1px solid rgba(125, 130, 160, .10); }
     button, input, select, textarea { font: inherit; }
     button { -webkit-tap-highlight-color: transparent; }
@@ -52,13 +58,15 @@
     #app-main .rounded-2xl, section .rounded-2xl { border-radius: 1.25rem; }
     #app-main .bg-white:hover { border-color: rgba(118,103,232,.20) !important; }
     #app-main input:not([type="file"]), #app-main select, #app-main textarea,
-    #modal-box input:not([type="file"]), #modal-box select, #modal-box textarea {
+    #modal-box input:not([type="file"]), #modal-box select, #modal-box textarea,
+    #lock-screen input {
       border-color: rgba(126, 132, 160, .24);
       background-color: #fff;
       transition: border-color .16s ease, box-shadow .16s ease;
     }
     #app-main input:focus, #app-main select:focus, #app-main textarea:focus,
-    #modal-box input:focus, #modal-box select:focus, #modal-box textarea:focus {
+    #modal-box input:focus, #modal-box select:focus, #modal-box textarea:focus,
+    #lock-screen input:focus {
       border-color: #a49aef;
       box-shadow: 0 0 0 4px rgba(118, 103, 232, .10);
       outline: none;
@@ -230,7 +238,7 @@
     .game-player-shell:fullscreen #game-player-frame,
     .game-player-shell.is-fullscreen #game-player-frame { border-radius: 0; }
     @media (max-width: 640px) {
-      header .max-w-7xl { gap: .7rem; }
+      header .max-w-7xl { gap: .6rem; }
       header nav { width: 100%; justify-content: space-between; }
       header nav button { flex: 1; }
       section .bg-white { align-items: flex-start; }
@@ -250,15 +258,77 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+  <!-- Nút bật lại thanh header nếu đang ẩn -->
+  <button id="restore-header-btn" type="button" onclick="cycleHeaderMode('full')" class="hidden fixed top-2.5 right-2.5 z-40 px-2.5 py-1 rounded-full bg-white/90 border border-slate-300 shadow text-[11px] font-bold text-slate-700 hover:bg-white">
+    ▾ Hiện thanh
+  </button>
+
+  <!-- Màn hình khóa khi mới vào web -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-sky-100/95 via-white/95 to-pink-100/95 backdrop-blur-md">
+    <div class="bg-white/95 border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold tracking-[.18em] text-violet-600 uppercase">Couple Study Lock</span>
+          <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Chọn người để mở khóa</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Bấm chọn Cá Heo hoặc Tiểu Miêu rồi nhập mật khẩu.</p>
+        </div>
+        <button type="button" onclick="openPasswordSettingsModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">
+          ⚙ Cài đặt
+        </button>
+      </div>
+
+      <!-- Bước 1: Chọn Cá Heo hoặc Tiểu Miêu -->
+      <div class="grid grid-cols-2 gap-3">
+        <button id="lock-pick-nam" type="button" onclick="selectLockProfile('nam')" class="p-3.5 rounded-2xl border-2 text-left transition">
+          <div class="text-lg">🐬</div>
+          <div id="lock-name-nam" class="font-bold text-sm mt-1">CaHeoo</div>
+          <div class="text-[11px] opacity-75">Cá Heo</div>
+        </button>
+        <button id="lock-pick-ngoc" type="button" onclick="selectLockProfile('ngoc')" class="p-3.5 rounded-2xl border-2 text-left transition">
+          <div class="text-lg">🐱</div>
+          <div id="lock-name-ngoc" class="font-bold text-sm mt-1">Tiểu•๑miêu❥</div>
+          <div class="text-[11px] opacity-75">Tiểu Miêu</div>
+        </button>
+      </div>
+
+      <!-- Bước 2: Nhập mật khẩu sau khi chọn -->
+      <form id="lock-pin-form" onsubmit="handleUnlockSubmit(event)" class="space-y-3">
+        <div>
+          <label id="lock-pin-label" class="block text-xs font-bold text-slate-700 mb-1.5">Nhập mật khẩu của CaHeoo</label>
+          <input id="lock-pin-input" type="password" required placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+        </div>
+        <p id="lock-error-msg" class="hidden text-xs font-semibold text-rose-600"></p>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="lock-forgot-btn" type="button" onclick="toggleRecoveryBox(true)" class="hidden px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+            Quên mật khẩu?
+          </button>
+          <button type="submit" class="ml-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-pink-600 text-white text-sm font-bold shadow">
+            Mở khóa 🔓
+          </button>
+        </div>
+      </form>
+
+      <!-- Khôi phục bằng mật khẩu dễ nhớ khi bấm Quên mật khẩu -->
+      <div id="lock-recovery-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
+        <div class="text-xs font-bold text-amber-900">Khôi phục bằng mật khẩu dễ nhớ</div>
+        <p class="text-[11px] text-amber-800">Nhập mật khẩu dễ nhớ đã cài trong phần Cài đặt để mở khóa vào lại ngay.</p>
+        <div class="flex gap-2">
+          <input id="lock-recovery-input" type="text" placeholder="Nhập mật khẩu dễ nhớ..." class="flex-1 px-3 py-2 rounded-xl border text-xs" />
+          <button type="button" onclick="handleRecoveryUnlock()" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">Vào lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header id="main-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-pink-500 text-white font-bold flex items-center justify-center shadow">
+        <div class="brand-badge w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-pink-500 text-white font-bold flex items-center justify-center shadow">
           CS
         </div>
         <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight">Couple Study Hub</h1>
-          <div class="flex items-center gap-2 text-xs text-slate-500">
+          <h1 class="brand-title font-bold text-base sm:text-lg leading-tight">Couple Study Hub</h1>
+          <div class="brand-desc flex items-center gap-2 text-xs text-slate-500">
             <span id="rt-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="rt-status-text">Đang kết nối Realtime...</span>
           </div>
@@ -266,7 +336,7 @@
       </div>
 
       <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
-        <span class="text-xs text-slate-500 pl-2 hidden sm:inline">Đang là:</span>
+        <span class="role-prefix text-xs text-slate-500 pl-2 hidden sm:inline">Đang là:</span>
         <button id="btn-role-nam" onclick="setActiveRole('nam')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
           CaHeoo
         </button>
@@ -286,6 +356,18 @@
           Góc Ngọc
         </button>
       </nav>
+
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openPasswordSettingsModal()" title="Cài đặt mật khẩu" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+          ⚙ Mật khẩu
+        </button>
+        <button type="button" onclick="lockAppNow()" title="Khóa màn hình" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+          🔒 Khóa
+        </button>
+        <button id="header-size-btn" type="button" onclick="cycleHeaderMode()" title="Thu nhỏ hoặc ẩn thanh trên" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+          Thu nhỏ
+        </button>
+      </div>
     </div>
   </header>
 
@@ -376,6 +458,194 @@
       if (event.target.id === "modal-backdrop") window.closeModal();
     });
 
+    let selectedLockWho = "nam";
+
+    function applyHeaderMode() {
+      const header = document.getElementById("main-header");
+      const restoreBtn = document.getElementById("restore-header-btn");
+      const sizeBtn = document.getElementById("header-size-btn");
+      if (!header) return;
+      header.classList.remove("hidden", "is-compact");
+      if (state.headerMode === "compact") {
+        header.classList.add("is-compact");
+        if (sizeBtn) sizeBtn.textContent = "Ẩn thanh";
+        if (restoreBtn) restoreBtn.classList.add("hidden");
+      } else if (state.headerMode === "hidden") {
+        header.classList.add("hidden");
+        if (restoreBtn) restoreBtn.classList.remove("hidden");
+      } else {
+        if (sizeBtn) sizeBtn.textContent = "Thu nhỏ";
+        if (restoreBtn) restoreBtn.classList.add("hidden");
+      }
+    }
+
+    window.cycleHeaderMode = (forceMode) => {
+      if (forceMode) {
+        state.headerMode = forceMode;
+      } else if (state.headerMode === "full") {
+        state.headerMode = "compact";
+      } else if (state.headerMode === "compact") {
+        state.headerMode = "hidden";
+      } else {
+        state.headerMode = "full";
+      }
+      applyHeaderMode();
+    };
+
+    function renderLockScreen() {
+      const lockEl = document.getElementById("lock-screen");
+      if (!lockEl) return;
+      const isUnlocked = Boolean(state.unlockedSession[selectedLockWho]);
+      if (isUnlocked) {
+        lockEl.classList.add("hidden");
+        return;
+      }
+      lockEl.classList.remove("hidden");
+
+      const namLabel = state.profile.namName || "CaHeoo";
+      const ngocLabel = state.profile.ngocName || "Tiểu•๑miêu❥";
+      document.getElementById("lock-name-nam").textContent = namLabel;
+      document.getElementById("lock-name-ngoc").textContent = ngocLabel;
+
+      const btnNam = document.getElementById("lock-pick-nam");
+      const btnNgoc = document.getElementById("lock-pick-ngoc");
+      btnNam.className = selectedLockWho === "nam"
+        ? "p-3.5 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-950 text-left transition shadow-sm"
+        : "p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition hover:border-slate-300";
+      btnNgoc.className = selectedLockWho === "ngoc"
+        ? "p-3.5 rounded-2xl border-2 border-pink-500 bg-pink-50 text-pink-950 text-left transition shadow-sm"
+        : "p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition hover:border-slate-300";
+
+      const activeDisplayName = selectedLockWho === "nam" ? namLabel : ngocLabel;
+      document.getElementById("lock-pin-label").textContent = `Nhập mật khẩu của ${activeDisplayName}`;
+    }
+
+    window.selectLockProfile = (who) => {
+      selectedLockWho = who;
+      state.activeRole = who;
+      document.getElementById("lock-error-msg").classList.add("hidden");
+      document.getElementById("lock-forgot-btn").classList.add("hidden");
+      document.getElementById("lock-recovery-box").classList.add("hidden");
+      const input = document.getElementById("lock-pin-input");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      renderLockScreen();
+    };
+
+    window.toggleRecoveryBox = (show) => {
+      const box = document.getElementById("lock-recovery-box");
+      if (box) box.classList.toggle("hidden", !show);
+    };
+
+    window.handleUnlockSubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("lock-pin-input");
+      const errMsg = document.getElementById("lock-error-msg");
+      const forgotBtn = document.getElementById("lock-forgot-btn");
+      const entered = (input?.value || "").trim();
+      const expected = selectedLockWho === "nam" ? (state.auth.namPin || "1234") : (state.auth.ngocPin || "1234");
+
+      if (entered === expected) {
+        state.unlockedSession[selectedLockWho] = true;
+        state.activeRole = selectedLockWho;
+        errMsg.classList.add("hidden");
+        forgotBtn.classList.add("hidden");
+        document.getElementById("lock-recovery-box").classList.add("hidden");
+        input.value = "";
+        renderMain();
+      } else {
+        errMsg.textContent = "Mật khẩu không đúng! Bạn có thể bấm Quên mật khẩu để dùng mật khẩu dễ nhớ.";
+        errMsg.classList.remove("hidden");
+        forgotBtn.classList.remove("hidden");
+      }
+    };
+
+    window.handleRecoveryUnlock = () => {
+      const recInput = document.getElementById("lock-recovery-input");
+      const errMsg = document.getElementById("lock-error-msg");
+      const entered = (recInput?.value || "").trim().toLowerCase();
+      const expectedRec = (selectedLockWho === "nam"
+        ? (state.auth.namRecovery || "caheo")
+        : (state.auth.ngocRecovery || "tieumieu")).trim().toLowerCase();
+
+      if (entered && entered === expectedRec) {
+        state.unlockedSession[selectedLockWho] = true;
+        state.activeRole = selectedLockWho;
+        recInput.value = "";
+        errMsg.classList.add("hidden");
+        document.getElementById("lock-recovery-box").classList.add("hidden");
+        renderMain();
+      } else {
+        errMsg.textContent = "Mật khẩu dễ nhớ chưa đúng. Kiểm tra lại trong phần Cài đặt.";
+        errMsg.classList.remove("hidden");
+      }
+    };
+
+    window.lockAppNow = () => {
+      state.unlockedSession.nam = false;
+      state.unlockedSession.ngoc = false;
+      selectedLockWho = state.activeRole || "nam";
+      renderLockScreen();
+    };
+
+    window.openPasswordSettingsModal = () => {
+      openModal(`
+        <h3 class="font-extrabold text-lg mb-1">Cài đặt mật khẩu & Quên mật khẩu</h3>
+        <p class="text-xs text-slate-500 mb-4">Thiết lập mật khẩu đăng nhập và mật khẩu dễ nhớ (dùng khi bấm Quên mật khẩu).</p>
+        <form onsubmit="savePasswordSettings(event)" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2.5">
+            <div class="text-xs font-bold text-sky-900">${escapeText(state.profile.namName || "CaHeoo")} (Cá Heo)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu chính</label>
+                <input name="namPin" required value="${escapeText(state.auth.namPin || "1234")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu dễ nhớ (Quên mật khẩu)</label>
+                <input name="namRecovery" required value="${escapeText(state.auth.namRecovery || "caheo")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-200 space-y-2.5">
+            <div class="text-xs font-bold text-pink-900">${escapeText(state.profile.ngocName || "Tiểu•๑miêu❥")} (Tiểu Miêu)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu chính</label>
+                <input name="ngocPin" required value="${escapeText(state.auth.ngocPin || "1234")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu dễ nhớ (Quên mật khẩu)</label>
+                <input name="ngocRecovery" required value="${escapeText(state.auth.ngocRecovery || "tieumieu")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm">Hủy</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-bold">Lưu cài đặt</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.savePasswordSettings = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const nextAuth = {
+        namPin: (fd.get("namPin") || "").trim() || "1234",
+        namRecovery: (fd.get("namRecovery") || "").trim() || "caheo",
+        ngocPin: (fd.get("ngocPin") || "").trim() || "1234",
+        ngocRecovery: (fd.get("ngocRecovery") || "").trim() || "tieumieu"
+      };
+      state.auth = nextAuth;
+      await setDoc(doc(db, "couple_study", "profile"), { auth: nextAuth }, { merge: true });
+      window.closeModal();
+      renderLockScreen();
+    };
+
     function renderProfile() {
       const defaultNam = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E";
       const defaultNgoc = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E";
@@ -409,6 +679,8 @@
     }
 
     function renderMain() {
+      applyHeaderMode();
+      renderLockScreen();
       renderProfile();
       const main = document.getElementById("app-main");
       if (state.activeSpace === "chung") {
