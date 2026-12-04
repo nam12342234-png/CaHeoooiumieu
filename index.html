@@ -258,12 +258,10 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Nút bật lại thanh header nếu đang ẩn -->
   <button id="restore-header-btn" type="button" onclick="cycleHeaderMode('full')" class="hidden fixed top-2.5 right-2.5 z-40 px-2.5 py-1 rounded-full bg-white/90 border border-slate-300 shadow text-[11px] font-bold text-slate-700 hover:bg-white">
     ▾ Hiện thanh
   </button>
 
-  <!-- Màn hình khóa -->
   <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-sky-100/95 via-white/95 to-pink-100/95 bg-cover bg-center">
     <div id="lock-overlay-dim" class="absolute inset-0 bg-slate-950/35 hidden"></div>
     <div class="relative z-10 bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
@@ -282,7 +280,6 @@
         </div>
       </div>
 
-      <!-- Bước 1: Chọn Cá Heo hoặc Tiểu Miêu + đổi avatar ngay trên khóa -->
       <div class="grid grid-cols-2 gap-3">
         <div id="lock-pick-nam" onclick="selectLockProfile('nam')" class="p-3 rounded-2xl border-2 text-left transition cursor-pointer">
           <div class="flex items-center justify-between gap-2">
@@ -309,7 +306,6 @@
         </div>
       </div>
 
-      <!-- Bước 2: Nhập mật khẩu sau khi chọn -->
       <form id="lock-pin-form" onsubmit="handleUnlockSubmit(event)" class="space-y-3">
         <div>
           <label id="lock-pin-label" class="block text-xs font-bold text-slate-700 mb-1.5">Nhập mật khẩu của CaHeoo</label>
@@ -332,7 +328,6 @@
         </div>
       </form>
 
-      <!-- Khôi phục bằng mật khẩu dễ nhớ khi bấm Quên mật khẩu -->
       <div id="lock-recovery-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
         <div class="text-xs font-bold text-amber-900">Khôi phục bằng mật khẩu dễ nhớ</div>
         <p class="text-[11px] text-amber-800">Nhập mật khẩu dễ nhớ đã cài trong phần Cài đặt mật khẩu để vào lại ngay.</p>
@@ -477,6 +472,7 @@
     } from "./js/store.js";
     import { renderPersonalSpace } from "./js/personal.js";
     import { renderSharedSpace } from "./js/shared.js";
+    import { disposeArena } from "./js/arena.js";
 
     const DEVICE_AUTH_KEY = "couple_hub_saved_role_v1";
     const LOCK_BG_KEY = "couple_hub_lock_bg_v1";
@@ -757,6 +753,7 @@
     }
 
     function renderMain() {
+      disposeArena();
       applyHeaderMode();
       renderLockScreen();
       renderProfile();
