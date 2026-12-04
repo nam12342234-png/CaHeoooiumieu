@@ -39,11 +39,11 @@ export const state = {
   activeSpace: "chung",
   selectedGameCategory: "Tất cả",
   headerMode: "full", // "full" | "compact" | "hidden"
-  auth: {
-    namPin: "1234",
-    ngocPin: "1234",
-    namRecovery: "caheo",
-    ngocRecovery: "tieumieu"
+auth: {
+    namPin: "12052009",
+    ngocPin: "12052009",
+    namRecovery: "12052009",
+    ngocRecovery: "12052009"
   },
   unlockedSession: {
     nam: false,
