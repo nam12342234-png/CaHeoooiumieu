@@ -1,6 +1,6 @@
 import {
   db, collection, addDoc, updateDoc, deleteDoc, doc,
-  state, escapeText, fileToDataUrl, fileToText, bindDropZone, openModal
+  state, escapeText, sanitizeUrl, fileToDataUrl, fileToText, bindDropZone, openModal
 } from "./store.js";
 import { renderTimeGridSection } from "./timegrid.js";
 
@@ -83,19 +83,30 @@ export function renderPersonalSpace(owner) {
             <button onclick="openAddAssignmentModal('${owner}')" class="px-3 py-1.5 rounded-lg bg-${accent}-600 text-white text-xs font-semibold hover:opacity-90">+ Thêm bài tập</button>
           </div>
           ${assignments.length === 0
-            ? `<p class="text-xs text-slate-400 py-6 text-center border border-dashed rounded-xl">Chưa có bài tập hay file nào. Bấm "+ Thêm bài tập" hoặc kéo thả file vào khung thêm.</p>`
-            : `<div class="space-y-2 max-h-72 overflow-y-auto custom-scroll">
-                ${assignments.map(a => `
-                  <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-xs font-semibold text-${accent}-600">${escapeText(a.subject || "Môn học")}</div>
-                      <div class="font-semibold text-sm truncate">${escapeText(a.title)}</div>
-                      ${a.content ? `<p class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">${escapeText(a.content)}</p>` : ""}
-                      ${a.fileData ? `<a href="${a.fileData}" download="${escapeText(a.fileName || 'tai-lieu')}" class="inline-block mt-1.5 text-xs text-sky-600 underline font-medium">Tải file: ${escapeText(a.fileName || 'Tệp đính kèm')}</a>` : ""}
+            ? `<p class="text-xs text-slate-400 py-6 text-center border border-dashed rounded-xl">Chưa có bài tập hay file nào. Bấm "+ Thêm bài tập" để tạo.</p>`
+            : `<div class="space-y-2.5 max-h-80 overflow-y-auto custom-scroll">
+                ${assignments.map(a => {
+                  const cleanLink = sanitizeUrl(a.linkUrl || "");
+                  return `
+                    <div onclick="handleAssignmentCardClick('${a.id}')" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-${accent}-50/50 transition cursor-pointer flex items-start justify-between gap-2">
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-xs font-bold text-${accent}-700">${escapeText(a.subject || "Môn học")}</span>
+                          ${cleanLink ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold">Có link ↗</span>` : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-semibold">Bấm xem chi tiết</span>`}
+                        </div>
+                        <div class="font-bold text-sm text-slate-900 break-words">${escapeText(a.title)}</div>
+                        ${cleanLink ? `<div class="text-xs text-sky-600 underline break-all">${escapeText(cleanLink)}</div>` : ""}
+                        ${a.content ? `<p class="text-xs text-slate-600 line-clamp-2 whitespace-pre-line">${escapeText(a.content)}</p>` : ""}
+                        ${a.fileName ? `<div class="text-[11px] text-indigo-600 font-medium">File: ${escapeText(a.fileName)}</div>` : ""}
+                      </div>
+                      <div class="flex flex-col items-end gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                        ${cleanLink ? `<a href="${escapeText(cleanLink)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700">Mở link</a>` : ""}
+                        <button onclick="openAssignmentDetailModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100">Chi tiết</button>
+                        <button onclick="deleteDocItem('assignments', '${a.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs hover:bg-rose-100">Xóa</button>
+                      </div>
                     </div>
-                    <button onclick="deleteDocItem('assignments', '${a.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-xs shrink-0">Xóa</button>
-                  </div>
-                `).join("")}
+                  `;
+                }).join("")}
               </div>`
           }
         </div>
@@ -136,7 +147,7 @@ export function renderPersonalSpace(owner) {
           <div class="flex items-center justify-between mb-3">
             <div>
               <h3 class="font-bold text-base">Sơ đồ tư duy</h3>
-              <p class="text-xs text-slate-500">Tạo nhánh tư duy hoặc kéo thả file văn bản/ghi chú để nạp nhanh.</p>
+              <p class="text-xs text-slate-500">Tạo nhánh tư duy hoặc mở file từ điện thoại / máy tính.</p>
             </div>
             <button onclick="openAddMindmapModal('${owner}')" class="px-3 py-1.5 rounded-lg bg-${accent}-600 text-white text-xs font-semibold hover:opacity-90">+ Tạo sơ đồ</button>
           </div>
@@ -152,12 +163,12 @@ export function renderPersonalSpace(owner) {
           <div class="flex items-center justify-between mb-3">
             <div>
               <h3 class="font-bold text-base">Mô hình 3D học tập</h3>
-              <p class="text-xs text-slate-500">Dán link hoặc kéo thả file .glb để xoay 360° trực tiếp.</p>
+              <p class="text-xs text-slate-500">Mở file .glb trên điện thoại/máy tính hoặc dán link để xoay 360°.</p>
             </div>
             <button onclick="openAdd3dModal('${owner}')" class="px-3 py-1.5 rounded-lg bg-${accent}-600 text-white text-xs font-semibold hover:opacity-90">+ Thêm mô hình 3D</button>
           </div>
           ${models3d.length === 0
-            ? `<p class="text-xs text-slate-400 py-6 text-center border border-dashed rounded-xl">Chưa có mô hình 3D nào. Thêm link hoặc kéo thả file .glb.</p>`
+            ? `<p class="text-xs text-slate-400 py-6 text-center border border-dashed rounded-xl">Chưa có mô hình 3D nào. Thêm link hoặc chọn file .glb.</p>`
             : `<div class="space-y-3 max-h-80 overflow-y-auto custom-scroll">
                 ${models3d.map(item => `
                   <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
@@ -178,6 +189,50 @@ export function renderPersonalSpace(owner) {
     </div>
   `;
 }
+
+window.handleAssignmentCardClick = (id) => {
+  const a = state.assignments.find(x => x.id === id);
+  if (!a) return;
+  const cleanLink = sanitizeUrl(a.linkUrl || "");
+  if (cleanLink) {
+    window.open(cleanLink, "_blank", "noopener,noreferrer");
+  } else {
+    window.openAssignmentDetailModal(id);
+  }
+};
+
+window.openAssignmentDetailModal = (id) => {
+  const a = state.assignments.find(x => x.id === id);
+  if (!a) return;
+  const cleanLink = sanitizeUrl(a.linkUrl || "");
+  openModal(`
+    <div class="space-y-4">
+      <div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">${escapeText(a.subject || "Môn học")}</span>
+        <h3 class="font-extrabold text-xl mt-2 break-words">${escapeText(a.title)}</h3>
+      </div>
+      ${cleanLink ? `
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-2">
+          <a href="${escapeText(cleanLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-700 underline break-all">${escapeText(cleanLink)}</a>
+          <a href="${escapeText(cleanLink)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold shrink-0">Truy cập link ↗</a>
+        </div>
+      ` : ""}
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="text-xs font-bold text-slate-500 mb-1">Nội dung / Ghi chú</div>
+        <p class="text-sm text-slate-800 whitespace-pre-line break-words">${escapeText(a.content || "Không có ghi chú thêm.")}</p>
+      </div>
+      ${a.fileData ? `
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-indigo-900 truncate">Tệp đính kèm: ${escapeText(a.fileName || "tai-lieu")}</span>
+          <a href="${a.fileData}" download="${escapeText(a.fileName || "tai-lieu")}" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shrink-0">Tải file</a>
+        </div>
+      ` : ""}
+      <div class="flex justify-end pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">Đóng</button>
+      </div>
+    </div>
+  `);
+};
 
 window.toggleScheduleDone = async (id, done) => {
   await updateDoc(doc(db, "schedules", id), { done });
@@ -222,11 +277,15 @@ window.openAddAssignmentModal = (owner) => {
     <form id="assignment-form" onsubmit="submitAssignment(event, '${owner}')" class="space-y-3">
       <input name="subject" required placeholder="Môn học" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <input name="title" required placeholder="Tiêu đề bài tập / tài liệu" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input name="linkUrl" placeholder="Đường link bài tập / tài liệu (tùy chọn — có link sẽ mở link khi bấm)" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <textarea name="content" rows="3" placeholder="Đề bài, lời giải hoặc ghi chú..." class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
-      <div id="assignment-drop-zone" class="drop-zone text-xs text-slate-600">
-        <p class="font-semibold text-violet-700">Kéo thả file hoặc ảnh vào đây (tối đa 750KB)</p>
-        <p id="assignment-drop-status" class="text-[11px] text-slate-400 mt-1">Hoặc chọn file thủ công bên dưới</p>
-        <input type="file" name="file" class="text-xs mt-2" />
+      <div id="assignment-drop-zone" class="drop-zone text-xs text-slate-600 space-y-2">
+        <p class="font-semibold text-violet-700">Mở file từ điện thoại / máy tính hoặc kéo thả (tối đa 750KB)</p>
+        <label class="inline-block cursor-pointer px-3 py-1.5 rounded-lg bg-violet-600 text-white font-semibold">
+          Mở file trên điện thoại / máy tính
+          <input type="file" name="file" class="hidden" onchange="handleAssignmentFilePicked(event)" />
+        </label>
+        <p id="assignment-drop-status" class="text-[11px] text-slate-400">Chưa chọn file nào</p>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm">Hủy</button>
@@ -245,6 +304,18 @@ window.openAddAssignmentModal = (owner) => {
   });
 };
 
+window.handleAssignmentFilePicked = (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  droppedAssignmentFile = file;
+  const form = document.getElementById("assignment-form");
+  if (form && !form.title.value.trim()) {
+    form.title.value = file.name.replace(/\.[^/.]+$/, "");
+  }
+  const st = document.getElementById("assignment-drop-status");
+  if (st) st.textContent = "Đã chọn file: " + file.name;
+};
+
 window.submitAssignment = async (e, owner) => {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -256,6 +327,7 @@ window.submitAssignment = async (e, owner) => {
       owner,
       subject: fd.get("subject"),
       title: fd.get("title"),
+      linkUrl: (fd.get("linkUrl") || "").trim(),
       content: fd.get("content") || "",
       fileName: (file && file.size > 0) ? file.name : "",
       fileData,
@@ -277,11 +349,15 @@ window.openSendAssignmentToPartnerModal = () => {
     <form id="assignment-form" onsubmit="submitAssignment(event, '${targetOwner}')" class="space-y-3">
       <input name="subject" required placeholder="Môn học" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <input name="title" required placeholder="Tên bài tập giao" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input name="linkUrl" placeholder="Đường link bài tập / tài liệu (tùy chọn)" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <textarea name="content" rows="3" placeholder="Nội dung đề bài hoặc dặn dò..." class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
-      <div id="assignment-drop-zone" class="drop-zone text-xs text-slate-600">
-        <p class="font-semibold text-violet-700">Kéo thả file hoặc ảnh bài tập vào đây (tối đa 750KB)</p>
-        <p id="assignment-drop-status" class="text-[11px] text-slate-400 mt-1">Hoặc chọn file thủ công bên dưới</p>
-        <input type="file" name="file" class="text-xs mt-2" />
+      <div id="assignment-drop-zone" class="drop-zone text-xs text-slate-600 space-y-2">
+        <p class="font-semibold text-violet-700">Mở file trên điện thoại / máy tính hoặc kéo thả (tối đa 750KB)</p>
+        <label class="inline-block cursor-pointer px-3 py-1.5 rounded-lg bg-violet-600 text-white font-semibold">
+          Mở file trên điện thoại / máy tính
+          <input type="file" name="file" class="hidden" onchange="handleAssignmentFilePicked(event)" />
+        </label>
+        <p id="assignment-drop-status" class="text-[11px] text-slate-400">Chưa chọn file nào</p>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm">Hủy</button>
@@ -355,8 +431,13 @@ window.openAddMindmapModal = (owner) => {
     <form id="mindmap-form" onsubmit="submitMindmap(event, '${owner}')" class="space-y-3">
       <input name="subject" placeholder="Môn học" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <input name="title" required placeholder="Tên chủ đề sơ đồ" class="w-full px-3 py-2 rounded-xl border text-sm" />
-      <div id="mindmap-drop-zone" class="drop-zone text-xs text-slate-600">
-        <p class="font-semibold text-indigo-700">Kéo thả file .txt / .md vào đây để tự điền các dòng nhánh</p>
+      <div id="mindmap-drop-zone" class="drop-zone text-xs text-slate-600 space-y-2">
+        <p class="font-semibold text-indigo-700">Mở file .txt / .md trên điện thoại / máy tính hoặc kéo thả</p>
+        <label class="inline-block cursor-pointer px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">
+          Mở file trên điện thoại / máy tính
+          <input type="file" accept=".txt,.md,text/plain" class="hidden" onchange="handleMindmapFilePicked(event)" />
+        </label>
+        <p id="mindmap-file-status" class="text-[11px] text-slate-400">Chưa chọn file nào</p>
       </div>
       <textarea name="linesText" rows="6" required placeholder="Dòng 1: Ý trung tâm&#10;Dòng 2: Nhánh 1&#10;Dòng 3: Nhánh 2&#10;Dòng 4: Nhánh 3" class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
       <div class="flex justify-end gap-2">
@@ -365,7 +446,8 @@ window.openAddMindmapModal = (owner) => {
       </div>
     </form>
   `);
-  bindDropZone("mindmap-drop-zone", async (file) => {
+
+  const applyMindmapFile = async (file) => {
     const text = await fileToText(file);
     const form = document.getElementById("mindmap-form");
     if (form) {
@@ -374,7 +456,17 @@ window.openAddMindmapModal = (owner) => {
         form.title.value = file.name.replace(/\.[^/.]+$/, "");
       }
     }
-  });
+    const st = document.getElementById("mindmap-file-status");
+    if (st) st.textContent = "Đã nạp file: " + file.name;
+  };
+
+  window.handleMindmapFilePicked = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try { await applyMindmapFile(file); } catch (err) { alert(err.message); }
+  };
+
+  bindDropZone("mindmap-drop-zone", applyMindmapFile);
 };
 
 window.submitMindmap = async (e, owner) => {
@@ -426,18 +518,23 @@ window.openAdd3dModal = (owner) => {
     <form id="model3d-form" onsubmit="submit3d(event, '${owner}')" class="space-y-3">
       <input name="subject" placeholder="Môn học (VD: Hình học, Hóa học, Sinh học)" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <input name="title" required placeholder="Tên mô hình 3D" class="w-full px-3 py-2 rounded-xl border text-sm" />
-      <div id="model3d-drop-zone" class="drop-zone text-xs text-slate-600">
-        <p class="font-semibold text-sky-700">Kéo thả file .glb vào đây (tối đa 750KB)</p>
-        <p id="model3d-drop-status" class="text-[11px] text-slate-400 mt-1">Hoặc dán link trực tiếp tới file .glb bên dưới</p>
+      <div id="model3d-drop-zone" class="drop-zone text-xs text-slate-600 space-y-2">
+        <p class="font-semibold text-sky-700">Mở file .glb trên điện thoại / máy tính hoặc kéo thả (tối đa 750KB)</p>
+        <label class="inline-block cursor-pointer px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold">
+          Mở file .glb từ thiết bị
+          <input type="file" accept=".glb,model/gltf-binary" class="hidden" onchange="handle3dFilePicked(event)" />
+        </label>
+        <p id="model3d-drop-status" class="text-[11px] text-slate-400">Hoặc dán link trực tiếp tới file .glb bên dưới</p>
       </div>
-      <input name="glbUrl" required placeholder="Link .glb hoặc tự điền khi kéo thả file .glb" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input name="glbUrl" required placeholder="Link .glb hoặc tự điền khi chọn file .glb" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm">Hủy</button>
         <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-semibold">Thêm mô hình</button>
       </div>
     </form>
   `);
-  bindDropZone("model3d-drop-zone", async (file) => {
+
+  const apply3dFile = async (file) => {
     const dataUrl = await fileToDataUrl(file);
     dropped3dDataUrl = dataUrl;
     const form = document.getElementById("model3d-form");
@@ -447,8 +544,17 @@ window.openAdd3dModal = (owner) => {
         form.title.value = file.name.replace(/\.[^/.]+$/, "");
       }
     }
-    document.getElementById("model3d-drop-status").textContent = "Đã nạp file 3D: " + file.name;
-  });
+    const st = document.getElementById("model3d-drop-status");
+    if (st) st.textContent = "Đã nạp file 3D: " + file.name;
+  };
+
+  window.handle3dFilePicked = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try { await apply3dFile(file); } catch (err) { alert(err.message); }
+  };
+
+  bindDropZone("model3d-drop-zone", apply3dFile);
 };
 
 window.submit3d = async (e, owner) => {
