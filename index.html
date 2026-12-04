@@ -59,7 +59,7 @@
     #app-main .bg-white:hover { border-color: rgba(118,103,232,.20) !important; }
     #app-main input:not([type="file"]), #app-main select, #app-main textarea,
     #modal-box input:not([type="file"]), #modal-box select, #modal-box textarea,
-    #lock-screen input {
+    #lock-screen input[type="password"], #lock-screen input[type="text"] {
       border-color: rgba(126, 132, 160, .24);
       background-color: #fff;
       transition: border-color .16s ease, box-shadow .16s ease;
@@ -263,32 +263,50 @@
     ▾ Hiện thanh
   </button>
 
-  <!-- Màn hình khóa khi mới vào web -->
-  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-sky-100/95 via-white/95 to-pink-100/95 backdrop-blur-md">
-    <div class="bg-white/95 border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+  <!-- Màn hình khóa -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-sky-100/95 via-white/95 to-pink-100/95 bg-cover bg-center">
+    <div id="lock-overlay-dim" class="absolute inset-0 bg-slate-950/35 hidden"></div>
+    <div class="relative z-10 bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div>
           <span class="text-[10px] font-extrabold tracking-[.18em] text-violet-600 uppercase">Couple Study Lock</span>
           <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Chọn người để mở khóa</h2>
           <p class="text-xs text-slate-500 mt-0.5">Bấm chọn Cá Heo hoặc Tiểu Miêu rồi nhập mật khẩu.</p>
         </div>
-        <button type="button" onclick="openPasswordSettingsModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">
-          ⚙ Cài đặt
-        </button>
+        <div class="flex flex-col items-end gap-1 shrink-0">
+          <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+            🖼 Đổi nền khóa
+            <input type="file" accept="image/*" class="hidden" onchange="handleLockBgChange(event)" />
+          </label>
+          <button id="reset-lock-bg-btn" type="button" onclick="resetLockBg()" class="hidden text-[10px] text-rose-600 hover:underline">Xóa nền</button>
+        </div>
       </div>
 
-      <!-- Bước 1: Chọn Cá Heo hoặc Tiểu Miêu -->
+      <!-- Bước 1: Chọn Cá Heo hoặc Tiểu Miêu + đổi avatar ngay trên khóa -->
       <div class="grid grid-cols-2 gap-3">
-        <button id="lock-pick-nam" type="button" onclick="selectLockProfile('nam')" class="p-3.5 rounded-2xl border-2 text-left transition">
-          <div class="text-lg">🐬</div>
-          <div id="lock-name-nam" class="font-bold text-sm mt-1">CaHeoo</div>
+        <div id="lock-pick-nam" onclick="selectLockProfile('nam')" class="p-3 rounded-2xl border-2 text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <img id="lock-avatar-nam" src="" class="w-10 h-10 rounded-full object-cover border border-sky-300" />
+            <label onclick="event.stopPropagation()" class="cursor-pointer px-2 py-0.5 rounded-lg bg-white/90 border text-[10px] font-bold text-sky-700 hover:bg-sky-100">
+              Đổi ảnh
+              <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('nam', event)" />
+            </label>
+          </div>
+          <div id="lock-name-nam" class="font-bold text-sm mt-2 truncate">CaHeoo</div>
           <div class="text-[11px] opacity-75">Cá Heo</div>
-        </button>
-        <button id="lock-pick-ngoc" type="button" onclick="selectLockProfile('ngoc')" class="p-3.5 rounded-2xl border-2 text-left transition">
-          <div class="text-lg">🐱</div>
-          <div id="lock-name-ngoc" class="font-bold text-sm mt-1">Tiểu•๑miêu❥</div>
+        </div>
+
+        <div id="lock-pick-ngoc" onclick="selectLockProfile('ngoc')" class="p-3 rounded-2xl border-2 text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <img id="lock-avatar-ngoc" src="" class="w-10 h-10 rounded-full object-cover border border-pink-300" />
+            <label onclick="event.stopPropagation()" class="cursor-pointer px-2 py-0.5 rounded-lg bg-white/90 border text-[10px] font-bold text-pink-700 hover:bg-pink-100">
+              Đổi ảnh
+              <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('ngoc', event)" />
+            </label>
+          </div>
+          <div id="lock-name-ngoc" class="font-bold text-sm mt-2 truncate">Tiểu•๑miêu❥</div>
           <div class="text-[11px] opacity-75">Tiểu Miêu</div>
-        </button>
+        </div>
       </div>
 
       <!-- Bước 2: Nhập mật khẩu sau khi chọn -->
@@ -297,6 +315,12 @@
           <label id="lock-pin-label" class="block text-xs font-bold text-slate-700 mb-1.5">Nhập mật khẩu của CaHeoo</label>
           <input id="lock-pin-input" type="password" required placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
         </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="lock-remember-device" type="checkbox" checked class="rounded border-slate-300 text-violet-600" />
+          <span>Lưu đăng nhập trên 1 thiết bị này</span>
+        </label>
+
         <p id="lock-error-msg" class="hidden text-xs font-semibold text-rose-600"></p>
         <div class="flex items-center justify-between gap-2 pt-1">
           <button id="lock-forgot-btn" type="button" onclick="toggleRecoveryBox(true)" class="hidden px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
@@ -311,7 +335,7 @@
       <!-- Khôi phục bằng mật khẩu dễ nhớ khi bấm Quên mật khẩu -->
       <div id="lock-recovery-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
         <div class="text-xs font-bold text-amber-900">Khôi phục bằng mật khẩu dễ nhớ</div>
-        <p class="text-[11px] text-amber-800">Nhập mật khẩu dễ nhớ đã cài trong phần Cài đặt để mở khóa vào lại ngay.</p>
+        <p class="text-[11px] text-amber-800">Nhập mật khẩu dễ nhớ đã cài trong phần Cài đặt mật khẩu để vào lại ngay.</p>
         <div class="flex gap-2">
           <input id="lock-recovery-input" type="text" placeholder="Nhập mật khẩu dễ nhớ..." class="flex-1 px-3 py-2 rounded-xl border text-xs" />
           <button type="button" onclick="handleRecoveryUnlock()" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">Vào lại</button>
@@ -454,11 +478,52 @@
     import { renderPersonalSpace } from "./js/personal.js";
     import { renderSharedSpace } from "./js/shared.js";
 
+    const DEVICE_AUTH_KEY = "couple_hub_saved_role_v1";
+    const LOCK_BG_KEY = "couple_hub_lock_bg_v1";
+
+    let selectedLockWho = localStorage.getItem(DEVICE_AUTH_KEY) || "nam";
+    if (localStorage.getItem(DEVICE_AUTH_KEY) === "nam" || localStorage.getItem(DEVICE_AUTH_KEY) === "ngoc") {
+      state.unlockedSession[localStorage.getItem(DEVICE_AUTH_KEY)] = true;
+      state.activeRole = localStorage.getItem(DEVICE_AUTH_KEY);
+    }
+
     document.getElementById("modal-backdrop").addEventListener("click", (event) => {
       if (event.target.id === "modal-backdrop") window.closeModal();
     });
 
-    let selectedLockWho = "nam";
+    function applyLockBg() {
+      const lockEl = document.getElementById("lock-screen");
+      const dimEl = document.getElementById("lock-overlay-dim");
+      const resetBtn = document.getElementById("reset-lock-bg-btn");
+      if (!lockEl) return;
+      const bgData = localStorage.getItem(LOCK_BG_KEY) || "";
+      if (bgData) {
+        lockEl.style.backgroundImage = `url("${bgData}")`;
+        dimEl?.classList.remove("hidden");
+        resetBtn?.classList.remove("hidden");
+      } else {
+        lockEl.style.backgroundImage = "";
+        dimEl?.classList.add("hidden");
+        resetBtn?.classList.add("hidden");
+      }
+    }
+
+    window.handleLockBgChange = async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await fileToDataUrl(file);
+        localStorage.setItem(LOCK_BG_KEY, dataUrl);
+        applyLockBg();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.resetLockBg = () => {
+      localStorage.removeItem(LOCK_BG_KEY);
+      applyLockBg();
+    };
 
     function applyHeaderMode() {
       const header = document.getElementById("main-header");
@@ -493,14 +558,20 @@
     };
 
     function renderLockScreen() {
+      applyLockBg();
       const lockEl = document.getElementById("lock-screen");
       if (!lockEl) return;
-      const isUnlocked = Boolean(state.unlockedSession[selectedLockWho]);
-      if (isUnlocked) {
+      if (state.unlockedSession[selectedLockWho]) {
         lockEl.classList.add("hidden");
         return;
       }
       lockEl.classList.remove("hidden");
+
+      const defaultNam = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E";
+      const defaultNgoc = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E";
+
+      document.getElementById("lock-avatar-nam").src = state.profile.namAvatar || defaultNam;
+      document.getElementById("lock-avatar-ngoc").src = state.profile.ngocAvatar || defaultNgoc;
 
       const namLabel = state.profile.namName || "CaHeoo";
       const ngocLabel = state.profile.ngocName || "Tiểu•๑miêu❥";
@@ -510,11 +581,11 @@
       const btnNam = document.getElementById("lock-pick-nam");
       const btnNgoc = document.getElementById("lock-pick-ngoc");
       btnNam.className = selectedLockWho === "nam"
-        ? "p-3.5 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-950 text-left transition shadow-sm"
-        : "p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition hover:border-slate-300";
+        ? "p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-950 text-left transition shadow-sm cursor-pointer"
+        : "p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition hover:border-slate-300 cursor-pointer";
       btnNgoc.className = selectedLockWho === "ngoc"
-        ? "p-3.5 rounded-2xl border-2 border-pink-500 bg-pink-50 text-pink-950 text-left transition shadow-sm"
-        : "p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition hover:border-slate-300";
+        ? "p-3 rounded-2xl border-2 border-pink-500 bg-pink-50 text-pink-950 text-left transition shadow-sm cursor-pointer"
+        : "p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition hover:border-slate-300 cursor-pointer";
 
       const activeDisplayName = selectedLockWho === "nam" ? namLabel : ngocLabel;
       document.getElementById("lock-pin-label").textContent = `Nhập mật khẩu của ${activeDisplayName}`;
@@ -539,22 +610,32 @@
       if (box) box.classList.toggle("hidden", !show);
     };
 
+    function finishUnlock() {
+      const remember = Boolean(document.getElementById("lock-remember-device")?.checked);
+      if (remember) {
+        localStorage.setItem(DEVICE_AUTH_KEY, selectedLockWho);
+      } else {
+        localStorage.removeItem(DEVICE_AUTH_KEY);
+      }
+      state.unlockedSession[selectedLockWho] = true;
+      state.activeRole = selectedLockWho;
+      document.getElementById("lock-error-msg").classList.add("hidden");
+      document.getElementById("lock-forgot-btn").classList.add("hidden");
+      document.getElementById("lock-recovery-box").classList.add("hidden");
+      document.getElementById("lock-pin-input").value = "";
+      renderMain();
+    }
+
     window.handleUnlockSubmit = (e) => {
       e.preventDefault();
       const input = document.getElementById("lock-pin-input");
       const errMsg = document.getElementById("lock-error-msg");
       const forgotBtn = document.getElementById("lock-forgot-btn");
       const entered = (input?.value || "").trim();
-      const expected = selectedLockWho === "nam" ? (state.auth.namPin || "1234") : (state.auth.ngocPin || "1234");
+      const expected = selectedLockWho === "nam" ? (state.auth.namPin || "12052009") : (state.auth.ngocPin || "12052009");
 
       if (entered === expected) {
-        state.unlockedSession[selectedLockWho] = true;
-        state.activeRole = selectedLockWho;
-        errMsg.classList.add("hidden");
-        forgotBtn.classList.add("hidden");
-        document.getElementById("lock-recovery-box").classList.add("hidden");
-        input.value = "";
-        renderMain();
+        finishUnlock();
       } else {
         errMsg.textContent = "Mật khẩu không đúng! Bạn có thể bấm Quên mật khẩu để dùng mật khẩu dễ nhớ.";
         errMsg.classList.remove("hidden");
@@ -567,23 +648,20 @@
       const errMsg = document.getElementById("lock-error-msg");
       const entered = (recInput?.value || "").trim().toLowerCase();
       const expectedRec = (selectedLockWho === "nam"
-        ? (state.auth.namRecovery || "caheo")
-        : (state.auth.ngocRecovery || "tieumieu")).trim().toLowerCase();
+        ? (state.auth.namRecovery || "12052009")
+        : (state.auth.ngocRecovery || "12052009")).trim().toLowerCase();
 
       if (entered && entered === expectedRec) {
-        state.unlockedSession[selectedLockWho] = true;
-        state.activeRole = selectedLockWho;
         recInput.value = "";
-        errMsg.classList.add("hidden");
-        document.getElementById("lock-recovery-box").classList.add("hidden");
-        renderMain();
+        finishUnlock();
       } else {
-        errMsg.textContent = "Mật khẩu dễ nhớ chưa đúng. Kiểm tra lại trong phần Cài đặt.";
+        errMsg.textContent = "Mật khẩu dễ nhớ chưa đúng.";
         errMsg.classList.remove("hidden");
       }
     };
 
     window.lockAppNow = () => {
+      localStorage.removeItem(DEVICE_AUTH_KEY);
       state.unlockedSession.nam = false;
       state.unlockedSession.ngoc = false;
       selectedLockWho = state.activeRole || "nam";
@@ -593,18 +671,18 @@
     window.openPasswordSettingsModal = () => {
       openModal(`
         <h3 class="font-extrabold text-lg mb-1">Cài đặt mật khẩu & Quên mật khẩu</h3>
-        <p class="text-xs text-slate-500 mb-4">Thiết lập mật khẩu đăng nhập và mật khẩu dễ nhớ (dùng khi bấm Quên mật khẩu).</p>
+        <p class="text-xs text-slate-500 mb-4">Đổi mật khẩu chính và mật khẩu dễ nhớ (dùng khi bấm Quên mật khẩu).</p>
         <form onsubmit="savePasswordSettings(event)" class="space-y-4">
           <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2.5">
             <div class="text-xs font-bold text-sky-900">${escapeText(state.profile.namName || "CaHeoo")} (Cá Heo)</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu chính</label>
-                <input name="namPin" required value="${escapeText(state.auth.namPin || "1234")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+                <input name="namPin" required value="${escapeText(state.auth.namPin || "12052009")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu dễ nhớ (Quên mật khẩu)</label>
-                <input name="namRecovery" required value="${escapeText(state.auth.namRecovery || "caheo")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+                <input name="namRecovery" required value="${escapeText(state.auth.namRecovery || "12052009")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
               </div>
             </div>
           </div>
@@ -614,11 +692,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu chính</label>
-                <input name="ngocPin" required value="${escapeText(state.auth.ngocPin || "1234")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+                <input name="ngocPin" required value="${escapeText(state.auth.ngocPin || "12052009")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu dễ nhớ (Quên mật khẩu)</label>
-                <input name="ngocRecovery" required value="${escapeText(state.auth.ngocRecovery || "tieumieu")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+                <input name="ngocRecovery" required value="${escapeText(state.auth.ngocRecovery || "12052009")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
               </div>
             </div>
           </div>
@@ -635,10 +713,10 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const nextAuth = {
-        namPin: (fd.get("namPin") || "").trim() || "1234",
-        namRecovery: (fd.get("namRecovery") || "").trim() || "caheo",
-        ngocPin: (fd.get("ngocPin") || "").trim() || "1234",
-        ngocRecovery: (fd.get("ngocRecovery") || "").trim() || "tieumieu"
+        namPin: (fd.get("namPin") || "").trim() || "12052009",
+        namRecovery: (fd.get("namRecovery") || "").trim() || "12052009",
+        ngocPin: (fd.get("ngocPin") || "").trim() || "12052009",
+        ngocRecovery: (fd.get("ngocRecovery") || "").trim() || "12052009"
       };
       state.auth = nextAuth;
       await setDoc(doc(db, "couple_study", "profile"), { auth: nextAuth }, { merge: true });
