@@ -38,6 +38,17 @@ export const state = {
   activeRole: "nam",
   activeSpace: "chung",
   selectedGameCategory: "Tất cả",
+  headerMode: "full", // "full" | "compact" | "hidden"
+  auth: {
+    namPin: "1234",
+    ngocPin: "1234",
+    namRecovery: "caheo",
+    ngocRecovery: "tieumieu"
+  },
+  unlockedSession: {
+    nam: false,
+    ngoc: false
+  },
   profile: {
     namName: "CaHeoo",
     ngocName: "Tiểu•๑miêu❥",
@@ -83,6 +94,13 @@ export function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
+}
+
+export function sanitizeUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s)) return s;
+  return "https://" + s;
 }
 
 export function formatDateTime(ts) {
@@ -176,19 +194,23 @@ export function initRealtimeListeners() {
   const txt = document.getElementById("rt-status-text");
 
   onSnapshot(doc(db, "couple_study", "profile"), (snap) => {
-    dot.className = "inline-block w-2 h-2 rounded-full bg-emerald-500";
-    txt.textContent = "Realtime đã kết nối";
+    if (dot) dot.className = "inline-block w-2 h-2 rounded-full bg-emerald-500";
+    if (txt) txt.textContent = "Realtime đã kết nối";
     if (snap.exists()) {
+      const data = snap.data();
       const prevPing = state.profile.lastPing;
-      state.profile = { ...state.profile, ...snap.data() };
+      state.profile = { ...state.profile, ...data };
+      if (data.auth) {
+        state.auth = { ...state.auth, ...data.auth };
+      }
       triggerRender();
       if (state.profile.lastPing && state.profile.lastPing.at !== prevPing?.at && state.profile.lastPing.by !== state.activeRole) {
         notifyUser("Nhắc học từ người thương ♥", state.profile.lastPing.message || "Vào học cùng nhau nhé!");
       }
     }
   }, (err) => {
-    dot.className = "inline-block w-2 h-2 rounded-full bg-rose-500";
-    txt.textContent = "Lỗi kết nối Firestore: " + err.code;
+    if (dot) dot.className = "inline-block w-2 h-2 rounded-full bg-rose-500";
+    if (txt) txt.textContent = "Lỗi kết nối Firestore: " + err.code;
   });
 
   ["nam", "ngoc"].forEach((owner) => {
