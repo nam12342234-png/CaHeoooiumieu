@@ -11,7 +11,7 @@
     :root {
       --bg-app: #edf0fb;
       --bg-sidebar: linear-gradient(180deg, #5d54a4 0%, #433d82 52%, #332e69 100%);
-      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-bg: rgba(255, 255, 255, 0.95);
       --card-border: rgba(154, 146, 219, 0.35);
       --text-primary: #25204d;
       --text-secondary: #534c82;
@@ -28,7 +28,7 @@
 
     body.dark-mode {
       --bg-app: #19172e;
-      --card-bg: rgba(35, 32, 64, 0.94);
+      --card-bg: rgba(35, 32, 64, 0.95);
       --card-border: rgba(124, 114, 206, 0.25);
       --text-primary: #f3f2ff;
       --text-secondary: #cbc6f2;
@@ -64,9 +64,6 @@
       z-index: 30;
       transition: width 0.25s ease, padding 0.25s ease;
     }
-
-    .sidebar::-webkit-scrollbar { width: 4px; }
-    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.25); border-radius: 4px; }
 
     .sidebar.collapsed {
       width: 74px;
@@ -118,19 +115,8 @@
       color: #ffffff;
     }
 
-    .nav-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .nav-divider {
-      height: 1px;
-      background: rgba(255, 255, 255, 0.14);
-      margin: 10px 4px;
-      flex-shrink: 0;
-    }
+    .nav-group { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .nav-divider { height: 1px; background: rgba(255, 255, 255, 0.14); margin: 10px 4px; flex-shrink: 0; }
 
     .nav-btn {
       display: flex;
@@ -151,13 +137,7 @@
     }
 
     .nav-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
-
-    .nav-btn.active {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(24, 18, 66, 0.2);
-    }
+    .nav-btn.active { background: rgba(255, 255, 255, 0.22); color: #fff; font-weight: 700; }
 
     .nav-icon {
       width: 26px;
@@ -171,20 +151,9 @@
       flex-shrink: 0;
     }
 
-    .lock-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #ff6b8b;
-      margin-left: auto;
-    }
+    .lock-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff6b8b; margin-left: auto; }
 
-    .sidebar-couple-card {
-      margin-top: auto;
-      padding-top: 14px;
-      text-align: center;
-      flex-shrink: 0;
-    }
+    .sidebar-couple-card { margin-top: auto; padding-top: 14px; text-align: center; flex-shrink: 0; }
 
     .sidebar-couple-img {
       width: 100%;
@@ -198,20 +167,10 @@
       display: block;
     }
 
-    .sidebar-quote {
-      font-size: 12px;
-      font-style: italic;
-      color: #f3efff;
-      line-height: 1.4;
-    }
+    .sidebar-quote { font-size: 12px; font-style: italic; color: #f3efff; line-height: 1.4; }
 
     /* MAIN WRAPPER */
-    .main-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
     /* TOPBAR */
     .topbar {
@@ -247,12 +206,7 @@
       color: var(--text-primary);
     }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .role-pill {
       display: flex;
@@ -330,7 +284,7 @@
       margin: 0 auto;
     }
 
-    /* HERO BANNER (ẢNH CẶP ĐÔI NGỒI BÀN HỌC) */
+    /* HERO BANNER */
     .hero-banner {
       position: relative;
       border-radius: var(--radius-xl);
@@ -367,12 +321,7 @@
       z-index: 2;
     }
 
-    .hero-text {
-      position: relative;
-      z-index: 3;
-      max-width: 520px;
-      color: #ffffff;
-    }
+    .hero-text { position: relative; z-index: 3; max-width: 520px; color: #ffffff; }
 
     .hero-tag {
       display: inline-flex;
@@ -407,12 +356,8 @@
       text-shadow: 0 2px 8px rgba(25, 18, 74, 0.5);
     }
 
-    /* 3-COLUMN COUPLE & STATS ROW (ĐỦ CẢ 2 AVATAR + THỐNG KÊ) */
-    .status-row {
-      display: grid;
-      grid-template-columns: 1.1fr 1.1fr 0.9fr;
-      gap: 16px;
-    }
+    /* 3-COLUMN: AVATAR CAHEOO + AVATAR TIỂU MIÊU + THỐNG KÊ */
+    .status-row { display: grid; grid-template-columns: 1.1fr 1.1fr 0.9fr; gap: 16px; }
 
     .card {
       background: var(--card-bg);
@@ -424,11 +369,7 @@
       overflow: hidden;
     }
 
-    .profile-card {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
+    .profile-card { display: flex; align-items: center; gap: 15px; }
 
     .avatar-ring {
       width: 78px;
@@ -448,6 +389,7 @@
       border-radius: 50%;
       object-fit: cover;
       background: #eef4ff;
+      display: block;
     }
 
     .profile-info { flex: 1; min-width: 0; }
@@ -539,38 +481,11 @@
 
     /* STATS CARD WITH SLEEPING CAT */
     .stats-card { padding-right: 78px; }
+    .stats-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .stats-title { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+    .realtime-badge { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #dcfce7; color: #15803d; }
 
-    .stats-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .stats-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .realtime-badge {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .stat-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12.5px;
-      margin-bottom: 6px;
-      color: var(--text-secondary);
-    }
-
+    .stat-line { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px; color: var(--text-secondary); }
     .stat-val { font-weight: 800; color: var(--text-primary); }
 
     .stats-cat-deco {
@@ -583,6 +498,7 @@
       object-fit: cover;
       border: 2px solid rgba(154, 146, 219, 0.35);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      display: block;
     }
 
     /* BATTLE BANNER */
@@ -665,17 +581,10 @@
 
     .battle-cta-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
 
-    /* MIDDLE 2-COLUMN WORKSPACE */
+    /* WORKSPACE 2 COLUMNS */
     .workspace-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }
 
-    .section-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
+    .section-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .section-title { font-size: 16px; font-weight: 800; color: var(--text-primary); }
     .section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
@@ -764,7 +673,6 @@
       font-size: 14px;
     }
 
-    /* MINI-GAME HUB */
     .add-game-btn {
       border: none;
       background: var(--accent-green);
@@ -792,7 +700,6 @@
     }
 
     .filter-tab.active { background: var(--accent-purple); color: #fff; }
-
     .game-list { display: flex; flex-direction: column; gap: 10px; }
 
     .game-card {
@@ -841,7 +748,6 @@
       cursor: pointer;
     }
 
-    /* BOTTOM ROW */
     .bottom-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
     .quick-tools-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
 
@@ -894,6 +800,7 @@
       object-fit: cover;
       border: 2px solid rgba(255, 255, 255, 0.45);
       z-index: 2;
+      display: block;
     }
 
     .footer {
@@ -907,7 +814,6 @@
       margin-top: auto;
     }
 
-    /* MODALS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -928,12 +834,14 @@
       border-radius: 22px;
       padding: 22px;
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
       box-shadow: 0 20px 50px rgba(18, 14, 52, 0.35);
       color: var(--text-primary);
     }
 
-    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .modal-title { font-size: 18px; font-weight: 800; }
 
     .close-modal {
@@ -957,9 +865,19 @@
       background: rgba(108, 92, 231, 0.05);
     }
 
+    .img-slot-preview {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin: 0 auto 6px;
+      display: block;
+      border: 1px solid var(--card-border);
+    }
+
     .img-slot-item label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--accent-purple);
@@ -1001,7 +919,6 @@
   </style>
 </head>
 <body>
-  <!-- SIDEBAR CƠ ĐỘNG LINH HOẠT & HIỂN THỊ FULL -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-logo">📖</div>
@@ -1055,7 +972,6 @@
     </div>
   </aside>
 
-  <!-- MAIN WRAPPER -->
   <div class="main-wrapper">
     <header class="topbar">
       <div class="search-box">
@@ -1078,7 +994,6 @@
     </header>
 
     <main class="content">
-      <!-- HERO BANNER: ẢNH CẶP ĐÔI NGỒI BÀN HỌC -->
       <section class="hero-banner">
         <img id="imgHeroBanner" class="hero-bg-img" alt="Banner cặp đôi ngồi học bài" />
         <div class="hero-scrim"></div>
@@ -1089,9 +1004,7 @@
         </div>
       </section>
 
-      <!-- 3-COLUMN: AVATAR CAHEOO + AVATAR TIỂU MIÊU + THỐNG KÊ -->
       <section class="status-row">
-        <!-- Card 1: CaHeoo -->
         <div class="card profile-card">
           <div class="avatar-ring ring-blue">
             <img id="imgAvatarNam" alt="Avatar CaHeoo" />
@@ -1109,7 +1022,6 @@
           </div>
         </div>
 
-        <!-- Card 2: Tiểu•๑miêu❥ -->
         <div class="card profile-card">
           <div class="avatar-ring ring-pink">
             <img id="imgAvatarNgoc" alt="Avatar Tiểu•๑miêu❥" />
@@ -1127,7 +1039,6 @@
           </div>
         </div>
 
-        <!-- Card 3: Stats + Sleeping Cat -->
         <div class="card stats-card">
           <div class="stats-header">
             <div class="stats-title">📊 Tổng quan không gian</div>
@@ -1149,7 +1060,6 @@
         </div>
       </section>
 
-      <!-- BATTLE BANNER -->
       <section class="battle-banner">
         <img id="imgBattleTrophy" class="battle-bg-img" alt="Cúp vàng đấu trường" />
         <div class="battle-scrim"></div>
@@ -1164,7 +1074,6 @@
         </div>
       </section>
 
-      <!-- WORKSPACE 2 COLUMNS -->
       <section class="workspace-grid">
         <div class="card">
           <div class="section-header">
@@ -1208,7 +1117,6 @@
         </div>
       </section>
 
-      <!-- BOTTOM ROW -->
       <section class="bottom-grid">
         <div class="card">
           <div class="section-title">🚀 Công cụ nhanh</div>
@@ -1241,44 +1149,49 @@
       <div><strong>Couple Study Hub</strong> • Học tập là hành trình, và chúng ta là đồng đội! ♡</div>
       <div style="display:flex;align-items:center;gap:12px;">
         <button class="chip-btn chip-soft" onclick="toggleDarkMode()">🌙 Sáng / Tối</button>
-        <span>Phiên bản 2.1.0</span>
+        <span>Phiên bản 2.2.0</span>
       </div>
     </footer>
   </div>
 
-  <!-- MODAL GẮN ĐÚNG VỊ TRÍ 5 ẢNH -->
+  <!-- MODAL GẮN ĐÚNG VỊ TRÍ 5 ẢNH (CÓ XEM TRƯỚC + NÉN NHẸ ĐỂ KHÔNG BAO GIỜ LỖI LƯU TRỮ) -->
   <div class="modal-backdrop" id="imageModal">
     <div class="modal-box">
       <div class="modal-header">
         <div class="modal-title">🖼️ Gắn đúng vị trí 5 ảnh của bạn</div>
         <button class="close-modal" onclick="closeModal('imageModal')">✕</button>
       </div>
-      <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.45;">
-        Chọn đúng ảnh tương ứng từng ô bên dưới (hoặc đặt file cùng tên trên GitHub):
+      <p style="font-size:12px;color:var(--text-secondary);line-height:1.45;">
+        Khi bạn chọn ảnh, khung preview bên cạnh sẽ đổi ngay lập tức và tự lưu bền vững trong trình duyệt:
       </p>
       <div class="img-slot-grid">
         <div class="img-slot-item">
-          <label>1. Banner ngang (Cặp đôi ngồi bàn học)</label>
+          <img id="prevHeroBanner" class="img-slot-preview" alt="preview" />
+          <label>1. Banner ngang (Cặp đôi bàn học)</label>
           <input type="file" accept="image/*" onchange="uploadSlotImage(event, 'heroBanner')" />
         </div>
         <div class="img-slot-item">
-          <label>2. Góc trái sidebar (Cặp đôi đứng + mèo)</label>
+          <img id="prevSidebarCouple" class="img-slot-preview" alt="preview" />
+          <label>2. Góc trái sidebar (Cặp đôi đứng)</label>
           <input type="file" accept="image/*" onchange="uploadSlotImage(event, 'sidebarCouple')" />
         </div>
         <div class="img-slot-item">
-          <label>3. Avatar CaHeoo (Cá heo xanh)</label>
+          <img id="prevAvatarNam" class="img-slot-preview" alt="preview" />
+          <label>3. Avatar CaHeoo (Cá heo)</label>
           <input type="file" accept="image/*" onchange="uploadSlotImage(event, 'avatarNam')" />
         </div>
         <div class="img-slot-item">
-          <label>4. Avatar Tiểu•๑miêu❥ & Thống kê (Mèo ngủ)</label>
+          <img id="prevAvatarNgoc" class="img-slot-preview" alt="preview" />
+          <label>4. Avatar Tiểu•๑miêu❥ (Mèo)</label>
           <input type="file" accept="image/*" onchange="uploadSlotImage(event, 'avatarNgoc')" />
         </div>
         <div class="img-slot-item" style="grid-column: span 2;">
+          <img id="prevBattleTrophy" class="img-slot-preview" alt="preview" />
           <label>5. Banner Đấu trường (Cúp vàng)</label>
           <input type="file" accept="image/*" onchange="uploadSlotImage(event, 'battleTrophy')" />
         </div>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
         <button class="chip-btn chip-soft" onclick="resetDefaultArt()">Đặt lại mặc định</button>
         <button class="primary-purple-btn" onclick="closeModal('imageModal')">Hoàn tất</button>
       </div>
@@ -1327,6 +1240,14 @@
       battleTrophy: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 260'><defs><linearGradient id='g5' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#6a5acd'/><stop offset='100%' stop-color='#a29bfe'/></linearGradient></defs><rect width='500' height='260' fill='url(#g5)'/><text x='330' y='155' text-anchor='middle' font-size='110'>🏆</text></svg>`)
     };
 
+    // Biến tạm lưu ảnh trong phiên + đồng bộ vào localStorage
+    let memoryImages = {};
+    try {
+      memoryImages = JSON.parse(localStorage.getItem("csh_images_v3") || "{}");
+    } catch (e) {
+      memoryImages = {};
+    }
+
     let currentRole = "CaHeoo";
     let passcode = localStorage.getItem("csh_pass") || "1205";
     let studyMinutes = parseInt(localStorage.getItem("csh_mins") || "150", 10);
@@ -1352,67 +1273,105 @@
     ];
     let qIndex = 0, scoreNam = 0, scoreNgoc = 0, timerVal = 15, timerInterval = null;
 
-    function applyImages() {
-      const saved = JSON.parse(localStorage.getItem("csh_images_v2") || "{}");
-
-      // 1. Banner ngang (cặp đôi ngồi bàn học)
-      const heroEl = document.getElementById("imgHeroBanner");
-      heroEl.src = saved.heroBanner || "banner.png";
-      heroEl.onerror = function() { this.src = DEFAULT_SVG.heroBanner; };
-
-      // 2. Sidebar góc trái (cặp đôi đứng + mèo)
-      const coupleEl = document.getElementById("imgSidebarCouple");
-      coupleEl.src = saved.sidebarCouple || "couple.png";
-      coupleEl.onerror = function() { this.src = DEFAULT_SVG.sidebarCouple; };
-
-      // 3. Avatar CaHeoo (cá heo)
-      const namEl = document.getElementById("imgAvatarNam");
-      namEl.src = saved.avatarNam || "dolphin-avatar.png";
-      namEl.onerror = function() { this.src = DEFAULT_SVG.avatarNam; };
-
-      // 4. Avatar Tiểu•๑miêu❥ & mèo góc thống kê/quote
-      const ngocSrc = saved.avatarNgoc || "cat.png";
-      const ngocEl = document.getElementById("imgAvatarNgoc");
-      ngocEl.src = ngocSrc;
-      ngocEl.onerror = function() { this.src = DEFAULT_SVG.avatarNgoc; };
-
-      document.getElementById("imgStatsCat").src = ngocSrc;
-      document.getElementById("imgStatsCat").onerror = function() { this.src = DEFAULT_SVG.avatarNgoc; };
-
-      document.getElementById("imgQuoteCat").src = ngocSrc;
-      document.getElementById("imgQuoteCat").onerror = function() { this.src = DEFAULT_SVG.avatarNgoc; };
-
-      // 5. Cúp vàng đấu trường
-      const trophyEl = document.getElementById("imgBattleTrophy");
-      trophyEl.src = saved.battleTrophy || "trophy.png";
-      trophyEl.onerror = function() { this.src = DEFAULT_SVG.battleTrophy; };
+    function getImgSrc(key, localFallbackFile) {
+      if (memoryImages[key]) return memoryImages[key];
+      return localFallbackFile;
     }
 
+    function applyImages() {
+      const heroSrc = getImgSrc("heroBanner", "banner.png");
+      const heroEl = document.getElementById("imgHeroBanner");
+      heroEl.src = heroSrc;
+      heroEl.onerror = function() { if (!memoryImages.heroBanner) this.src = DEFAULT_SVG.heroBanner; };
+      document.getElementById("prevHeroBanner").src = memoryImages.heroBanner || DEFAULT_SVG.heroBanner;
+
+      const coupleSrc = getImgSrc("sidebarCouple", "couple.png");
+      const coupleEl = document.getElementById("imgSidebarCouple");
+      coupleEl.src = coupleSrc;
+      coupleEl.onerror = function() { if (!memoryImages.sidebarCouple) this.src = DEFAULT_SVG.sidebarCouple; };
+      document.getElementById("prevSidebarCouple").src = memoryImages.sidebarCouple || DEFAULT_SVG.sidebarCouple;
+
+      const namSrc = getImgSrc("avatarNam", "dolphin-avatar.png");
+      const namEl = document.getElementById("imgAvatarNam");
+      namEl.src = namSrc;
+      namEl.onerror = function() { if (!memoryImages.avatarNam) this.src = DEFAULT_SVG.avatarNam; };
+      document.getElementById("prevAvatarNam").src = memoryImages.avatarNam || DEFAULT_SVG.avatarNam;
+
+      const ngocSrc = getImgSrc("avatarNgoc", "cat.png");
+      const ngocEl = document.getElementById("imgAvatarNgoc");
+      ngocEl.src = ngocSrc;
+      ngocEl.onerror = function() { if (!memoryImages.avatarNgoc) this.src = DEFAULT_SVG.avatarNgoc; };
+      document.getElementById("prevAvatarNgoc").src = memoryImages.avatarNgoc || DEFAULT_SVG.avatarNgoc;
+
+      const catStatEl = document.getElementById("imgStatsCat");
+      catStatEl.src = ngocSrc;
+      catStatEl.onerror = function() { if (!memoryImages.avatarNgoc) this.src = DEFAULT_SVG.avatarNgoc; };
+
+      const catQuoteEl = document.getElementById("imgQuoteCat");
+      catQuoteEl.src = ngocSrc;
+      catQuoteEl.onerror = function() { if (!memoryImages.avatarNgoc) this.src = DEFAULT_SVG.avatarNgoc; };
+
+      const trophySrc = getImgSrc("battleTrophy", "trophy.png");
+      const trophyEl = document.getElementById("imgBattleTrophy");
+      trophyEl.src = trophySrc;
+      trophyEl.onerror = function() { if (!memoryImages.battleTrophy) this.src = DEFAULT_SVG.battleTrophy; };
+      document.getElementById("prevBattleTrophy").src = memoryImages.battleTrophy || DEFAULT_SVG.battleTrophy;
+    }
+
+    // Nén ảnh qua Canvas để dung lượng nhỏ gọn, lưu ổn định và cập nhật tức thì
     function uploadSlotImage(e, key) {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
+
       const reader = new FileReader();
       reader.onload = function(ev) {
-        const saved = JSON.parse(localStorage.getItem("csh_images_v2") || "{}");
-        saved[key] = ev.target.result;
-        localStorage.setItem("csh_images_v2", JSON.stringify(saved));
-        applyImages();
-        renderMessages();
+        const img = new Image();
+        img.onload = function() {
+          const maxSide = key === "heroBanner" ? 960 : 512;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+
+          memoryImages[key] = compressedDataUrl;
+          try {
+            localStorage.setItem("csh_images_v3", JSON.stringify(memoryImages));
+          } catch (quotaErr) {
+            // Nếu vượt hạn mức localStorage thì vẫn giữ trên memoryImages trong phiên hiện tại
+          }
+
+          applyImages();
+          renderMessages();
+        };
+        img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
     function resetDefaultArt() {
-      localStorage.removeItem("csh_images_v2");
+      memoryImages = {};
+      localStorage.removeItem("csh_images_v3");
       applyImages();
       renderMessages();
     }
 
     function renderMessages(filter = "") {
       const list = document.getElementById("chatList");
-      const saved = JSON.parse(localStorage.getItem("csh_images_v2") || "{}");
-      const avNam = saved.avatarNam || DEFAULT_SVG.avatarNam;
-      const avNgoc = saved.avatarNgoc || DEFAULT_SVG.avatarNgoc;
+      const avNam = memoryImages.avatarNam || "dolphin-avatar.png";
+      const avNgoc = memoryImages.avatarNgoc || "cat.png";
 
       document.getElementById("statMsgCount").innerText = messages.length + " tin";
 
@@ -1420,10 +1379,11 @@
         .filter(m => m.text.toLowerCase().includes(filter.toLowerCase()))
         .map(m => {
           const av = m.sender === "CaHeoo" ? avNam : avNgoc;
+          const fb = m.sender === "CaHeoo" ? DEFAULT_SVG.avatarNam : DEFAULT_SVG.avatarNgoc;
           return `
             <div class="chat-item">
               <div class="chat-left">
-                <img class="chat-avatar" src="${av}" alt="av" />
+                <img class="chat-avatar" src="${av}" onerror="this.src='${fb}'" alt="av" />
                 <div>
                   <div class="chat-meta">${m.sender} <span>${m.time}</span></div>
                   <div class="chat-text">${escapeHtml(m.text)}</div>
@@ -1487,9 +1447,7 @@
       renderGames("all", q);
     }
 
-    function playGame(title) {
-      alert("Đang khởi chạy mini-game: " + title);
-    }
+    function playGame(title) { alert("Đang khởi chạy mini-game: " + title); }
 
     function addNewGame() {
       const title = prompt("Nhập tên Mini-game hoặc bài ôn tập mới:");
