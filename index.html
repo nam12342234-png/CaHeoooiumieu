@@ -7,75 +7,123 @@
   <title>Couple Study Hub — Realtime</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; }
-    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-
     :root {
       color-scheme: light;
-      --hub-ink: #20243a;
-      --hub-line: rgba(117, 126, 159, .16);
-      --hub-shadow: 0 14px 38px rgba(52, 55, 100, .075);
+      --hub-ink: #1e2238;
+      --hub-muted: #646b8a;
+      --hub-primary: #635bff;
+      --hub-pink: #ec4899;
+      --hub-sidebar: linear-gradient(180deg, #322f6e 0%, #433c8c 46%, #564ca8 100%);
+      --hub-card: rgba(255, 255, 255, 0.92);
+      --hub-line: rgba(124, 130, 179, 0.18);
+      --hub-shadow: 0 14px 36px rgba(59, 54, 124, 0.08);
     }
     html { scroll-behavior: smooth; }
     body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
       color: var(--hub-ink);
       background:
-        radial-gradient(ellipse at 8% 0%, rgba(219, 226, 255, .72), transparent 34rem),
-        radial-gradient(ellipse at 96% 12%, rgba(255, 225, 237, .70), transparent 32rem),
-        linear-gradient(180deg, #f7f8ff 0%, #f8f8fc 48%, #fbf8fb 100%);
+        radial-gradient(circle at 15% 6%, rgba(196, 189, 255, 0.55), transparent 34rem),
+        radial-gradient(circle at 90% 10%, rgba(255, 206, 232, 0.55), transparent 32rem),
+        radial-gradient(circle at 82% 85%, rgba(199, 226, 255, 0.5), transparent 30rem),
+        linear-gradient(180deg, #eef0ff 0%, #f5f4ff 52%, #fbf4fa 100%);
       background-attachment: fixed;
     }
-    header.sticky {
-      background: rgba(255,255,255,.85) !important;
-      border-color: rgba(120, 126, 160, .16) !important;
-      box-shadow: 0 8px 28px rgba(45, 48, 88, .055) !important;
-      -webkit-backdrop-filter: blur(18px);
-      backdrop-filter: blur(18px);
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #c5bff2; border-radius: 9999px; }
+    .custom-scroll { scrollbar-color: #c5bff2 transparent; scrollbar-width: thin; }
+
+    /* Sidebar gradient anime-pastel */
+    .hub-sidebar {
+      background: var(--hub-sidebar);
+      box-shadow: 6px 0 32px rgba(38, 33, 94, 0.16);
     }
-    header .max-w-7xl { padding-top: .7rem; padding-bottom: .7rem; }
-    header.is-compact .max-w-7xl { padding-top: .35rem; padding-bottom: .35rem; gap: .4rem; }
-    header.is-compact .brand-desc,
-    header.is-compact .role-prefix { display: none; }
-    header.is-compact .brand-badge { width: 1.85rem; height: 1.85rem; font-size: .75rem; border-radius: .65rem; }
-    header.is-compact .brand-title { font-size: .875rem; }
-    header.is-compact button { padding-top: .25rem; padding-bottom: .25rem; font-size: .72rem; }
-    header nav, header .bg-slate-100 { border: 1px solid rgba(125, 130, 160, .10); }
+    .hub-sidebar.is-compact {
+      width: 5.25rem;
+    }
+    .hub-sidebar.is-compact .sb-hide {
+      display: none !important;
+    }
+    .hub-sidebar.is-compact .sb-item {
+      justify-content: center;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+    .sb-item {
+      transition: all 0.18s ease;
+    }
+    .sb-item.active {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 18px rgba(24, 19, 68, 0.18);
+      color: #ffffff;
+    }
+
+    /* Glass & Soft Cards */
+    .glass-card {
+      background: var(--hub-card);
+      border: 1px solid var(--hub-line);
+      box-shadow: var(--hub-shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .hero-banner {
+      background:
+        radial-gradient(circle at 84% 25%, rgba(255, 211, 236, 0.42), transparent 14rem),
+        radial-gradient(circle at 20% 20%, rgba(165, 180, 252, 0.45), transparent 16rem),
+        linear-gradient(125deg, #5e66e8 0%, #7d6cf0 48%, #a78bfa 100%);
+      box-shadow: 0 18px 40px rgba(94, 91, 212, 0.24);
+    }
+    .battle-banner {
+      background:
+        radial-gradient(circle at 82% 45%, rgba(253, 224, 71, 0.28), transparent 14rem),
+        linear-gradient(120deg, #4b47b8 0%, #6c5ce7 55%, #8b5cf6 100%);
+      box-shadow: 0 16px 36px rgba(91, 79, 207, 0.22);
+    }
+
+    /* Sparkle dots */
+    .sparkle-bg {
+      background-image:
+        radial-gradient(rgba(255,255,255,0.55) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1px);
+      background-size: 38px 38px, 22px 22px;
+      background-position: 0 0, 11px 14px;
+    }
+
     button, input, select, textarea { font: inherit; }
-    button { -webkit-tap-highlight-color: transparent; }
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
-      outline: 3px solid rgba(118, 103, 232, .25);
+    button { -webkit-tap-highlight-color: transparent; transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, opacity .15s ease; }
+    button:active { transform: translateY(1px) scale(.985); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(99, 91, 255, .25);
       outline-offset: 2px;
     }
-    button { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, opacity .16s ease; }
-    button:active { transform: translateY(1px) scale(.985); }
-    #app-main { padding-top: 1.15rem; padding-bottom: 2.5rem; }
+
     #app-main .bg-white, section .bg-white {
       box-shadow: var(--hub-shadow);
       border-color: var(--hub-line) !important;
     }
-    #app-main .rounded-2xl, section .rounded-2xl { border-radius: 1.25rem; }
-    #app-main .bg-white:hover { border-color: rgba(118,103,232,.20) !important; }
+    #app-main .rounded-2xl, section .rounded-2xl { border-radius: 1.35rem; }
     #app-main input:not([type="file"]), #app-main select, #app-main textarea,
     #modal-box input:not([type="file"]), #modal-box select, #modal-box textarea,
     #lock-screen input[type="password"], #lock-screen input[type="text"] {
-      border-color: rgba(126, 132, 160, .24);
+      border-color: rgba(126, 132, 175, .25);
       background-color: #fff;
       transition: border-color .16s ease, box-shadow .16s ease;
     }
     #app-main input:focus, #app-main select:focus, #app-main textarea:focus,
     #modal-box input:focus, #modal-box select:focus, #modal-box textarea:focus,
     #lock-screen input:focus {
-      border-color: #a49aef;
-      box-shadow: 0 0 0 4px rgba(118, 103, 232, .10);
+      border-color: #7c6cf0;
+      box-shadow: 0 0 0 4px rgba(124, 108, 240, .12);
       outline: none;
     }
-    #modal-backdrop { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
-    #modal-box { border: 1px solid rgba(255,255,255,.65); box-shadow: 0 24px 80px rgba(24, 27, 58, .22); }
-    .custom-scroll { scrollbar-color: #c9c5eb transparent; scrollbar-width: thin; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #c9c5eb; }
+    #modal-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    #modal-box { border: 1px solid rgba(255,255,255,.75); box-shadow: 0 24px 80px rgba(32, 28, 78, .24); }
 
+    /* Timetable preserved */
     .ttb-table {
       width: 100%;
       min-width: 680px;
@@ -126,42 +174,17 @@
       background: rgba(215, 236, 217, .25) !important;
     }
 
-    .mood-bubble {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      max-width: 210px;
-      padding: 6px 11px;
-      border-radius: 14px;
-      font-size: 11px;
-      line-height: 1.35;
-      font-weight: 600;
-      box-shadow: 0 6px 18px rgba(32, 36, 58, .08);
-      cursor: pointer;
-    }
-    .mood-bubble::after {
-      content: "";
-      position: absolute;
-      bottom: -5px;
-      left: 14px;
-      width: 10px;
-      height: 10px;
-      transform: rotate(45deg);
-      background: inherit;
-    }
-
     .drop-zone {
       border: 2px dashed rgba(118, 103, 232, .35);
-      background: rgba(248, 247, 255, .75);
-      border-radius: 14px;
-      padding: 14px;
+      background: rgba(248, 247, 255, .85);
+      border-radius: 16px;
+      padding: 16px;
       text-align: center;
       transition: all .16s ease;
     }
     .drop-zone.drag-over {
-      border-color: #7667e8;
-      background: rgba(118, 103, 232, .12);
+      border-color: #635bff;
+      background: rgba(99, 91, 255, .10);
       transform: scale(1.01);
     }
 
@@ -221,7 +244,7 @@
       font-size: 12px;
       font-weight: 750;
     }
-    #game-fullscreen-btn { color: #fff; background: linear-gradient(135deg, #7667e8, #9a70da); box-shadow: 0 5px 14px rgba(118,103,232,.22); }
+    #game-fullscreen-btn { color: #fff; background: linear-gradient(135deg, #635bff, #9a70da); box-shadow: 0 5px 14px rgba(118,103,232,.22); }
     #game-close-btn { color: #555a70; background: #f0f1f7; }
     .game-player-stage { flex: 1 1 auto; min-height: 0; padding: 10px; background: #f1f2f8; }
     #game-player-frame { display: block; width: 100%; height: 100%; min-height: 280px; border: 0; border-radius: 13px; background: #fff; }
@@ -238,14 +261,9 @@
     .game-player-shell:fullscreen #game-player-frame,
     .game-player-shell.is-fullscreen #game-player-frame { border-radius: 0; }
     @media (max-width: 640px) {
-      header .max-w-7xl { gap: .6rem; }
-      header nav { width: 100%; justify-content: space-between; }
-      header nav button { flex: 1; }
-      section .bg-white { align-items: flex-start; }
       .game-player { padding: 0; }
       .game-player-shell { border-radius: 0; }
       .game-player-toolbar { align-items: flex-start; padding: 11px 12px; }
-      .game-player-toolbar p { max-width: 190px; }
       .game-player-actions { gap: 6px; }
       .game-player-actions button { padding: 8px 10px; }
       .game-player-stage { padding: 5px; }
@@ -256,23 +274,20 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col lg:flex-row">
 
-  <button id="restore-header-btn" type="button" onclick="cycleHeaderMode('full')" class="hidden fixed top-2.5 right-2.5 z-40 px-2.5 py-1 rounded-full bg-white/90 border border-slate-300 shadow text-[11px] font-bold text-slate-700 hover:bg-white">
-    ▾ Hiện thanh
-  </button>
-
-  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-sky-100/95 via-white/95 to-pink-100/95 bg-cover bg-center">
+  <!-- LOCK SCREEN (Preserved 100%) -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-indigo-100/95 via-white/95 to-pink-100/95 bg-cover bg-center">
     <div id="lock-overlay-dim" class="absolute inset-0 bg-slate-950/35 hidden"></div>
-    <div class="relative z-10 bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+    <div class="relative z-10 bg-white/95 backdrop-blur-md border border-indigo-100 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="text-[10px] font-extrabold tracking-[.18em] text-violet-600 uppercase">Couple Study Lock</span>
+          <span class="text-[10px] font-extrabold tracking-[.18em] text-indigo-600 uppercase">Couple Study Lock</span>
           <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Chọn người để mở khóa</h2>
           <p class="text-xs text-slate-500 mt-0.5">Bấm chọn Cá Heo hoặc Tiểu Miêu rồi nhập mật khẩu.</p>
         </div>
         <div class="flex flex-col items-end gap-1 shrink-0">
-          <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+          <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">
             🖼 Đổi nền khóa
             <input type="file" accept="image/*" class="hidden" onchange="handleLockBgChange(event)" />
           </label>
@@ -313,7 +328,7 @@
         </div>
 
         <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-          <input id="lock-remember-device" type="checkbox" checked class="rounded border-slate-300 text-violet-600" />
+          <input id="lock-remember-device" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
           <span>Lưu đăng nhập trên 1 thiết bị này</span>
         </label>
 
@@ -322,7 +337,7 @@
           <button id="lock-forgot-btn" type="button" onclick="toggleRecoveryBox(true)" class="hidden px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
             Quên mật khẩu?
           </button>
-          <button type="submit" class="ml-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-pink-600 text-white text-sm font-bold shadow">
+          <button type="submit" class="ml-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-pink-500 text-white text-sm font-bold shadow">
             Mở khóa 🔓
           </button>
         </div>
@@ -339,118 +354,241 @@
     </div>
   </div>
 
-  <header id="main-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="brand-badge w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-pink-500 text-white font-bold flex items-center justify-center shadow">
-          CS
-        </div>
-        <div>
-          <h1 class="brand-title font-bold text-base sm:text-lg leading-tight">Couple Study Hub</h1>
-          <div class="brand-desc flex items-center gap-2 text-xs text-slate-500">
-            <span id="rt-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="rt-status-text">Đang kết nối Realtime...</span>
+  <!-- SIDEBAR (Desktop Left / Mobile Top Drawer) -->
+  <aside id="main-sidebar" class="hub-sidebar text-white w-full lg:w-64 shrink-0 lg:min-h-screen lg:sticky lg:top-0 z-30 flex flex-col justify-between transition-all">
+    <div class="p-4 lg:p-5">
+      <!-- Brand -->
+      <div class="flex items-center justify-between lg:justify-center lg:flex-col gap-2.5 pb-4 lg:pb-6 border-b border-white/10">
+        <div class="flex items-center lg:flex-col gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-400 via-purple-400 to-pink-400 p-0.5 shadow-lg shadow-indigo-950/40">
+            <div class="w-full h-full rounded-[14px] bg-[#2a275e] flex items-center justify-center text-2xl">📖</div>
+          </div>
+          <div class="sb-hide text-left lg:text-center">
+            <h1 class="font-extrabold text-base lg:text-lg tracking-tight leading-tight">Couple<br class="hidden lg:inline" /> Study Hub</h1>
+            <div class="flex items-center lg:justify-center gap-1.5 text-[11px] text-indigo-200 mt-1">
+              <span id="rt-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="rt-status-text">Đang kết nối...</span>
+            </div>
           </div>
         </div>
+
+        <!-- Mobile Quick Action -->
+        <div class="flex items-center gap-1.5 lg:hidden">
+          <button type="button" onclick="openPasswordSettingsModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs" title="Mật khẩu">⚙</button>
+          <button type="button" onclick="lockAppNow()" class="p-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 text-xs" title="Khóa">🔒</button>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
-        <span class="role-prefix text-xs text-slate-500 pl-2 hidden sm:inline">Đang là:</span>
-        <button id="btn-role-nam" onclick="setActiveRole('nam')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-          CaHeoo
+      <!-- Navigation -->
+      <nav class="mt-3 lg:mt-5 grid grid-cols-3 lg:grid-cols-1 gap-1.5">
+        <button id="tab-chung" onclick="setActiveSpace('chung')" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-indigo-400/20 grid place-items-center text-base shrink-0">🏠</span>
+          <span class="sb-hide truncate">Góc Chung</span>
         </button>
-        <button id="btn-role-ngoc" onclick="setActiveRole('ngoc')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-          Tiểu•๑miêu❥
+        <button id="tab-nam" onclick="setActiveSpace('nam')" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-sky-400/20 grid place-items-center text-base shrink-0">🐬</span>
+          <span class="sb-hide truncate">Góc Nam</span>
         </button>
-      </div>
-
-      <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
-        <button id="tab-nam" onclick="setActiveSpace('nam')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
-          Góc Nam
-        </button>
-        <button id="tab-chung" onclick="setActiveSpace('chung')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
-          Góc Chung
-        </button>
-        <button id="tab-ngoc" onclick="setActiveSpace('ngoc')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
-          Góc Ngọc
+        <button id="tab-ngoc" onclick="setActiveSpace('ngoc')" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-pink-400/20 grid place-items-center text-base shrink-0">🐱</span>
+          <span class="sb-hide truncate">Góc Ngọc</span>
         </button>
       </nav>
 
-      <div class="flex items-center gap-1.5">
-        <button type="button" onclick="openPasswordSettingsModal()" title="Cài đặt mật khẩu" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
-          ⚙ Mật khẩu
+      <!-- Divider & System Actions (Desktop) -->
+      <div class="hidden lg:block my-5 border-t border-white/10"></div>
+      <div class="hidden lg:flex flex-col gap-1.5">
+        <button type="button" onclick="openPasswordSettingsModal()" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-white/10 grid place-items-center text-sm shrink-0">⚙️</span>
+          <span class="sb-hide">Mật khẩu</span>
         </button>
-        <button type="button" onclick="lockAppNow()" title="Khóa màn hình" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
-          🔒 Khóa
+        <button type="button" onclick="lockAppNow()" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-indigo-100 hover:bg-rose-500/20">
+          <span class="w-7 h-7 rounded-xl bg-amber-400/20 grid place-items-center text-sm shrink-0">🔒</span>
+          <span class="sb-hide">Khóa</span>
+          <span class="sb-hide ml-auto w-2 h-2 rounded-full bg-rose-400"></span>
         </button>
-        <button id="header-size-btn" type="button" onclick="cycleHeaderMode()" title="Thu nhỏ hoặc ẩn thanh trên" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
-          Thu nhỏ
+        <button id="header-size-btn" type="button" onclick="cycleHeaderMode()" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-white/10 grid place-items-center text-sm shrink-0">↔️</span>
+          <span id="sidebar-toggle-label" class="sb-hide">Thu nhỏ</span>
         </button>
       </div>
     </div>
-  </header>
 
-  <section class="max-w-7xl w-full mx-auto px-4 pt-4">
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
-      <div class="flex flex-wrap items-center gap-6">
-        <div class="flex items-center gap-3">
-          <div class="flex flex-col items-start gap-1.5">
-            <button type="button" onclick="openMoodModal('nam')" title="Bấm để đổi ghi chú tâm trạng của CaHeoo" class="mood-bubble bg-sky-100 text-sky-900 hover:bg-sky-200/80 transition text-left">
-              <span id="mood-nam-text">Đang học bài...</span>
-              <span class="text-[10px] opacity-60">✎</span>
+    <!-- Cute Anime Couple Emblem Card at Bottom of Sidebar -->
+    <div class="sb-hide hidden lg:block p-4">
+      <div class="rounded-3xl bg-gradient-to-b from-white/10 to-white/5 border border-white/15 p-4 text-center relative overflow-hidden">
+        <div class="text-xs text-pink-200 tracking-widest mb-1">♡  ♡  ♡</div>
+        <div class="mx-auto w-20 h-20 rounded-full bg-gradient-to-tr from-sky-400/30 via-indigo-300/30 to-pink-400/30 border border-white/25 flex items-center justify-center shadow-inner">
+          <span class="text-3xl select-none">🐬💞🐱</span>
+        </div>
+        <p class="mt-3 text-xs font-semibold italic text-indigo-100 leading-relaxed">
+          “Học cùng nhau<br/>– Cùng tiến bộ! ♡”
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Top Search & Role Switcher Bar -->
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Search bar -->
+        <div class="relative flex-1 min-w-[200px] max-w-md">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 text-sm">🔍</span>
+          <input id="hub-global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Tìm kiếm nhanh trong không gian học..." class="w-full pl-9 pr-4 py-2.5 rounded-full bg-white/90 border border-indigo-100 text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <!-- Role Switcher + Love Ping -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-white/90 border border-indigo-100 p-1 rounded-full shadow-sm">
+            <span class="text-[11px] text-slate-400 pl-2.5 hidden sm:inline">Đang là:</span>
+            <button id="btn-role-nam" onclick="setActiveRole('nam')" class="px-3 py-1 rounded-full text-xs font-bold transition">
+              CaHeoo
             </button>
-            <label class="group relative cursor-pointer" title="Đổi ảnh đại diện CaHeoo">
-              <img id="avatar-nam" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E" class="w-14 h-14 rounded-full object-cover border-2 border-sky-400" />
-              <span class="absolute inset-0 rounded-full bg-black/40 text-white text-[10px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition">Đổi ảnh</span>
-              <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('nam', event)" />
-            </label>
+            <button id="btn-role-ngoc" onclick="setActiveRole('ngoc')" class="px-3 py-1 rounded-full text-xs font-bold transition">
+              Tiểu•๑miêu❥
+            </button>
           </div>
+          <button onclick="sendLovePing()" title="Gửi tim nhắc học" class="w-9 h-9 rounded-full bg-white/90 border border-pink-100 text-rose-500 hover:bg-rose-50 shadow-sm grid place-items-center text-sm">
+            ♥
+          </button>
+          <button onclick="requestNotifPermission()" title="Bật thông báo" class="w-9 h-9 rounded-full bg-white/90 border border-indigo-100 text-indigo-600 hover:bg-indigo-50 shadow-sm grid place-items-center text-sm">
+            🔔
+          </button>
+        </div>
+      </div>
+    </div>
 
-          <div>
+    <!-- Hero Banner + Couple Status Bento -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 space-y-4">
+      <!-- Hero Banner -->
+      <div class="hero-banner sparkle-bg rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="relative z-10 text-center md:text-left max-w-xl">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold tracking-wider mb-2">
+            ✨ KHÔNG GIAN HỌC TẬP & ĐỐI ĐẦU REALTIME
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-sm">
+            Couple Study Hub
+          </h2>
+          <p class="text-xs sm:text-sm text-indigo-100 mt-1.5 font-medium">
+            Học tập hiệu quả — Cùng nhau vươn xa!
+          </p>
+        </div>
+        <!-- Cute Mascot Illustration Badge -->
+        <div class="relative z-10 flex items-center gap-3 bg-white/15 border border-white/25 backdrop-blur-md px-5 py-3 rounded-2xl shadow-lg">
+          <div class="text-3xl sm:text-4xl select-none">🧑‍💻</div>
+          <div class="text-center">
+            <div class="text-xs font-extrabold text-amber-200">CaHeoo ♥ Tiểu Miêu</div>
+            <div class="text-[11px] text-white/85 mt-0.5">Đồng bộ tức thì 2 thiết bị</div>
+          </div>
+          <div class="text-3xl sm:text-4xl select-none">👩‍💻</div>
+        </div>
+      </div>
+
+      <!-- 3-Column Couple Profile & Quick Stats Bento -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Card 1: Nam Mood & Avatar -->
+        <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex items-center gap-3.5">
+          <label class="group relative cursor-pointer shrink-0" title="Đổi ảnh đại diện CaHeoo">
+            <img id="avatar-nam" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-sky-400 shadow-sm" />
+            <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"></span>
+            <span class="absolute inset-0 rounded-full bg-black/40 text-white text-[10px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition">Đổi ảnh</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('nam', event)" />
+          </label>
+          <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
-              <span id="name-nam" class="font-bold text-sky-600 text-sm sm:text-base">CaHeoo</span>
-              <span class="text-rose-400 text-sm">♥</span>
-              <span id="name-ngoc" class="font-bold text-pink-600 text-sm sm:text-base">Tiểu•๑miêu❥</span>
+              <span id="name-nam" class="font-extrabold text-slate-900 text-base truncate">CaHeoo</span>
+              <button type="button" onclick="openMoodModal('nam')" class="text-slate-400 hover:text-indigo-600 text-xs" title="Sửa tâm trạng">✎</button>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">Bấm bong bóng ghi chú để cập nhật tâm trạng • Tự động đồng bộ 2 máy</p>
+            <p id="mood-nam-text" onclick="openMoodModal('nam')" class="text-xs text-slate-600 mt-1 line-clamp-2 cursor-pointer hover:text-indigo-700">“Đang học bài...”</p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <button type="button" onclick="openMoodModal('nam')" class="px-2.5 py-1 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200/70 text-[11px] font-semibold">
+                ♥ Đổi tâm trạng
+              </button>
+              <button type="button" onclick="sendLovePing()" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 text-[11px] font-semibold">
+                ♥ Gửi tim nhắc học
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-col items-start gap-1.5">
-          <button type="button" onclick="openMoodModal('ngoc')" title="Bấm để đổi ghi chú tâm trạng của Tiểu•๑miêu❥" class="mood-bubble bg-pink-100 text-pink-900 hover:bg-pink-200/80 transition text-left">
-            <span id="mood-ngoc-text">Sẵn sàng chinh phục điểm cao!</span>
-            <span class="text-[10px] opacity-60">✎</span>
-          </button>
-          <label class="group relative cursor-pointer" title="Đổi ảnh đại diện Tiểu•๑miêu❥">
-            <img id="avatar-ngoc" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E" class="w-14 h-14 rounded-full object-cover border-2 border-pink-400" />
+        <!-- Card 2: Ngoc Mood & Avatar + Sync Status -->
+        <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex items-center gap-3.5">
+          <label class="group relative cursor-pointer shrink-0" title="Đổi ảnh đại diện Tiểu•๑miêu❥">
+            <img id="avatar-ngoc" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-pink-400 shadow-sm" />
+            <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"></span>
             <span class="absolute inset-0 rounded-full bg-black/40 text-white text-[10px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition">Đổi ảnh</span>
             <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('ngoc', event)" />
           </label>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-amber-500 text-xs">👑</span>
+              <span id="name-ngoc" class="font-extrabold text-pink-600 text-base truncate">Tiểu•๑miêu❥</span>
+              <button type="button" onclick="openMoodModal('ngoc')" class="text-slate-400 hover:text-pink-600 text-xs" title="Sửa tâm trạng">✎</button>
+            </div>
+            <p id="mood-ngoc-text" onclick="openMoodModal('ngoc')" class="text-xs text-slate-600 mt-1 line-clamp-2 cursor-pointer hover:text-pink-700">“Sẵn sàng chinh phục điểm cao!”</p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <button type="button" onclick="openMoodModal('ngoc')" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-[11px] font-semibold">
+                ✎ Cập nhật ghi chú
+              </button>
+              <button type="button" onclick="requestNotifPermission()" class="px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-xs">
+                🔔 Bật thông báo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Live Hub Stats -->
+        <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">📊 Tổng quan không gian</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Realtime</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 flex items-center gap-1.5">💬 Tin nhắn chung</span>
+              <span id="stat-msg-count" class="font-extrabold text-slate-800">0 tin</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 flex items-center gap-1.5">🎮 Kho Mini-game</span>
+              <span id="stat-game-count" class="font-extrabold text-indigo-600">0 trò chơi</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 flex items-center gap-1.5">✅ Nhiệm vụ đã tạo</span>
+              <span id="stat-task-count" class="font-extrabold text-pink-600">0 mục</span>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="flex items-center gap-2">
-        <button onclick="sendLovePing()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-semibold border border-rose-200 transition">
-          ♥ Gửi tim nhắc học
-        </button>
-        <button onclick="requestNotifPermission()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition">
-          Bật thông báo
-        </button>
+    <!-- Dynamic App Content -->
+    <main id="app-main" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1"></main>
+
+    <!-- Clean Footer -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 border-t border-indigo-100/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <strong class="text-indigo-700">Couple Study Hub</strong> • Học tập là hành trình, và chúng ta là đồng đội! ♡
       </div>
-    </div>
-  </section>
-
-  <main id="app-main" class="max-w-7xl w-full mx-auto px-4 py-4 flex-1"></main>
-
-  <div id="modal-backdrop" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
-    <div id="modal-box" class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl custom-scroll"></div>
+      <div class="flex items-center gap-3">
+        <span>Đồng bộ Realtime Firestore</span>
+        <span class="px-2 py-0.5 rounded-full bg-white border border-indigo-100 text-[11px] font-semibold text-indigo-600">Phiên bản 2.0</span>
+      </div>
+    </footer>
   </div>
 
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-950/45 hidden items-center justify-center z-50 p-4">
+    <div id="modal-box" class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl custom-scroll"></div>
+  </div>
+
+  <!-- Game Player Overlay (Preserved 100%) -->
   <div id="game-player" class="game-player hidden" aria-hidden="true">
     <div id="game-player-shell" class="game-player-shell" role="dialog" aria-modal="true" aria-label="Trình chơi mini-game">
       <div class="game-player-toolbar">
         <div class="min-w-0">
-          <div class="text-[10px] font-bold tracking-[.18em] text-violet-500">COUPLE STUDY ARCADE</div>
+          <div class="text-[10px] font-bold tracking-[.18em] text-indigo-500">COUPLE STUDY ARCADE</div>
           <h2 id="game-player-title" class="truncate">Mini-game</h2>
           <p>Nhấn Esc để thoát chế độ toàn màn hình hoặc đóng trò chơi.</p>
         </div>
@@ -522,33 +660,23 @@
     };
 
     function applyHeaderMode() {
-      const header = document.getElementById("main-header");
-      const restoreBtn = document.getElementById("restore-header-btn");
-      const sizeBtn = document.getElementById("header-size-btn");
-      if (!header) return;
-      header.classList.remove("hidden", "is-compact");
+      const sidebar = document.getElementById("main-sidebar");
+      const label = document.getElementById("sidebar-toggle-label");
+      if (!sidebar) return;
       if (state.headerMode === "compact") {
-        header.classList.add("is-compact");
-        if (sizeBtn) sizeBtn.textContent = "Ẩn thanh";
-        if (restoreBtn) restoreBtn.classList.add("hidden");
-      } else if (state.headerMode === "hidden") {
-        header.classList.add("hidden");
-        if (restoreBtn) restoreBtn.classList.remove("hidden");
+        sidebar.classList.add("is-compact");
+        if (label) label.textContent = "Mở rộng";
       } else {
-        if (sizeBtn) sizeBtn.textContent = "Thu nhỏ";
-        if (restoreBtn) restoreBtn.classList.add("hidden");
+        sidebar.classList.remove("is-compact");
+        if (label) label.textContent = "Thu nhỏ";
       }
     }
 
     window.cycleHeaderMode = (forceMode) => {
       if (forceMode) {
         state.headerMode = forceMode;
-      } else if (state.headerMode === "full") {
-        state.headerMode = "compact";
-      } else if (state.headerMode === "compact") {
-        state.headerMode = "hidden";
       } else {
-        state.headerMode = "full";
+        state.headerMode = state.headerMode === "compact" ? "full" : "compact";
       }
       applyHeaderMode();
     };
@@ -699,7 +827,7 @@
 
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm">Hủy</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-bold">Lưu cài đặt</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">Lưu cài đặt</button>
           </div>
         </form>
       `);
@@ -728,17 +856,25 @@
       document.getElementById("avatar-ngoc").src = state.profile.ngocAvatar || defaultNgoc;
       document.getElementById("name-nam").textContent = state.profile.namName || "CaHeoo";
       document.getElementById("name-ngoc").textContent = state.profile.ngocName || "Tiểu•๑miêu❥";
-      document.getElementById("mood-nam-text").textContent = state.profile.namMood || "Đang học bài...";
-      document.getElementById("mood-ngoc-text").textContent = state.profile.ngocMood || "Sẵn sàng chinh phục điểm cao!";
+      document.getElementById("mood-nam-text").textContent = `“${state.profile.namMood || "Đang học bài..."}”`;
+      document.getElementById("mood-ngoc-text").textContent = `“${state.profile.ngocMood || "Sẵn sàng chinh phục điểm cao!"}”`;
+
+      // Update live overview counters
+      const msgEl = document.getElementById("stat-msg-count");
+      const gameEl = document.getElementById("stat-game-count");
+      const taskEl = document.getElementById("stat-task-count");
+      if (msgEl) msgEl.textContent = `${(state.messages || []).length} tin`;
+      if (gameEl) gameEl.textContent = `${(state.games || []).length} trò chơi`;
+      if (taskEl) taskEl.textContent = `${(state.tasks || []).length} mục`;
 
       const btnNam = document.getElementById("btn-role-nam");
       const btnNgoc = document.getElementById("btn-role-ngoc");
       btnNam.className = state.activeRole === "nam"
-        ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow-sm"
-        : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white";
+        ? "px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-xs"
+        : "px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600 hover:bg-indigo-50";
       btnNgoc.className = state.activeRole === "ngoc"
-        ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-pink-600 text-white shadow-sm"
-        : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white";
+        ? "px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-xs"
+        : "px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600 hover:bg-pink-50";
 
       const tabs = {
         nam: document.getElementById("tab-nam"),
@@ -746,9 +882,8 @@
         ngoc: document.getElementById("tab-ngoc")
       };
       Object.entries(tabs).forEach(([key, el]) => {
-        el.className = state.activeSpace === key
-          ? "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm"
-          : "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900";
+        if (!el) return;
+        el.classList.toggle("active", state.activeSpace === key);
       });
     }
 
@@ -764,6 +899,20 @@
         main.innerHTML = renderPersonalSpace(state.activeSpace);
       }
     }
+
+    window.handleGlobalSearch = (val) => {
+      const q = (val || "").trim().toLowerCase();
+      const main = document.getElementById("app-main");
+      if (!main) return;
+      main.querySelectorAll("article, .p-2\\.5, .p-3\\.5").forEach(card => {
+        if (!q) {
+          card.style.display = "";
+          return;
+        }
+        const text = (card.textContent || "").toLowerCase();
+        card.style.display = text.includes(q) ? "" : "none";
+      });
+    };
 
     window.setActiveRole = (role) => {
       state.activeRole = role;
@@ -781,17 +930,17 @@
       const currentMood = isNam ? (state.profile.namMood || "") : (state.profile.ngocMood || "");
       openModal(`
         <h3 class="font-bold text-lg mb-1">Ghi chú tâm trạng của ${escapeText(personName)}</h3>
-        <p class="text-xs text-slate-500 mb-3">Nội dung này sẽ hiện trên bong bóng cạnh avatar của cả 2 máy.</p>
+        <p class="text-xs text-slate-500 mb-3">Nội dung này sẽ hiện trên thẻ hồ sơ của cả 2 máy.</p>
         <form onsubmit="saveMood(event, '${who}')" class="space-y-3">
           <input name="mood" maxlength="80" required value="${escapeText(currentMood)}" placeholder="VD: Đang cày Toán, hơi buồn ngủ..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
           <div class="flex flex-wrap gap-1.5 text-xs">
             ${["Đang học tập trung 📚", "Cần tiếp thêm động lực ♥", "Đang nghỉ giải lao ☕", "Hơi đau đầu xíu 💫"].map(preset => `
-              <button type="button" onclick="this.closest('form').mood.value='${preset}'" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">${preset}</button>
+              <button type="button" onclick="this.closest('form').mood.value='${preset}'" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700">${preset}</button>
             `).join("")}
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm">Hủy</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-semibold">Cập nhật bong bóng</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Cập nhật tâm trạng</button>
           </div>
         </form>
       `);
