@@ -1,5 +1,5 @@
 /*
- * Learning Arena - 2-player realtime duel
+ * Learning Arena - 2-player realtime duel (Pastel Anime Glass Theme)
  * Static web / ES Modules / Firebase Firestore 11.6.0
  * No Node.js backend and no bundler required.
  *
@@ -84,10 +84,10 @@ function roleAvatar(role) {
 function avatarMarkup(role, size = "w-10 h-10") {
   const avatar = roleAvatar(role);
   if (avatar) {
-    return `<img src="${esc(avatar)}" alt="" class="${size} rounded-full object-cover border border-white/20">`;
+    return `<img src="${esc(avatar)}" alt="" class="${size} rounded-full object-cover border-2 border-indigo-200 shadow-xs">`;
   }
   const initial = esc(roleName(role).trim().slice(0, 1) || (role === "nam" ? "N" : "M"));
-  return `<div class="${size} rounded-full grid place-items-center bg-indigo-500/20 text-indigo-100 font-bold border border-white/15">${initial}</div>`;
+  return `<div class="${size} rounded-full grid place-items-center bg-indigo-100 text-indigo-700 font-extrabold border border-indigo-200">${initial}</div>`;
 }
 
 function setNotice(message, kind = "info") {
@@ -223,11 +223,11 @@ function modeSupports(set, mode) {
 function noticeMarkup() {
   if (!notice) return "";
   const style = noticeKind === "error"
-    ? "border-rose-400/30 bg-rose-500/10 text-rose-100"
+    ? "border-rose-200 bg-rose-50 text-rose-800"
     : noticeKind === "success"
-      ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-100"
-      : "border-sky-400/30 bg-sky-500/10 text-sky-100";
-  return `<div class="mb-4 rounded-xl border ${style} px-4 py-3 text-sm">${esc(notice)}</div>`;
+      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+      : "border-indigo-200 bg-indigo-50 text-indigo-800";
+  return `<div class="rounded-2xl border ${style} px-4 py-3 text-sm font-medium shadow-xs">${esc(notice)}</div>`;
 }
 
 function renderLibrary() {
@@ -239,29 +239,32 @@ function renderLibrary() {
     const pairCount = questions.filter((q) => q.term && q.meaning).length;
     const createdBy = set.createdBy ? roleName(set.createdBy) : "Thành viên";
     return `
-      <article class="rounded-2xl border border-white/10 bg-slate-900/75 p-4 shadow-lg shadow-black/10">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div class="mb-2 flex flex-wrap items-center gap-2">
-              <span class="rounded-full bg-indigo-400/15 px-2.5 py-1 text-xs font-semibold text-indigo-200">${esc(set.subject || "Chưa phân môn")}</span>
-              <span class="text-xs text-slate-400">${questions.length} mục</span>
+      <article class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between hover:shadow-lg transition">
+        <div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="mb-2 flex flex-wrap items-center gap-1.5">
+                <span class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold text-indigo-700">${esc(set.subject || "Chưa phân môn")}</span>
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">${questions.length} câu / mục</span>
+              </div>
+              <h3 class="break-words text-base sm:text-lg font-extrabold text-slate-900">${esc(set.title || "Bộ đề chưa có tên")}</h3>
+              <p class="mt-1 line-clamp-2 text-xs text-slate-500">${esc(set.description || "Chưa có mô tả.")}</p>
             </div>
-            <h3 class="break-words text-lg font-bold text-white">${esc(set.title || "Bộ đề chưa có tên")}</h3>
-            <p class="mt-1 line-clamp-2 text-sm text-slate-400">${esc(set.description || "Chưa có mô tả.")}</p>
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-100 to-pink-100 grid place-items-center text-xl shrink-0">📚</div>
           </div>
-          <div class="shrink-0 text-2xl">📚</div>
+          <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
+            <span class="rounded-xl bg-sky-50 text-sky-700 border border-sky-100 px-2.5 py-1">⚡ ${speedCount} trắc nghiệm</span>
+            <span class="rounded-xl bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-100 px-2.5 py-1">🧩 ${pairCount} cặp ghép</span>
+          </div>
         </div>
-        <div class="mt-3 flex flex-wrap gap-2 text-xs text-slate-300">
-          <span class="rounded-lg bg-white/5 px-2 py-1">⚡ ${speedCount} câu trắc nghiệm</span>
-          <span class="rounded-lg bg-white/5 px-2 py-1">🧩 ${pairCount} cặp ghép</span>
-          <span class="rounded-lg bg-white/5 px-2 py-1">${esc(modeLabel(set.mode || "both"))}</span>
+        <div class="mt-4 pt-3 border-t border-indigo-100/70">
+          <div class="flex flex-wrap gap-2">
+            <button data-action="choose-mode" data-set-id="${esc(set.id)}" class="flex-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-xs hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40" ${role ? "" : "disabled"}>⚔️ Tạo phòng đấu</button>
+            <button data-action="preview" data-set-id="${esc(set.id)}" class="rounded-full border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">Xem</button>
+            <button data-action="delete-set" data-set-id="${esc(set.id)}" class="rounded-full border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100" aria-label="Xóa bộ đề">Xóa</button>
+          </div>
+          <p class="mt-2.5 text-[11px] text-slate-400">Người nhập: ${esc(createdBy)}</p>
         </div>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <button data-action="choose-mode" data-set-id="${esc(set.id)}" class="flex-1 rounded-xl bg-indigo-500 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-40" ${role ? "" : "disabled"}>Tạo phòng đấu</button>
-          <button data-action="preview" data-set-id="${esc(set.id)}" class="rounded-xl border border-white/15 px-3 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10">Xem trước</button>
-          <button data-action="delete-set" data-set-id="${esc(set.id)}" class="rounded-xl border border-rose-400/20 px-3 py-2.5 text-sm text-rose-300 hover:bg-rose-500/10" aria-label="Xóa bộ đề">Xóa</button>
-        </div>
-        <p class="mt-3 text-[11px] text-slate-500">Người nhập: ${esc(createdBy)}</p>
       </article>`;
   }).join("");
 
@@ -269,79 +272,126 @@ function renderLibrary() {
     const host = room.hostRole;
     const canJoin = role && role !== host && room.status === "waiting";
     return `
-      <article class="flex flex-col gap-3 rounded-xl border border-amber-300/15 bg-amber-300/5 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <article class="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50/90 to-orange-50/70 p-3.5 sm:flex-row sm:items-center sm:justify-between shadow-xs">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-amber-300/15 px-2 py-1 text-[11px] font-bold text-amber-200">ĐANG CHỜ</span>
-            <span class="text-xs text-slate-500">Phòng ${esc(room.id.slice(0, 7).toUpperCase())}</span>
-            <span class="text-xs text-slate-500">${esc(room.subject || "")}</span>
+            <span class="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800">● ĐANG CHỜ</span>
+            <span class="text-xs font-semibold text-slate-500">Phòng ${esc(room.id.slice(0, 7).toUpperCase())}</span>
+            <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-700 border border-indigo-100">${esc(room.subject || "")}</span>
           </div>
-          <p class="mt-1 truncate font-semibold text-white">${esc(room.setTitle || "Phòng đấu học tập")}</p>
-          <p class="text-xs text-slate-400">${esc(roleName(host))} đang chờ đối thủ · ${esc(modeLabel(room.gameMode))}</p>
+          <p class="mt-1 truncate font-extrabold text-slate-900">${esc(room.setTitle || "Phòng đấu học tập")}</p>
+          <p class="text-xs text-slate-600">${esc(roleName(host))} đang chờ đối thủ · ${esc(modeLabel(room.gameMode))}</p>
         </div>
-        <button data-action="join-room" data-room-id="${esc(room.id)}" class="rounded-xl px-4 py-2.5 text-sm font-bold ${canJoin ? "bg-amber-300 text-slate-950 hover:bg-amber-200" : "bg-white/5 text-slate-500"}" ${canJoin ? "" : "disabled"}>Vào thi đấu</button>
+        <button data-action="join-room" data-room-id="${esc(room.id)}" class="rounded-full px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-xs ${canJoin ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:opacity-95" : "bg-slate-200 text-slate-500"}" ${canJoin ? "" : "disabled"}>Vào thi đấu →</button>
       </article>`;
   }).join("");
 
   const historyCards = recentHistory.map((item) => {
     const winner = item.winnerRole;
     const result = winner ? `Thắng: ${roleNameFromHistory(item, winner)}` : "Kết quả: Hòa";
-    const names = `${esc(roleNameFromHistory(item, "nam"))} · ${esc(roleNameFromHistory(item, "ngoc"))}`;
-    return `<div class="flex items-center justify-between gap-3 border-b border-white/5 py-2 last:border-0">
-      <div class="min-w-0"><p class="truncate text-sm font-medium text-slate-200">${esc(item.setTitle || "Trận đấu")}</p><p class="truncate text-xs text-slate-500">${names} · ${esc(modeLabel(item.gameMode))}</p></div>
-      <div class="shrink-0 text-right"><p class="text-xs font-semibold ${winner ? "text-emerald-300" : "text-amber-200"}">${esc(result)}</p><p class="text-xs tabular-nums text-slate-500">${Number(item.scores?.nam || 0)} - ${Number(item.scores?.ngoc || 0)}</p></div>
+    const names = `${esc(roleNameFromHistory(item, "nam"))} vs ${esc(roleNameFromHistory(item, "ngoc"))}`;
+    return `<div class="flex items-center justify-between gap-3 border-b border-indigo-100/70 py-2.5 last:border-0">
+      <div class="min-w-0">
+        <p class="truncate text-sm font-bold text-slate-800">${esc(item.setTitle || "Trận đấu")}</p>
+        <p class="truncate text-xs text-slate-500">${names} · ${esc(modeLabel(item.gameMode))}</p>
+      </div>
+      <div class="shrink-0 text-right">
+        <p class="text-xs font-extrabold ${winner ? "text-emerald-600" : "text-amber-600"}">${esc(result)}</p>
+        <p class="text-xs font-bold tabular-nums text-indigo-600">${Number(item.scores?.nam || 0)} - ${Number(item.scores?.ngoc || 0)}</p>
+      </div>
     </div>`;
   }).join("");
 
   const filterButtons = FILTERS.map((subject) => `
-    <button data-action="filter" data-subject="${esc(subject)}" class="whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition ${filterSubject === subject ? "bg-indigo-500 text-white" : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"}">${esc(subject)}</button>
+    <button data-action="filter" data-subject="${esc(subject)}" class="whitespace-nowrap rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition ${filterSubject === subject ? "bg-indigo-600 text-white shadow-xs" : "bg-white/90 border border-indigo-100 text-slate-600 hover:bg-indigo-50"}">${esc(subject)}</button>
   `).join("");
 
   root.innerHTML = `
-    <section class="mx-auto w-full max-w-6xl space-y-6 px-3 py-5 text-slate-100 sm:px-5 sm:py-7">
-      <header class="overflow-hidden rounded-3xl border border-indigo-300/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-fuchsia-950 p-5 shadow-2xl shadow-indigo-950/20 sm:p-7">
-        <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+    <section class="space-y-6">
+      <!-- Top Back Bar + Battle Header -->
+      <div class="battle-banner sparkle-bg rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between relative z-10">
           <div class="max-w-2xl">
-            <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-indigo-200/20 bg-white/5 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-200">🏆 HỌC TẬP · ĐỐI ĐẦU · REALTIME</div>
-            <h1 class="text-2xl font-black tracking-tight text-white sm:text-3xl">Đấu trường học tập</h1>
-            <p class="mt-2 text-sm leading-6 text-slate-300">Hai người chơi cùng một bộ đề, cùng nhìn thấy diễn biến và cạnh tranh điểm số theo thời gian thực.</p>
-            <p class="mt-3 text-xs text-slate-400">Đang đăng nhập vai: <b class="text-indigo-200">${role ? esc(roleName(role)) : "Chưa chọn vai"}</b></p>
+            <div class="flex items-center gap-2 flex-wrap mb-2">
+              <button type="button" onclick="setActiveSpace('chung')" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold">
+                ← Quay lại Góc Chung
+              </button>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-[11px] font-extrabold tracking-wide">🏆 ĐỐI ĐẦU REALTIME</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Đấu trường học tập 2 người</h1>
+            <p class="mt-1.5 text-xs sm:text-sm text-indigo-100 leading-relaxed">Hai người chơi cùng một bộ đề, cùng nhìn thấy diễn biến và cạnh tranh điểm số theo thời gian thực.</p>
+            <p class="mt-2.5 text-xs text-indigo-100">Đang đăng nhập vai: <b class="text-amber-200">${role ? esc(roleName(role)) : "Chưa chọn vai"}</b></p>
           </div>
-          <div class="grid grid-cols-2 gap-3 text-center">
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-3"><div class="text-2xl">⚡</div><p class="mt-1 text-xs font-semibold text-slate-200">Thi nhanh</p><p class="text-[11px] text-slate-400">15 giây / câu</p></div>
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-3"><div class="text-2xl">🧩</div><p class="mt-1 text-xs font-semibold text-slate-200">Ghép cặp</p><p class="text-[11px] text-slate-400">+50 điểm / cặp</p></div>
+          <div class="grid grid-cols-2 gap-3 text-center shrink-0">
+            <div class="rounded-2xl border border-white/20 bg-white/15 backdrop-blur-md p-3.5">
+              <div class="text-2xl">⚡</div>
+              <p class="mt-1 text-xs font-extrabold">Thi nhanh</p>
+              <p class="text-[11px] text-indigo-100">15 giây / câu</p>
+            </div>
+            <div class="rounded-2xl border border-white/20 bg-white/15 backdrop-blur-md p-3.5">
+              <div class="text-2xl">🧩</div>
+              <p class="mt-1 text-xs font-extrabold">Ghép cặp</p>
+              <p class="text-[11px] text-indigo-100">+50 điểm / cặp</p>
+            </div>
           </div>
         </div>
-      </header>
+      </div>
 
       ${noticeMarkup()}
-      ${!role ? `<div class="rounded-xl border border-rose-400/20 bg-rose-500/10 p-3 text-sm text-rose-100">Không xác định được <code>state.activeRole</code>. Hãy đặt giá trị là <code>nam</code> hoặc <code>ngoc</code> trước khi tạo/vào phòng.</div>` : ""}
+      ${!role ? `<div class="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">Không xác định được <code>state.activeRole</code>. Hãy chọn <b>CaHeoo</b> hoặc <b>Tiểu•๑miêu❥</b> ở thanh trên cùng trước khi tạo/vào phòng.</div>` : ""}
 
-      <section class="space-y-3">
-        <div class="flex flex-wrap items-end justify-between gap-2"><div><h2 class="text-xl font-bold text-white">Phòng đang mở</h2><p class="text-sm text-slate-400">Phòng chờ sẽ xuất hiện tức thì trên máy của người còn lại.</p></div><span class="rounded-full bg-amber-300/10 px-3 py-1 text-xs font-semibold text-amber-200">${waitingRooms.length} phòng chờ</span></div>
-        <div class="space-y-2">${roomCards || `<div class="rounded-xl border border-dashed border-white/10 bg-white/[0.02] p-5 text-center text-sm text-slate-500">Chưa có phòng nào đang chờ. Hãy tạo phòng từ một bộ đề bên dưới.</div>`}</div>
-      </section>
-
-      <section class="space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-xl font-bold text-white">Kho bộ đề</h2><p class="text-sm text-slate-400">Nhập bộ đề JSON hoặc chọn một bộ đề có sẵn để thi đấu.</p></div><a href="${sampleJsonDataUri()}" download="mau-bo-de-dau-truong.json" class="rounded-xl border border-indigo-300/20 bg-indigo-400/10 px-3.5 py-2.5 text-sm font-semibold text-indigo-100 hover:bg-indigo-400/20">↓ Tải file JSON mẫu</a></div>
-        <div class="flex gap-2 overflow-x-auto pb-1">${filterButtons}</div>
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">${cards || `<div class="col-span-full rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-8 text-center"><div class="text-3xl">📂</div><p class="mt-2 font-semibold text-slate-200">Chưa có bộ đề ở môn này</p><p class="mt-1 text-sm text-slate-500">Nhập file JSON để tạo bộ đề đầu tiên.</p></div>`}</div>
-      </section>
-
-      <section class="rounded-2xl border border-white/10 bg-slate-900/70 p-4 sm:p-5">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold text-white">Nhập bộ đề bằng JSON</h2><p class="text-xs text-slate-400">Hỗ trợ chọn file trên điện thoại và kéo-thả trên máy tính · tối đa 800 KB</p></div><span class="text-xl">📥</span></div>
-        <div data-drop-zone class="rounded-2xl border-2 border-dashed border-indigo-300/25 bg-indigo-400/[0.04] p-5 text-center transition hover:border-indigo-300/50">
-          <div class="text-3xl">📄</div><p class="mt-2 font-semibold text-slate-200">Kéo file .json vào đây</p><p class="mt-1 text-xs text-slate-500">Hoặc chọn file từ thiết bị của bạn.</p>
-          <button data-action="choose-file" class="mt-4 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-400">Chọn file JSON</button>
-          <input id="arena-json-file" type="file" accept=".json,application/json" class="hidden">
+      <!-- Open Waiting Rooms -->
+      <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Phòng đang mở</h2>
+            <p class="text-xs text-slate-500">Phòng chờ sẽ xuất hiện tức thì trên máy của người còn lại.</p>
+          </div>
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">${waitingRooms.length} phòng chờ</span>
         </div>
+        <div class="space-y-2.5">${roomCards || `<div class="rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/30 p-5 text-center text-xs sm:text-sm text-slate-500">Chưa có phòng nào đang chờ. Hãy bấm <b>Tạo phòng đấu</b> ở một bộ đề bên dưới.</div>`}</div>
       </section>
 
-      <section class="rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-5">
-        <div class="mb-2 flex items-center justify-between"><h2 class="font-bold text-white">Lịch sử đấu gần đây</h2><span class="text-xs text-slate-500">6 trận gần nhất</span></div>
-        ${historyCards || `<p class="py-3 text-sm text-slate-500">Chưa có trận đấu nào được lưu.</p>`}
+      <!-- Subject Library -->
+      <section class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Kho bộ đề theo môn học</h2>
+            <p class="text-xs text-slate-500">Chọn môn học hoặc nhập bộ đề JSON mới từ file PDF/Word đã chuyển đổi.</p>
+          </div>
+          <a href="${sampleJsonDataUri()}" download="mau-bo-de-dau-truong.json" class="rounded-full border border-indigo-200 bg-white px-4 py-2 text-xs font-extrabold text-indigo-700 shadow-2xs hover:bg-indigo-50">↓ Tải file JSON mẫu</a>
+        </div>
+        <div class="flex gap-2 overflow-x-auto pb-1 custom-scroll">${filterButtons}</div>
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">${cards || `<div class="col-span-full glass-card rounded-3xl border border-dashed border-indigo-200 p-8 text-center"><div class="text-3xl">📂</div><p class="mt-2 font-bold text-slate-800">Chưa có bộ đề ở môn này</p><p class="mt-1 text-xs text-slate-500">Nhập file JSON ở khung bên dưới để tạo bộ đề đầu tiên.</p></div>`}</div>
       </section>
-      <p class="pb-3 text-center text-[11px] text-slate-600">Đấu trường sử dụng Firestore để đồng bộ. Không đóng tab trong lúc đang gửi đáp án.</p>
+
+      <!-- Bottom Row: Import JSON + Match History -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Nhập bộ đề bằng FILE JSON</h2>
+              <p class="text-xs text-slate-500">Hỗ trợ chọn file trên điện thoại và kéo-thả trên máy tính • tối đa 800 KB</p>
+            </div>
+            <span class="text-xl">📥</span>
+          </div>
+          <div data-drop-zone class="drop-zone p-6 text-center transition hover:border-indigo-400">
+            <div class="text-3xl">📄</div>
+            <p class="mt-2 font-bold text-sm text-slate-800">Kéo file .json vào đây</p>
+            <p class="mt-1 text-xs text-slate-500">Hoặc chọn file JSON từ thiết bị của bạn.</p>
+            <button data-action="choose-file" class="mt-4 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:opacity-95">Chọn file JSON</button>
+            <input id="arena-json-file" type="file" accept=".json,application/json" class="hidden">
+          </div>
+        </section>
+
+        <section class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-5">
+          <div class="mb-2 flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-slate-900">Lịch sử đấu gần đây</h2>
+            <span class="text-xs font-semibold text-slate-400">6 trận gần nhất</span>
+          </div>
+          ${historyCards || `<p class="py-6 text-center text-xs text-slate-400">Chưa có trận đấu nào được lưu.</p>`}
+        </section>
+      </div>
     </section>
     ${renderModal()}`;
 }
@@ -374,17 +424,23 @@ function renderModal() {
     const set = sets.find((item) => item.id === modal.setId);
     if (!set) return "";
     const questions = (set.questions || []).map((q, index) => `
-      <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-        <p class="text-xs font-bold text-indigo-200">MỤC ${index + 1}</p>
-        ${q.question ? `<p class="mt-1 whitespace-pre-wrap text-sm font-semibold text-white">${esc(q.question)}</p>` : ""}
-        ${Array.isArray(q.options) && q.options.length ? `<ol class="mt-2 grid gap-1 text-xs text-slate-300 sm:grid-cols-2">${q.options.map((option, i) => `<li>${String.fromCharCode(65 + i)}. ${esc(option)} ${i === q.answerIndex ? `<span class="text-emerald-300">✓</span>` : ""}</li>`).join("")}</ol>` : ""}
-        ${q.term || q.meaning ? `<p class="mt-2 text-sm text-slate-300"><span class="text-indigo-200">${esc(q.term || "")}</span> <span class="text-slate-500">↔</span> ${esc(q.meaning || "")}</p>` : ""}
-        ${q.explanation ? `<p class="mt-2 text-xs text-slate-400">Giải thích: ${esc(q.explanation)}</p>` : ""}
+      <div class="rounded-2xl border border-indigo-100 bg-indigo-50/35 p-3.5">
+        <p class="text-[11px] font-extrabold text-indigo-600">MỤC ${index + 1}</p>
+        ${q.question ? `<p class="mt-1 whitespace-pre-wrap text-sm font-bold text-slate-900">${esc(q.question)}</p>` : ""}
+        ${Array.isArray(q.options) && q.options.length ? `<ol class="mt-2 grid gap-1.5 text-xs text-slate-700 sm:grid-cols-2">${q.options.map((option, i) => `<li class="px-2.5 py-1.5 rounded-xl bg-white border ${i === q.answerIndex ? 'border-emerald-300 bg-emerald-50 text-emerald-900 font-bold' : 'border-slate-100'}">${String.fromCharCode(65 + i)}. ${esc(option)} ${i === q.answerIndex ? `✓` : ""}</li>`).join("")}</ol>` : ""}
+        ${q.term || q.meaning ? `<p class="mt-2 text-xs font-semibold text-slate-700"><span class="text-indigo-700">${esc(q.term || "")}</span> <span class="text-slate-400">↔</span> ${esc(q.meaning || "")}</p>` : ""}
+        ${q.explanation ? `<p class="mt-1.5 text-xs text-slate-500">Giải thích: ${esc(q.explanation)}</p>` : ""}
       </div>`).join("");
-    return `<div class="fixed inset-0 z-50 grid place-items-center bg-black/75 p-3" data-modal-backdrop>
-      <div class="max-h-[88vh] w-full max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl">
-        <div class="flex items-start justify-between border-b border-white/10 p-4"><div><h3 class="text-lg font-bold text-white">${esc(set.title)}</h3><p class="mt-1 text-xs text-slate-400">${esc(set.subject)} · ${(set.questions || []).length} mục</p></div><button data-action="close-modal" class="rounded-lg px-3 py-1 text-slate-400 hover:bg-white/10 hover:text-white">✕</button></div>
-        <div class="max-h-[68vh] space-y-2 overflow-y-auto p-4">${questions}</div>
+    return `<div class="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 backdrop-blur-xs p-3" data-modal-backdrop>
+      <div class="max-h-[88vh] w-full max-w-2xl overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-2xl">
+        <div class="flex items-start justify-between border-b border-indigo-100 p-4 sm:p-5">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">${esc(set.title)}</h3>
+            <p class="mt-0.5 text-xs text-slate-500">${esc(set.subject)} · ${(set.questions || []).length} mục</p>
+          </div>
+          <button data-action="close-modal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">✕</button>
+        </div>
+        <div class="max-h-[68vh] space-y-2.5 overflow-y-auto p-4 sm:p-5 custom-scroll">${questions}</div>
       </div>
     </div>`;
   }
@@ -393,14 +449,28 @@ function renderModal() {
     if (!set) return "";
     const speedAllowed = modeSupports(set, "speed") && (set.mode === "both" || set.mode === "speed" || !set.mode);
     const matchingAllowed = modeSupports(set, "matching") && (set.mode === "both" || set.mode === "matching" || !set.mode);
-    return `<div class="fixed inset-0 z-50 grid place-items-center bg-black/75 p-3" data-modal-backdrop>
-      <div class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-950 p-5 shadow-2xl">
-        <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-wider text-indigo-300">Chọn luật thi</p><h3 class="mt-1 text-xl font-black text-white">${esc(set.title)}</h3></div><button data-action="close-modal" class="rounded-lg px-3 py-1 text-slate-400 hover:bg-white/10">✕</button></div>
-        <div class="mt-5 grid gap-3">
-          <button data-action="create-room" data-mode="speed" data-set-id="${esc(set.id)}" class="rounded-xl border border-sky-300/20 bg-sky-400/10 p-4 text-left hover:bg-sky-400/20 ${speedAllowed ? "" : "opacity-40"}" ${speedAllowed ? "" : "disabled"}><span class="text-2xl">⚡</span><p class="mt-2 font-bold text-white">Thi trả lời nhanh</p><p class="mt-1 text-xs text-slate-400">15 giây mỗi câu · đúng sớm được nhiều điểm hơn</p></button>
-          <button data-action="create-room" data-mode="matching" data-set-id="${esc(set.id)}" class="rounded-xl border border-fuchsia-300/20 bg-fuchsia-400/10 p-4 text-left hover:bg-fuchsia-400/20 ${matchingAllowed ? "" : "opacity-40"}" ${matchingAllowed ? "" : "disabled"}><span class="text-2xl">🧩</span><p class="mt-2 font-bold text-white">Ghép cặp từ / khái niệm</p><p class="mt-1 text-xs text-slate-400">Mỗi lượt tối đa 6 cặp · ghép đúng được +50 điểm</p></button>
+    return `<div class="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 backdrop-blur-xs p-3" data-modal-backdrop>
+      <div class="w-full max-w-md rounded-3xl border border-indigo-100 bg-white p-5 sm:p-6 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chọn chế độ thi đấu</p>
+            <h3 class="mt-1 text-lg font-black text-slate-900">${esc(set.title)}</h3>
+          </div>
+          <button data-action="close-modal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">✕</button>
         </div>
-        <p class="mt-4 text-[11px] text-slate-500">Chế độ bị khóa khi bộ đề không có đủ dữ liệu tương ứng.</p>
+        <div class="mt-5 grid gap-3">
+          <button data-action="create-room" data-mode="speed" data-set-id="${esc(set.id)}" class="rounded-2xl border border-sky-200 bg-sky-50/80 p-4 text-left hover:bg-sky-100/80 transition ${speedAllowed ? "" : "opacity-40"}" ${speedAllowed ? "" : "disabled"}>
+            <span class="text-2xl">⚡</span>
+            <p class="mt-2 font-extrabold text-slate-900">Thi trả lời nhanh</p>
+            <p class="mt-0.5 text-xs text-slate-600">15 giây mỗi câu · đúng sớm được nhiều điểm hơn</p>
+          </button>
+          <button data-action="create-room" data-mode="matching" data-set-id="${esc(set.id)}" class="rounded-2xl border border-fuchsia-200 bg-fuchsia-50/80 p-4 text-left hover:bg-fuchsia-100/80 transition ${matchingAllowed ? "" : "opacity-40"}" ${matchingAllowed ? "" : "disabled"}>
+            <span class="text-2xl">🧩</span>
+            <p class="mt-2 font-extrabold text-slate-900">Ghép cặp từ / khái niệm</p>
+            <p class="mt-0.5 text-xs text-slate-600">Mỗi lượt tối đa 6 cặp · ghép đúng được +50 điểm</p>
+          </button>
+        </div>
+        <p class="mt-4 text-[11px] text-slate-400">Chế độ bị mờ khi bộ đề không có đủ dữ liệu tương ứng.</p>
       </div>
     </div>`;
   }
@@ -476,7 +546,7 @@ function showAsyncError(error) {
     matchNotice = message;
     matchNoticeUntil = Date.now() + 4000;
     if (!roomData && root) {
-      root.innerHTML = `<section class="mx-auto max-w-xl px-4 py-12 text-center text-slate-100"><div class="text-4xl">⚠️</div><h2 class="mt-3 text-xl font-black">Không thể mở phòng đấu</h2><p class="mt-2 text-sm text-rose-200">${esc(message)}</p><button data-action="back-library" class="mt-6 rounded-xl bg-indigo-500 px-5 py-3 font-bold text-white">Về kho bộ đề</button></section>`;
+      root.innerHTML = `<section class="glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">⚠️</div><h2 class="mt-3 text-xl font-black text-slate-900">Không thể mở phòng đấu</h2><p class="mt-2 text-sm text-rose-600">${esc(message)}</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-5 py-3 font-bold text-white">Về kho bộ đề</button></section>`;
     } else renderRoom();
   }
 }
@@ -550,8 +620,9 @@ async function importQuestionSet(file) {
   if (file.size > MAX_JSON_BYTES) throw new Error("File JSON vượt quá 800 KB. Hãy chia nhỏ bộ đề.");
   setNotice(`Đang kiểm tra và nhập ${file.name}...`, "info");
   const text = await readFileText(file);
+  const cleanedText = text.replace(/^\uFEFF/, "").trim();
   let parsed;
-  try { parsed = JSON.parse(text); }
+  try { parsed = JSON.parse(cleanedText); }
   catch { throw new Error("File không phải JSON hợp lệ. Hãy kiểm tra dấu phẩy, dấu ngoặc kép và ngoặc nhọn."); }
   const data = normalizeQuestionSet(parsed);
   const role = currentRole();
@@ -563,7 +634,7 @@ async function importQuestionSet(file) {
     createdAtMs: Date.now(),
     updatedAt: serverTimestamp()
   });
-  setNotice(`Đã nhập bộ đề “${data.title}” vào môn ${data.subject}.`, "success");
+  setNotice(`Đã nhập thành công bộ đề “${data.title}” vào môn ${data.subject}.`, "success");
 }
 
 async function deleteQuestionSet(setId) {
@@ -597,7 +668,7 @@ function matchingRound(roundIndex) {
 
 async function createRoom(setId, gameMode) {
   const role = currentRole();
-  if (!role) throw new Error('Không xác định được vai người chơi. state.activeRole phải là "nam" hoặc "ngoc".');
+  if (!role) throw new Error('Không xác định được vai người chơi. Hãy chọn CaHeoo hoặc Tiểu•๑miêu❥ ở góc trên.');
   const set = sets.find((item) => item.id === setId);
   if (!set) throw new Error("Không tìm thấy bộ đề. Hãy tải lại trang rồi thử lại.");
   if (!modeSupports(set, gameMode)) throw new Error("Bộ đề không có đủ dữ liệu cho chế độ chơi này.");
@@ -634,7 +705,7 @@ async function createRoom(setId, gameMode) {
 
 async function joinWaitingRoom(id) {
   const role = currentRole();
-  if (!role) throw new Error('Không xác định được vai người chơi. state.activeRole phải là "nam" hoặc "ngoc".');
+  if (!role) throw new Error('Không xác định được vai người chơi.');
   const roomRef = doc(db, "arena_rooms", id);
   const now = Date.now();
   let joined = false;
@@ -680,7 +751,7 @@ async function openRoom(id) {
   selectedMeaning = null;
   matchOrderKey = "";
   matchMeaningOrder = [];
-  root.innerHTML = `<div class="mx-auto max-w-4xl px-4 py-10 text-center text-slate-300"><div class="text-3xl">⏳</div><p class="mt-3">Đang kết nối phòng đấu...</p></div>`;
+  root.innerHTML = `<div class="glass-card mx-auto max-w-4xl rounded-3xl px-4 py-12 text-center text-slate-600"><div class="text-3xl">⏳</div><p class="mt-3 font-semibold">Đang kết nối phòng đấu...</p></div>`;
 
   const roomSnapshot = await getDoc(doc(db, "arena_rooms", id));
   if (!roomSnapshot.exists()) throw new Error("Phòng đấu không còn tồn tại.");
@@ -715,8 +786,8 @@ function speedQuestions() {
 
 function roleStatus(role, answers) {
   const answer = answers?.[role];
-  if (!answer) return "Đang suy nghĩ";
-  return answer.correct ? "Đã trả lời đúng" : "Đã trả lời";
+  if (!answer) return "Đang suy nghĩ...";
+  return answer.correct ? "Đã trả lời đúng ✓" : "Đã trả lời";
 }
 
 function playerSummaryCard(role, data) {
@@ -725,21 +796,23 @@ function playerSummaryCard(role, data) {
   const name = data?.playerNames?.[role] || roleName(role);
   const avatar = data?.playerAvatars?.[role] || roleAvatar(role);
   const avatarHtml = avatar && /^(https?:\/\/|data:image\/)/i.test(avatar)
-    ? `<img src="${esc(avatar)}" alt="" class="h-12 w-12 rounded-full border border-white/15 object-cover">`
-    : `<div class="grid h-12 w-12 place-items-center rounded-full bg-indigo-400/15 text-xl font-black text-indigo-200">${esc(name.slice(0, 1))}</div>`;
+    ? `<img src="${esc(avatar)}" alt="" class="h-14 w-14 rounded-full border-2 border-indigo-200 object-cover shadow-xs">`
+    : `<div class="grid h-14 w-14 place-items-center rounded-full bg-indigo-100 text-xl font-black text-indigo-700">${esc(name.slice(0, 1))}</div>`;
   const isWinner = data?.winnerRole === role;
-  return `<div class="rounded-2xl border ${isWinner ? "border-emerald-300/30 bg-emerald-400/10" : "border-white/10 bg-white/[0.03]"} p-4 text-center">
-    <div class="mx-auto w-fit">${avatarHtml}</div><p class="mt-2 truncate font-bold text-white">${esc(name)}</p>
-    <p class="mt-3 text-3xl font-black tabular-nums text-indigo-200">${score}</p><p class="text-xs text-slate-400">điểm</p>
-    <p class="mt-2 text-sm text-slate-300">${correct} câu / cặp đúng</p>
-    ${isWinner ? `<span class="mt-2 inline-block rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-bold text-emerald-200">CHIẾN THẮNG</span>` : ""}
+  return `<div class="rounded-3xl border ${isWinner ? "border-emerald-300 bg-emerald-50/80" : "border-indigo-100 bg-white"} p-5 text-center shadow-sm">
+    <div class="mx-auto w-fit">${avatarHtml}</div>
+    <p class="mt-2 truncate font-extrabold text-slate-900">${esc(name)}</p>
+    <p class="mt-3 text-3xl font-black tabular-nums text-indigo-600">${score}</p>
+    <p class="text-xs font-semibold text-slate-400">điểm</p>
+    <p class="mt-2 text-xs font-semibold text-slate-600">${correct} câu / cặp đúng</p>
+    ${isWinner ? `<span class="mt-3 inline-block rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-extrabold text-white">🏆 CHIẾN THẮNG</span>` : ""}
   </div>`;
 }
 
 function renderRoom() {
   if (!root || view !== "room") return;
   if (!roomData) {
-    root.innerHTML = `<div class="mx-auto max-w-4xl px-4 py-10 text-center text-slate-300">Đang tải dữ liệu phòng...</div>`;
+    root.innerHTML = `<div class="glass-card mx-auto max-w-4xl rounded-3xl px-4 py-10 text-center text-slate-600">Đang tải dữ liệu phòng...</div>`;
     return;
   }
   const role = currentRole();
@@ -750,43 +823,52 @@ function renderRoom() {
     return;
   }
   if (status === "cancelled" || status === "closed") {
-    root.innerHTML = `<section class="mx-auto max-w-xl px-4 py-12 text-center text-slate-100"><div class="text-4xl">🚪</div><h2 class="mt-3 text-2xl font-black">Phòng đấu đã đóng</h2><p class="mt-2 text-sm text-slate-400">${roomData.finishReason === "missing" ? "Phòng không còn tồn tại." : "Chủ phòng đã hủy phòng chờ hoặc trận đấu đã kết thúc."}</p><button data-action="back-library" class="mt-6 rounded-xl bg-indigo-500 px-5 py-3 font-bold text-white">Về kho bộ đề</button></section>`;
+    root.innerHTML = `<section class="glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">🚪</div><h2 class="mt-3 text-2xl font-black text-slate-900">Phòng đấu đã đóng</h2><p class="mt-2 text-sm text-slate-500">${roomData.finishReason === "missing" ? "Phòng không còn tồn tại." : "Chủ phòng đã hủy phòng chờ hoặc trận đấu đã kết thúc."}</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-6 py-3 font-extrabold text-white">Về kho bộ đề</button></section>`;
     return;
   }
   if (!participant) {
-    root.innerHTML = `<section class="mx-auto max-w-xl px-4 py-12 text-center text-slate-100"><div class="text-4xl">🔒</div><h2 class="mt-3 text-2xl font-black">Bạn không thuộc phòng này</h2><p class="mt-2 text-sm text-slate-400">Phòng chỉ dành cho hai vai nam và ngoc đã tham gia.</p><button data-action="back-library" class="mt-6 rounded-xl bg-indigo-500 px-5 py-3 font-bold text-white">Về kho bộ đề</button></section>`;
+    root.innerHTML = `<section class="glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">🔒</div><h2 class="mt-3 text-2xl font-black text-slate-900">Bạn không thuộc phòng này</h2><p class="mt-2 text-sm text-slate-500">Phòng chỉ dành cho hai vai nam và ngoc đã tham gia.</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-6 py-3 font-extrabold text-white">Về kho bộ đề</button></section>`;
     return;
   }
 
-  const players = `<div class="grid grid-cols-2 gap-2 sm:gap-3">
-    <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-2.5">${avatarMarkup(roomData.hostRole, "h-9 w-9")}<div class="min-w-0"><p class="truncate text-xs font-bold text-white">${esc(roomData.playerNames?.[roomData.hostRole] || roleName(roomData.hostRole))}</p><p class="text-[10px] text-slate-500">Chủ phòng</p></div></div>
-    <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-2.5">${roomData.guestRole ? avatarMarkup(roomData.guestRole, "h-9 w-9") : `<div class="grid h-9 w-9 place-items-center rounded-full bg-white/5 text-slate-500">?</div>`}<div class="min-w-0"><p class="truncate text-xs font-bold text-white">${roomData.guestRole ? esc(roomData.playerNames?.[roomData.guestRole] || roleName(roomData.guestRole)) : "Đang chờ..."}</p><p class="text-[10px] text-slate-500">Đối thủ</p></div></div>
+  const players = `<div class="grid grid-cols-2 gap-3">
+    <div class="flex items-center gap-2.5 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-3">${avatarMarkup(roomData.hostRole, "h-10 w-10")}<div class="min-w-0"><p class="truncate text-xs sm:text-sm font-extrabold text-slate-900">${esc(roomData.playerNames?.[roomData.hostRole] || roleName(roomData.hostRole))}</p><p class="text-[11px] font-semibold text-indigo-600">Chủ phòng</p></div></div>
+    <div class="flex items-center gap-2.5 rounded-2xl border border-pink-100 bg-pink-50/50 p-3">${roomData.guestRole ? avatarMarkup(roomData.guestRole, "h-10 w-10") : `<div class="grid h-10 w-10 place-items-center rounded-full bg-white text-slate-400 border border-pink-200 font-bold">?</div>`}<div class="min-w-0"><p class="truncate text-xs sm:text-sm font-extrabold text-slate-900">${roomData.guestRole ? esc(roomData.playerNames?.[roomData.guestRole] || roleName(roomData.guestRole)) : "Đang chờ..."}</p><p class="text-[11px] font-semibold text-pink-600">Đối thủ</p></div></div>
   </div>`;
 
   const content = status === "waiting"
     ? renderWaitingContent()
     : roomData.gameMode === "speed" ? renderSpeedGame() : renderMatchingGame();
 
-  root.innerHTML = `<section class="mx-auto w-full max-w-4xl space-y-4 px-3 py-5 text-slate-100 sm:px-5 sm:py-7">
-    <header class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 sm:p-5">
-      <div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-xs font-bold tracking-widest text-indigo-300">ĐẤU TRƯỜNG REALTIME</p><h1 class="mt-1 text-xl font-black text-white sm:text-2xl">${esc(roomData.setTitle || roomSet?.title || "Trận đấu học tập")}</h1><p class="mt-1 text-xs text-slate-400">${esc(roomData.subject || roomSet?.subject || "")} · ${esc(modeLabel(roomData.gameMode))} · Phòng ${esc(roomId.slice(0, 7).toUpperCase())}</p></div><button data-action="leave-room" class="rounded-xl border border-rose-400/20 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/10">Rời phòng</button></div>
+  root.innerHTML = `<section class="mx-auto w-full max-w-4xl space-y-4">
+    <header class="glass-card rounded-3xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-extrabold tracking-widest text-indigo-600">⚔️ ĐẤU TRƯỜNG REALTIME</p>
+          <h1 class="mt-1 text-lg sm:text-xl font-black text-slate-900">${esc(roomData.setTitle || roomSet?.title || "Trận đấu học tập")}</h1>
+          <p class="mt-0.5 text-xs text-slate-500">${esc(roomData.subject || roomSet?.subject || "")} · ${esc(modeLabel(roomData.gameMode))} · Phòng ${esc(roomId.slice(0, 7).toUpperCase())}</p>
+        </div>
+        <button data-action="leave-room" class="rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100">Rời phòng</button>
+      </div>
       <div class="mt-4">${players}</div>
     </header>
-    ${matchNotice && Date.now() < matchNoticeUntil ? `<div class="rounded-xl border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">${esc(matchNotice)}</div>` : ""}
+    ${matchNotice && Date.now() < matchNoticeUntil ? `<div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">${esc(matchNotice)}</div>` : ""}
     ${content}
-    <div class="text-center text-[11px] text-slate-600">Không tải lại trang khi trận đấu đang diễn ra. Trạng thái được đồng bộ qua Firestore.</div>
   </section>`;
 }
 
 function renderWaitingContent() {
   const role = currentRole();
   const isHost = role === roomData.hostRole;
-  return `<section class="rounded-2xl border border-amber-300/20 bg-amber-300/[0.06] p-6 text-center">
+  return `<section class="glass-card rounded-3xl border border-amber-200 bg-gradient-to-b from-amber-50/70 to-white p-6 sm:p-8 text-center">
     <div class="text-4xl">${isHost ? "🕰️" : "⌛"}</div>
-    <h2 class="mt-3 text-xl font-black text-white">${isHost ? "Đang chờ đối thủ vào phòng" : "Phòng đang chờ người chơi"}</h2>
-    <p class="mt-2 text-sm text-slate-400">${isHost ? "Mở tài khoản/vai người chơi còn lại trên thiết bị kia. Phòng sẽ tự xuất hiện trong mục Phòng đang mở." : "Hãy quay về danh sách phòng và tham gia bằng vai người chơi còn lại."}</p>
-    <div class="mx-auto mt-4 max-w-xs rounded-xl border border-white/10 bg-black/20 p-3"><p class="text-[10px] uppercase tracking-wider text-slate-500">Mã phòng</p><p class="mt-1 select-all font-mono text-2xl font-black tracking-[0.2em] text-amber-200">${esc(roomId.slice(0, 8).toUpperCase())}</p></div>
-    <div class="mt-4 inline-flex items-center gap-2 text-xs text-amber-200"><span class="h-2 w-2 animate-pulse rounded-full bg-amber-300"></span>Đang đồng bộ danh sách người chơi...</div>
+    <h2 class="mt-3 text-xl font-black text-slate-900">${isHost ? "Đang chờ đối thủ vào phòng" : "Phòng đang chờ người chơi"}</h2>
+    <p class="mt-2 text-xs sm:text-sm text-slate-600 max-w-md mx-auto">${isHost ? "Mở tài khoản/vai người chơi còn lại trên thiết bị kia. Phòng sẽ tự xuất hiện ngay trong mục Phòng đang mở." : "Hãy quay về danh sách phòng và tham gia bằng vai người chơi còn lại."}</p>
+    <div class="mx-auto mt-5 max-w-xs rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3.5">
+      <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-500">Mã phòng đấu</p>
+      <p class="mt-1 select-all font-mono text-2xl font-black tracking-[0.2em] text-indigo-700">${esc(roomId.slice(0, 8).toUpperCase())}</p>
+    </div>
+    <div class="mt-4 inline-flex items-center gap-2 text-xs font-bold text-amber-700"><span class="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-500"></span>Đang đồng bộ danh sách người chơi...</div>
   </section>`;
 }
 
@@ -794,7 +876,7 @@ function renderSpeedGame() {
   const questions = speedQuestions();
   const index = Number(roomData.currentIndex || 0);
   const q = questions[index];
-  if (!q) return `<div class="rounded-2xl border border-rose-400/20 bg-rose-500/10 p-5 text-sm text-rose-100">Bộ đề không còn câu trắc nghiệm hợp lệ. Hãy rời phòng và chọn bộ đề khác.</div>`;
+  if (!q) return `<div class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">Bộ đề không còn câu trắc nghiệm hợp lệ. Hãy rời phòng và chọn bộ đề khác.</div>`;
   const role = currentRole();
   const answers = roomData.answers || {};
   const myAnswer = answers[role];
@@ -802,31 +884,43 @@ function renderSpeedGame() {
   const deadline = Number(roomData.questionDeadlineAt || 0);
   const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   const options = q.options.map((option, optionIndex) => {
-    let style = "border-white/10 bg-white/[0.04] text-slate-200 hover:bg-indigo-400/10 hover:border-indigo-300/30";
-    if (myAnswer && !isReveal) style = optionIndex === myAnswer.choice ? "border-indigo-300/40 bg-indigo-400/15 text-white" : "border-white/5 bg-white/[0.02] text-slate-500";
-    if (isReveal && optionIndex === q.answerIndex) style = "border-emerald-300/40 bg-emerald-400/15 text-emerald-100";
-    else if (isReveal && myAnswer?.choice === optionIndex && !myAnswer.correct) style = "border-rose-300/40 bg-rose-400/10 text-rose-100";
+    let style = "border-indigo-100 bg-white text-slate-800 hover:bg-indigo-50/80 hover:border-indigo-300";
+    if (myAnswer && !isReveal) style = optionIndex === myAnswer.choice ? "border-indigo-500 bg-indigo-50 text-indigo-950 font-bold" : "border-slate-100 bg-slate-50 text-slate-400";
+    if (isReveal && optionIndex === q.answerIndex) style = "border-emerald-400 bg-emerald-50 text-emerald-950 font-bold";
+    else if (isReveal && myAnswer?.choice === optionIndex && !myAnswer.correct) style = "border-rose-300 bg-rose-50 text-rose-900";
     const disabled = !!myAnswer || isReveal || roomData.phase !== "question";
-    return `<button data-action="answer" data-index="${optionIndex}" data-question-index="${index}" class="flex min-h-14 items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${style}" ${disabled ? "disabled" : ""}><span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-black/20 text-xs font-black">${String.fromCharCode(65 + optionIndex)}</span><span>${esc(option)}</span>${isReveal && optionIndex === q.answerIndex ? `<span class="ml-auto text-emerald-300">✓</span>` : ""}</button>`;
+    return `<button data-action="answer" data-index="${optionIndex}" data-question-index="${index}" class="flex min-h-14 items-center gap-3 rounded-2xl border-2 p-3.5 text-left text-sm transition ${style}" ${disabled ? "disabled" : ""}><span class="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">${String.fromCharCode(65 + optionIndex)}</span><span>${esc(option)}</span>${isReveal && optionIndex === q.answerIndex ? `<span class="ml-auto text-emerald-600 font-black">✓</span>` : ""}</button>`;
   }).join("");
   const statusText = roomData.phase === "reveal"
     ? "Đáp án chính xác"
-    : myAnswer ? (myAnswer.correct ? "Bạn đã trả lời đúng. Chờ đối thủ..." : "Bạn đã trả lời. Chờ đối thủ...")
-      : "Chọn một đáp án trước khi hết giờ.";
-  return `<section class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3"><div><span class="rounded-full bg-sky-300/10 px-3 py-1 text-xs font-bold text-sky-200">⚡ THI TRẢ LỜI NHANH</span><p class="mt-2 text-xs text-slate-500">Câu ${index + 1} / ${questions.length}</p></div><div class="min-w-24 rounded-xl border border-sky-300/20 bg-sky-300/10 px-4 py-2 text-center"><p class="text-[10px] uppercase text-sky-200/70">${isReveal ? "Chuyển câu" : "Thời gian"}</p><p data-arena-timer class="text-2xl font-black tabular-nums text-sky-100">${isReveal ? Math.max(0, Math.ceil((Number(roomData.revealUntil || 0) - Date.now()) / 1000)) : `00:${String(seconds).padStart(2, "0")}`}</p></div></div>
-    <div class="mt-5 rounded-2xl bg-gradient-to-br from-indigo-500/10 to-fuchsia-500/5 p-4 sm:p-5"><p class="text-[10px] font-bold tracking-widest text-indigo-200">CÂU HỎI</p><h2 class="mt-2 whitespace-pre-wrap text-lg font-bold leading-relaxed text-white sm:text-xl">${esc(q.question)}</h2></div>
-    <div class="mt-4 grid gap-2 sm:grid-cols-2">${options}</div>
-    <p class="mt-4 text-center text-sm text-slate-400">${esc(statusText)}</p>
-    <div class="mt-4 grid grid-cols-2 gap-2">${["nam", "ngoc"].map((r) => `<div class="rounded-xl bg-white/[0.03] p-3 text-center"><p class="truncate text-xs font-semibold text-slate-300">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-xs ${answers[r] ? (answers[r].correct ? "text-emerald-300" : "text-amber-200") : "text-slate-500"}">${esc(roleStatus(r, answers))}</p><p class="mt-1 text-sm font-black tabular-nums text-indigo-200">${Number(roomData.scores?.[r] || 0)} điểm</p></div>`).join("")}</div>
-    ${isReveal ? `<div class="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-4"><p class="font-bold text-emerald-200">Đáp án: ${String.fromCharCode(65 + q.answerIndex)}. ${esc(q.options[q.answerIndex])}</p>${q.explanation ? `<p class="mt-2 text-sm leading-6 text-emerald-50/80">${esc(q.explanation)}</p>` : ""}</div>` : ""}
+    : myAnswer ? (myAnswer.correct ? "Bạn đã trả lời đúng! Đang chờ đối thủ..." : "Bạn đã chọn đáp án. Đang chờ đối thủ...")
+      : "Chọn một đáp án nhanh nhất trước khi hết giờ!";
+  return `<section class="glass-card rounded-3xl p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-extrabold text-sky-700">⚡ THI TRẢ LỜI NHANH</span>
+        <p class="mt-2 text-xs font-bold text-slate-500">Câu ${index + 1} / ${questions.length}</p>
+      </div>
+      <div class="min-w-24 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-center">
+        <p class="text-[10px] font-bold uppercase text-indigo-500">${isReveal ? "Chuyển câu" : "Thời gian"}</p>
+        <p data-arena-timer class="text-2xl font-black tabular-nums text-indigo-700">${isReveal ? Math.max(0, Math.ceil((Number(roomData.revealUntil || 0) - Date.now()) / 1000)) : `00:${String(seconds).padStart(2, "0")}`}</p>
+      </div>
+    </div>
+    <div class="mt-5 rounded-2xl bg-gradient-to-br from-indigo-50 via-purple-50/70 to-pink-50/70 border border-indigo-100 p-4 sm:p-5">
+      <p class="text-[10px] font-extrabold tracking-widest text-indigo-600">CÂU HỎI</p>
+      <h2 class="mt-1.5 whitespace-pre-wrap text-base sm:text-lg font-extrabold leading-relaxed text-slate-900">${esc(q.question)}</h2>
+    </div>
+    <div class="mt-4 grid gap-2.5 sm:grid-cols-2">${options}</div>
+    <p class="mt-4 text-center text-xs font-semibold text-slate-500">${esc(statusText)}</p>
+    <div class="mt-4 grid grid-cols-2 gap-3">${["nam", "ngoc"].map((r) => `<div class="rounded-2xl border border-indigo-100 bg-white/80 p-3 text-center"><p class="truncate text-xs font-extrabold text-slate-800">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-xs font-semibold ${answers[r] ? (answers[r].correct ? "text-emerald-600" : "text-amber-600") : "text-slate-400"}">${esc(roleStatus(r, answers))}</p><p class="mt-1 text-base font-black tabular-nums text-indigo-600">${Number(roomData.scores?.[r] || 0)} điểm</p></div>`).join("")}</div>
+    ${isReveal ? `<div class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><p class="font-extrabold text-emerald-900">✓ Đáp án: ${String.fromCharCode(65 + q.answerIndex)}. ${esc(q.options[q.answerIndex])}</p>${q.explanation ? `<p class="mt-1.5 text-xs sm:text-sm leading-6 text-emerald-800">${esc(q.explanation)}</p>` : ""}</div>` : ""}
   </section>`;
 }
 
 function renderMatchingGame() {
   const roundIndex = Number(roomData.currentIndex || 0);
   const round = matchingRound(roundIndex);
-  if (!round.length) return `<div class="rounded-2xl border border-rose-400/20 bg-rose-500/10 p-5 text-sm text-rose-100">Bộ đề không còn cặp ghép hợp lệ. Hãy rời phòng và chọn bộ đề khác.</div>`;
+  if (!round.length) return `<div class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">Bộ đề không còn cặp ghép hợp lệ. Hãy rời phòng và chọn bộ đề khác.</div>`;
   const matched = new Set((roomData.matchedPairs || []).map(Number));
   const roundComplete = round.every((pair) => matched.has(pair.pairIndex));
   const key = `${roomId}:${roundIndex}`;
@@ -843,27 +937,41 @@ function renderMatchingGame() {
   const termButtons = round.map((pair) => {
     const done = matched.has(pair.pairIndex);
     const selected = selectedTerm === pair.pairIndex;
-    return `<button data-action="pick-term" data-pair-index="${pair.pairIndex}" class="min-h-14 rounded-xl border px-3 py-3 text-left text-sm font-semibold transition ${done ? "border-emerald-300/20 bg-emerald-400/10 text-emerald-200 opacity-70" : selected ? "border-indigo-300/50 bg-indigo-400/20 text-white" : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-indigo-300/30 hover:bg-white/[0.07]"}" ${done ? "disabled" : ""}>${done ? "✓ " : ""}${esc(pair.term)}</button>`;
+    return `<button data-action="pick-term" data-pair-index="${pair.pairIndex}" class="min-h-14 rounded-2xl border-2 px-3.5 py-3 text-left text-xs sm:text-sm font-bold transition ${done ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-70" : selected ? "border-indigo-500 bg-indigo-100 text-indigo-950 shadow-xs" : "border-indigo-100 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/50"}" ${done ? "disabled" : ""}>${done ? "✓ " : ""}${esc(pair.term)}</button>`;
   }).join("");
   const meaningButtons = matchMeaningOrder.map((pairIndex) => {
     const pair = round.find((item) => item.pairIndex === pairIndex);
     if (!pair) return "";
     const done = matched.has(pairIndex);
     const selected = selectedMeaning === pairIndex;
-    return `<button data-action="pick-meaning" data-pair-index="${pairIndex}" class="min-h-14 rounded-xl border px-3 py-3 text-left text-sm transition ${done ? "border-emerald-300/20 bg-emerald-400/10 text-emerald-200 opacity-70" : selected ? "border-fuchsia-300/50 bg-fuchsia-400/20 text-white" : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-fuchsia-300/30 hover:bg-white/[0.07]"}" ${done ? "disabled" : ""}>${done ? "✓ " : ""}${esc(pair.meaning)}</button>`;
+    return `<button data-action="pick-meaning" data-pair-index="${pairIndex}" class="min-h-14 rounded-2xl border-2 px-3.5 py-3 text-left text-xs sm:text-sm font-medium transition ${done ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-70" : selected ? "border-pink-500 bg-pink-100 text-pink-950 shadow-xs" : "border-pink-100 bg-white text-slate-800 hover:border-pink-300 hover:bg-pink-50/50"}" ${done ? "disabled" : ""}>${done ? "✓ " : ""}${esc(pair.meaning)}</button>`;
   }).join("");
   const totalPairs = getSetPairs(roomSet).length;
   const completedPairs = matched.size;
   const elapsed = Math.max(0, Math.floor((Date.now() - Number(roomData.startedAtMs || Date.now())) / 1000));
-  return `<section class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3"><div><span class="rounded-full bg-fuchsia-300/10 px-3 py-1 text-xs font-bold text-fuchsia-200">🧩 GHÉP CẶP</span><p class="mt-2 text-xs text-slate-500">Lượt ${roundIndex + 1} / ${Math.ceil(totalPairs / PAIRS_PER_ROUND)}</p></div><div class="rounded-xl border border-fuchsia-300/20 bg-fuchsia-300/10 px-4 py-2 text-center"><p class="text-[10px] uppercase text-fuchsia-200/70">Thời gian</p><p data-arena-timer class="text-2xl font-black tabular-nums text-fuchsia-100">${formatClock(elapsed)}</p></div></div>
-    <div class="mt-4 flex items-center justify-between gap-3 text-xs text-slate-400"><span>Chọn một mục bên trái rồi ghép với nghĩa bên phải.</span><b class="shrink-0 text-emerald-200">${completedPairs} / ${totalPairs} cặp</b></div>
-    <div class="mt-2 h-2 overflow-hidden rounded-full bg-white/5"><div class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-fuchsia-400" style="width:${Math.min(100, totalPairs ? completedPairs / totalPairs * 100 : 0)}%"></div></div>
-    <div class="mt-5 grid grid-cols-2 gap-3"><div><p class="mb-2 text-center text-xs font-bold uppercase tracking-wider text-indigo-200">Từ / Công thức</p><div class="grid gap-2">${termButtons}</div></div><div><p class="mb-2 text-center text-xs font-bold uppercase tracking-wider text-fuchsia-200">Nghĩa / Tên gọi</p><div class="grid gap-2">${meaningButtons}</div></div></div>
-    <div class="mt-4 grid grid-cols-2 gap-2">${["nam", "ngoc"].map((r) => `<div class="rounded-xl bg-white/[0.03] p-3 text-center"><p class="truncate text-xs font-semibold text-slate-300">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-lg font-black tabular-nums text-indigo-200">${Number(roomData.scores?.[r] || 0)} điểm</p><p class="text-[11px] text-slate-500">${Number(roomData.correctCounts?.[r] || 0)} cặp đúng</p></div>`).join("")}</div>
-    ${matchNotice && Date.now() < matchNoticeUntil ? `<p class="mt-3 text-center text-sm text-amber-200">${esc(matchNotice)}</p>` : ""}
-    ${roundComplete ? `<p class="mt-4 text-center text-sm font-semibold text-emerald-200">Hoàn thành lượt! Đang đồng bộ lượt tiếp theo...</p>` : ""}
-    <p class="mt-3 text-center text-[11px] text-slate-500">Mỗi cặp chỉ được ghi nhận một lần trên cả hai máy. Ghép đúng: +50 điểm.</p>
+  return `<section class="glass-card rounded-3xl p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="rounded-full bg-fuchsia-100 px-3 py-1 text-xs font-extrabold text-fuchsia-700">🧩 GHÉP CẶP TỪ / KHÁI NIỆM</span>
+        <p class="mt-2 text-xs font-bold text-slate-500">Lượt ${roundIndex + 1} / ${Math.ceil(totalPairs / PAIRS_PER_ROUND)}</p>
+      </div>
+      <div class="rounded-2xl border border-pink-200 bg-pink-50 px-4 py-2 text-center">
+        <p class="text-[10px] font-bold uppercase text-pink-500">Thời gian</p>
+        <p data-arena-timer class="text-2xl font-black tabular-nums text-pink-700">${formatClock(elapsed)}</p>
+      </div>
+    </div>
+    <div class="mt-4 flex items-center justify-between gap-3 text-xs text-slate-500">
+      <span>Chọn một mục bên trái rồi ghép với nghĩa bên phải.</span>
+      <b class="shrink-0 text-emerald-600">${completedPairs} / ${totalPairs} cặp</b>
+    </div>
+    <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-indigo-100"><div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all" style="width:${Math.min(100, totalPairs ? completedPairs / totalPairs * 100 : 0)}%"></div></div>
+    <div class="mt-5 grid grid-cols-2 gap-3">
+      <div><p class="mb-2 text-center text-xs font-extrabold uppercase tracking-wider text-indigo-600">Từ / Công thức</p><div class="grid gap-2">${termButtons}</div></div>
+      <div><p class="mb-2 text-center text-xs font-extrabold uppercase tracking-wider text-pink-600">Nghĩa / Tên gọi</p><div class="grid gap-2">${meaningButtons}</div></div>
+    </div>
+    <div class="mt-5 grid grid-cols-2 gap-3">${["nam", "ngoc"].map((r) => `<div class="rounded-2xl border border-indigo-100 bg-white/80 p-3 text-center"><p class="truncate text-xs font-extrabold text-slate-800">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-lg font-black tabular-nums text-indigo-600">${Number(roomData.scores?.[r] || 0)} điểm</p><p class="text-[11px] font-semibold text-slate-500">${Number(roomData.correctCounts?.[r] || 0)} cặp đúng</p></div>`).join("")}</div>
+    ${matchNotice && Date.now() < matchNoticeUntil ? `<p class="mt-3 text-center text-xs font-bold text-amber-700">${esc(matchNotice)}</p>` : ""}
+    ${roundComplete ? `<p class="mt-4 text-center text-sm font-extrabold text-emerald-600">Hoàn thành lượt! Đang chuyển lượt tiếp theo...</p>` : ""}
   </section>`;
 }
 
@@ -884,11 +992,26 @@ function renderFinishedRoom() {
   const duration = roomData.startedAtMs && roomData.finishedAtMs
     ? formatClock(Math.max(0, Math.floor((roomData.finishedAtMs - roomData.startedAtMs) / 1000)))
     : "--:--";
-  root.innerHTML = `<section class="mx-auto w-full max-w-3xl space-y-5 px-3 py-7 text-slate-100 sm:px-5">
-    <div class="rounded-3xl border border-indigo-300/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-fuchsia-950 p-6 text-center sm:p-8"><div class="text-5xl">${draw ? "🤝" : "🏆"}</div><p class="mt-3 text-xs font-bold tracking-[0.25em] text-indigo-200">TRẬN ĐẤU KẾT THÚC</p><h1 class="mt-2 text-3xl font-black text-white">${draw ? "Kết quả hòa!" : `Chiến thắng thuộc về ${esc(roleNameFromHistory(roomData, winner))}!`}</h1><p class="mt-2 text-sm text-slate-300">${esc(finishReason)}</p><p class="mt-2 text-xs text-slate-500">${esc(roomData.setTitle || "Bộ đề")} · ${esc(modeLabel(roomData.gameMode))} · ${duration}</p></div>
-    <div class="grid grid-cols-2 gap-3">${playerSummaryCard("nam", roomData)}${playerSummaryCard("ngoc", roomData)}</div>
-    <div class="rounded-2xl border border-white/10 bg-slate-900/70 p-4"><h2 class="font-bold text-white">Bảng xếp hạng</h2><div class="mt-3 space-y-2"><div class="flex items-center justify-between rounded-xl bg-white/[0.03] p-3"><span class="text-sm text-slate-200">1. ${esc(left)}</span><b class="tabular-nums text-indigo-200">${Number(roomData.scores?.nam || 0)} điểm</b></div><div class="flex items-center justify-between rounded-xl bg-white/[0.03] p-3"><span class="text-sm text-slate-200">2. ${esc(right)}</span><b class="tabular-nums text-indigo-200">${Number(roomData.scores?.ngoc || 0)} điểm</b></div></div><p class="mt-3 text-xs text-slate-500">Lịch sử trận đấu được lưu tại collection <code>arena_history</code>.</p></div>
-    <div class="flex flex-col gap-2 sm:flex-row"><button data-action="replay" class="flex-1 rounded-xl bg-indigo-500 px-5 py-3 font-bold text-white hover:bg-indigo-400">↻ Chơi lại</button><button data-action="leave-room" class="rounded-xl border border-white/15 px-5 py-3 font-semibold text-slate-200 hover:bg-white/10">Rời phòng</button></div>
+  root.innerHTML = `<section class="mx-auto w-full max-w-3xl space-y-5">
+    <div class="battle-banner sparkle-bg rounded-3xl p-6 sm:p-8 text-center text-white">
+      <div class="text-5xl">${draw ? "🤝" : "🏆"}</div>
+      <p class="mt-3 text-xs font-extrabold tracking-[0.25em] text-amber-200">TRẬN ĐẤU KẾT THÚC</p>
+      <h1 class="mt-2 text-2xl sm:text-3xl font-black">${draw ? "Kết quả hòa!" : `Chiến thắng thuộc về ${esc(roleNameFromHistory(roomData, winner))}!`}</h1>
+      <p class="mt-2 text-xs sm:text-sm text-indigo-100">${esc(finishReason)}</p>
+      <p class="mt-1.5 text-xs text-indigo-200">${esc(roomData.setTitle || "Bộ đề")} · ${esc(modeLabel(roomData.gameMode))} · ${duration}</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4">${playerSummaryCard("nam", roomData)}${playerSummaryCard("ngoc", roomData)}</div>
+    <div class="glass-card rounded-3xl p-4 sm:p-5">
+      <h2 class="font-extrabold text-slate-900">Bảng xếp hạng</h2>
+      <div class="mt-3 space-y-2">
+        <div class="flex items-center justify-between rounded-2xl bg-sky-50/80 border border-sky-100 p-3"><span class="text-sm font-bold text-slate-800">1. ${esc(left)}</span><b class="tabular-nums text-indigo-600">${Number(roomData.scores?.nam || 0)} điểm</b></div>
+        <div class="flex items-center justify-between rounded-2xl bg-pink-50/80 border border-pink-100 p-3"><span class="text-sm font-bold text-slate-800">2. ${esc(right)}</span><b class="tabular-nums text-pink-600">${Number(roomData.scores?.ngoc || 0)} điểm</b></div>
+      </div>
+    </div>
+    <div class="flex flex-col gap-2.5 sm:flex-row">
+      <button data-action="replay" class="flex-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm hover:opacity-95">↻ Chơi lại</button>
+      <button data-action="leave-room" class="rounded-full border border-indigo-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 hover:bg-indigo-50">Rời phòng</button>
+    </div>
   </section>`;
 }
 
@@ -1048,7 +1171,7 @@ function selectMatchItem(type, pairIndex) {
 async function submitMatchingPair(termIndex, meaningIndex) {
   const role = currentRole();
   if (!role || !roomId || !roomData || termIndex !== meaningIndex) {
-    matchNotice = "Chưa đúng cặp, hãy thử lại.";
+    matchNotice = "Chưa đúng cặp, hãy thử lại!";
     matchNoticeUntil = Date.now() + 1400;
     renderRoom();
     return;
