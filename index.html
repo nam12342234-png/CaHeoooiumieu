@@ -272,197 +272,6 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
-
-
-    /* ===== Couple Study Hub · Cinematic Anime Pastel Skin ===== */
-    :root {
-      --hub-ink: #292344;
-      --hub-muted: #77718f;
-      --hub-primary: #7358d9;
-      --hub-pink: #ee83b8;
-      --hub-line: rgba(139, 116, 205, .18);
-      --hub-shadow: 0 12px 34px rgba(80, 61, 145, .10);
-      --hub-sidebar: linear-gradient(180deg, #29245f 0%, #413582 55%, #55489a 100%);
-    }
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(ellipse at 12% 0%, rgba(186, 169, 255, .42), transparent 32rem),
-        radial-gradient(ellipse at 90% 8%, rgba(255, 197, 224, .43), transparent 30rem),
-        radial-gradient(ellipse at 65% 82%, rgba(182, 213, 255, .28), transparent 34rem),
-        linear-gradient(145deg, #f0edff 0%, #f8f4ff 47%, #fff5fb 100%);
-      background-attachment: fixed;
-    }
-    .hub-sidebar {
-      position: relative;
-      isolation: isolate;
-      background: linear-gradient(180deg, #27235d 0%, #393177 48%, #51459a 100%);
-      box-shadow: 8px 0 36px rgba(45, 35, 105, .17);
-    }
-    @media (min-width: 1024px) {
-      .hub-sidebar { width: 124px; min-width: 124px; overflow-y: auto; }
-      .hub-sidebar .sb-item {
-        min-height: 58px;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
-        padding: 8px 6px;
-        text-align: center;
-        border-radius: 15px;
-        font-size: 11px;
-      }
-      .hub-sidebar .sb-item > span:first-child { width: 30px; height: 30px; font-size: 17px; }
-      .hub-sidebar .sb-item .sb-hide { display: block; max-width: 100%; line-height: 1.2; white-space: normal; }
-      .hub-sidebar.is-compact { width: 78px !important; min-width: 78px !important; }
-      .hub-sidebar.is-compact .sb-item .sb-hide { display: none !important; }
-      .hub-sidebar > div:first-child { padding: 16px 9px; }
-      .hub-sidebar nav { gap: 6px; }
-    }
-    .hub-sidebar .sb-item { transition: background .22s ease, transform .22s ease, box-shadow .22s ease; }
-    .hub-sidebar .sb-item:hover { transform: translateY(-1px); }
-    .hub-sidebar .sb-item.active {
-      background: linear-gradient(110deg, rgba(255,255,255,.24), rgba(255,255,255,.11));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 22px rgba(17, 13, 62, .2);
-    }
-    .sidebar-mascot-frame {
-      position: relative; width: 82px; height: 82px; margin: 0 auto;
-      border: 1px solid rgba(255,255,255,.35); border-radius: 24px;
-      overflow: hidden; box-shadow: 0 10px 26px rgba(17,13,62,.2);
-      background: #cfc1ff;
-    }
-    .sidebar-mascot-frame img { width: 100%; height: 100%; object-fit: cover; }
-    .sidebar-heart { position: absolute; right: 5px; top: 1px; color: #ff8fc9; font-size: 22px; text-shadow: 0 2px 8px #6b4ca9; }
-    .lock-art-strip {
-      position: relative; display: flex; align-items: center; gap: 12px; min-height: 82px;
-      padding: 8px 14px 8px 8px; border: 1px solid rgba(169,145,229,.22);
-      border-radius: 18px; overflow: hidden;
-      background: linear-gradient(110deg, rgba(242,237,255,.95), rgba(255,239,248,.9));
-    }
-    .lock-art-strip img { width: 66px; height: 66px; object-fit: cover; object-position: center 30%; border-radius: 14px; box-shadow: 0 5px 14px rgba(76,57,130,.13); }
-    .lock-art-strip strong, .lock-art-strip span { display: block; }
-    .lock-art-strip strong { color: #51418e; font-size: 12px; font-weight: 850; }
-    .lock-art-strip div span { color: #82799f; font-size: 10px; margin-top: 3px; }
-    .lock-art-heart { margin-left: auto; color: #ee87bb; font-size: 28px; }
-    .glass-card {
-      position: relative;
-      background: rgba(255,255,255,.86);
-      border: 1px solid rgba(255,255,255,.92);
-      box-shadow: 0 10px 30px rgba(79,62,144,.09), inset 0 1px 0 rgba(255,255,255,.75);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-radius: 23px;
-    }
-    .hero-banner {
-      min-height: 190px;
-      isolation: isolate;
-      background: linear-gradient(120deg, #7463df 0%, #9074e9 54%, #c28ce9 100%);
-      box-shadow: 0 18px 42px rgba(100,79,190,.2);
-      border: 1px solid rgba(255,255,255,.45);
-    }
-    .hero-banner::before {
-      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      background: linear-gradient(90deg, rgba(80,67,181,.22) 0%, rgba(88,73,184,.08) 45%, rgba(89,69,166,.02) 100%);
-    }
-    .hero-illustration {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
-      width: 76%; left: auto; right: 0; object-fit: contain; object-position: right center; opacity: .98;
-      mix-blend-mode: normal; pointer-events: none;
-    }
-    .hero-copy { max-width: 55%; text-shadow: 0 2px 16px rgba(53,39,127,.22); }
-    .hero-copy h2 { font-family: Georgia, 'Times New Roman', serif; font-style: italic; letter-spacing: -.035em; font-size: clamp(26px, 3vw, 40px); }
-    .hero-copy p { color: rgba(255,255,255,.92); }
-    .hero-sync-pill {
-      display: flex; align-items: center; gap: 10px; padding: 11px 15px;
-      border: 1px solid rgba(255,255,255,.42); border-radius: 18px;
-      background: rgba(255,255,255,.18); backdrop-filter: blur(12px);
-      box-shadow: 0 8px 24px rgba(54,40,129,.12); color: white;
-    }
-    .hero-sync-pill strong, .hero-sync-pill small { display:block; }
-    .hero-sync-pill strong { font-size: 11px; color: #fff4c9; }
-    .hero-sync-pill small { margin-top: 3px; font-size: 10px; color: rgba(255,255,255,.88); }
-    .hero-sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #8cf2c2; box-shadow: 0 0 0 5px rgba(140,242,194,.18), 0 0 16px #8cf2c2; }
-    .dashboard-bento { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
-    .profile-card { min-height: 124px; padding: 18px; overflow: hidden; }
-    .profile-card > label, .profile-card > div { position: relative; z-index: 2; }
-    .profile-mascot {
-      position: absolute; right: 9px; bottom: 8px; width: 65px; height: 65px;
-      object-fit: cover; border-radius: 17px; opacity: .16; z-index: 1;
-      filter: saturate(.9); pointer-events: none;
-    }
-    .profile-card-nam { border-color: rgba(130,190,255,.42); background: linear-gradient(125deg, rgba(255,255,255,.94), rgba(236,246,255,.88)); }
-    .profile-card-ngoc { border-color: rgba(245,171,211,.45); background: linear-gradient(125deg, rgba(255,255,255,.94), rgba(255,239,248,.9)); }
-    .profile-card img[id^="avatar-"] { width: 68px; height: 68px; box-shadow: 0 5px 18px rgba(80,70,130,.16); }
-    .stats-card { min-height: 124px; background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(246,242,255,.92)); }
-    #hub-global-search { min-height: 42px; border-radius: 999px; box-shadow: 0 5px 18px rgba(84,69,151,.08); }
-    #app-main { padding-top: 16px; padding-bottom: 26px; }
-    #app-main .rounded-3xl { border-radius: 23px; }
-    #app-main .glass-card { background: rgba(255,255,255,.88); }
-    .battle-banner {
-      min-height: 180px; isolation: isolate;
-      background: linear-gradient(112deg, #5149bd 0%, #7760db 52%, #a27be5 100%);
-      border: 1px solid rgba(255,255,255,.35);
-      box-shadow: 0 16px 36px rgba(86,70,177,.2);
-    }
-    .battle-banner::after {
-      content: ""; position: absolute; z-index: 0; pointer-events: none;
-      right: 4%; top: 50%; transform: translateY(-50%);
-      width: min(39%, 390px); height: 94%;
-      background: url('./assets/trophy-arena.webp') center / contain no-repeat;
-      filter: drop-shadow(0 12px 18px rgba(48,32,103,.18)); opacity: .98;
-    }
-    .battle-banner > * { position: relative; z-index: 1; }
-    .battle-banner > div:last-child { display: none !important; }
-    .hub-main-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; align-items: start; }
-    #app-main .hub-main-grid > .glass-card { min-width: 0; }
-    #app-main .hub-main-grid h2 { letter-spacing: -.02em; }
-    #app-main input:not([type="file"]), #app-main select, #app-main textarea,
-    #modal-box input:not([type="file"]), #modal-box select, #modal-box textarea {
-      border-radius: 12px;
-    }
-    #app-main button, #modal-box button { border-radius: 12px; }
-    #app-main .rounded-full, #modal-box .rounded-full { border-radius: 999px; }
-    #app-main .battle-banner button { border-radius: 999px; }
-    .quote-mascot {
-      position: relative; width: 92px; height: 92px; flex: 0 0 92px;
-      border-radius: 25px; overflow: hidden; border: 1px solid rgba(255,255,255,.38);
-      background: rgba(255,255,255,.14); box-shadow: 0 10px 25px rgba(48,32,103,.16);
-    }
-    .quote-mascot img { width:100%; height:100%; object-fit: cover; }
-    footer { background: rgba(255,255,255,.34); }
-    @media (min-width: 768px) {
-      .dashboard-bento { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
-      .stats-card { grid-column: 1 / -1; }
-    }
-    @media (min-width: 1024px) {
-      .dashboard-bento { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(220px,.78fr); }
-      .profile-card, .stats-card { grid-column: auto; }
-      .hub-main-grid { grid-template-columns: repeat(12, minmax(0,1fr)); }
-      .hero-banner { min-height: 210px; }
-      .hub-main-grid > .glass-card { min-height: 515px; }
-    }
-    @media (max-width: 767px) {
-      .hero-banner { min-height: 220px; align-items: flex-start; }
-      .hero-illustration { width: 100%; object-fit: cover; object-position: 62% center; opacity: .62; }
-      .hero-banner::before { background: linear-gradient(90deg, rgba(84,69,180,.52), rgba(84,69,180,.16)); }
-      .hero-copy { max-width: 100%; text-align: left; }
-      .hero-sync-pill { align-self: flex-start; margin-top: 4px; }
-      .battle-banner { min-height: 220px; }
-      .battle-banner::after { right: -3%; top: auto; bottom: 0; transform: none; width: 46%; height: 57%; opacity: .72; }
-      .profile-mascot { width: 52px; height: 52px; }
-      .quote-mascot { width: 70px; height: 70px; flex-basis: 70px; }
-    }
-    @media (max-width: 420px) {
-      .hub-sidebar .sb-item { padding: 7px 4px; }
-      .profile-card { padding: 14px; }
-      .profile-card img[id^="avatar-"] { width: 58px; height: 58px; }
-      .hero-copy h2 { font-size: 27px; }
-    }
-    @keyframes hub-glow-float {
-      0%,100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-    .sidebar-mascot-frame { animation: hub-glow-float 5s ease-in-out infinite; }
-
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
@@ -484,12 +293,6 @@
           </label>
           <button id="reset-lock-bg-btn" type="button" onclick="resetLockBg()" class="hidden text-[10px] text-rose-600 hover:underline">Xóa nền</button>
         </div>
-      </div>
-
-      <div class="lock-art-strip">
-        <img src="./assets/couple-portrait.webp" alt="Hai người bạn học tập cùng mèo nhỏ" />
-        <div><strong>Chào mừng trở lại!</strong><span>Một góc nhỏ dành riêng cho hai bạn.</span></div>
-        <span class="lock-art-heart">♡</span>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -552,7 +355,7 @@
   </div>
 
   <!-- SIDEBAR (Desktop Left / Mobile Top Drawer) -->
-  <aside id="main-sidebar" class="hub-sidebar text-white w-full lg:w-[124px] lg:min-w-[124px] shrink-0 lg:min-h-screen lg:h-screen lg:sticky lg:top-0 z-30 flex flex-col justify-between transition-all">
+  <aside id="main-sidebar" class="hub-sidebar text-white w-full lg:w-64 shrink-0 lg:min-h-screen lg:sticky lg:top-0 z-30 flex flex-col justify-between transition-all">
     <div class="p-4 lg:p-5">
       <!-- Brand -->
       <div class="flex items-center justify-between lg:justify-center lg:flex-col gap-2.5 pb-4 lg:pb-6 border-b border-white/10">
@@ -615,9 +418,8 @@
     <div class="sb-hide hidden lg:block p-4">
       <div class="rounded-3xl bg-gradient-to-b from-white/10 to-white/5 border border-white/15 p-4 text-center relative overflow-hidden">
         <div class="text-xs text-pink-200 tracking-widest mb-1">♡  ♡  ♡</div>
-        <div class="sidebar-mascot-frame">
-          <img src="./assets/cat-cloud.webp" alt="Mèo nhỏ nằm ngủ trên mây" loading="lazy" />
-          <span class="sidebar-heart">♡</span>
+        <div class="mx-auto w-20 h-20 rounded-full bg-gradient-to-tr from-sky-400/30 via-indigo-300/30 to-pink-400/30 border border-white/25 flex items-center justify-center shadow-inner">
+          <span class="text-3xl select-none">🐬💞🐱</span>
         </div>
         <p class="mt-3 text-xs font-semibold italic text-indigo-100 leading-relaxed">
           “Học cùng nhau<br/>– Cùng tiến bộ! ♡”
@@ -662,8 +464,7 @@
     <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 space-y-4">
       <!-- Hero Banner -->
       <div class="hero-banner sparkle-bg rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-4">
-        <img class="hero-illustration" src="./assets/couple-study-banner.webp" alt="Hai người bạn cùng học tập giữa những đám mây pastel" fetchpriority="high" />
-        <div class="hero-copy relative z-10 text-center md:text-left max-w-xl">
+        <div class="relative z-10 text-center md:text-left max-w-xl">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold tracking-wider mb-2">
             ✨ KHÔNG GIAN HỌC TẬP & ĐỐI ĐẦU REALTIME
           </div>
@@ -674,16 +475,21 @@
             Học tập hiệu quả — Cùng nhau vươn xa!
           </p>
         </div>
-        <div class="hero-sync-pill relative z-10">
-          <span class="hero-sync-dot"></span>
-          <span><strong>CaHeoo ♥ Tiểu Miêu</strong><small>Hai góc học tập · Một hành trình</small></span>
+        <!-- Cute Mascot Illustration Badge -->
+        <div class="relative z-10 flex items-center gap-3 bg-white/15 border border-white/25 backdrop-blur-md px-5 py-3 rounded-2xl shadow-lg">
+          <div class="text-3xl sm:text-4xl select-none">🧑‍💻</div>
+          <div class="text-center">
+            <div class="text-xs font-extrabold text-amber-200">CaHeoo ♥ Tiểu Miêu</div>
+            <div class="text-[11px] text-white/85 mt-0.5">Đồng bộ tức thì 2 thiết bị</div>
+          </div>
+          <div class="text-3xl sm:text-4xl select-none">👩‍💻</div>
         </div>
       </div>
 
       <!-- 3-Column Couple Profile & Quick Stats Bento -->
-      <div class="dashboard-bento grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Card 1: Nam Mood & Avatar -->
-        <div class="profile-card profile-card-nam glass-card rounded-3xl p-4 flex items-center gap-3.5">
+        <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex items-center gap-3.5">
           <label class="group relative cursor-pointer shrink-0" title="Đổi ảnh đại diện CaHeoo">
             <img id="avatar-nam" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-sky-400 shadow-sm" />
             <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"></span>
@@ -705,11 +511,10 @@
               </button>
             </div>
           </div>
-          <img class="profile-mascot" src="./assets/shark-mascot.webp" alt="Cá mập xanh dễ thương" loading="lazy" />
         </div>
 
         <!-- Card 2: Ngoc Mood & Avatar + Sync Status -->
-        <div class="profile-card profile-card-ngoc glass-card rounded-3xl p-4 flex items-center gap-3.5">
+        <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex items-center gap-3.5">
           <label class="group relative cursor-pointer shrink-0" title="Đổi ảnh đại diện Tiểu•๑miêu❥">
             <img id="avatar-ngoc" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-pink-400 shadow-sm" />
             <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"></span>
@@ -732,11 +537,10 @@
               </button>
             </div>
           </div>
-          <img class="profile-mascot" src="./assets/cat-cloud.webp" alt="Mèo nhỏ pastel" loading="lazy" />
         </div>
 
         <!-- Card 3: Live Hub Stats -->
-        <div class="stats-card glass-card rounded-3xl p-4 flex flex-col justify-between relative overflow-hidden">
+        <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex flex-col justify-between relative overflow-hidden">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">📊 Tổng quan không gian</span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Realtime</span>
