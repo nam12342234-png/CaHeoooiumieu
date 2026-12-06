@@ -1,9 +1,16 @@
-<!DOCTYPE html>
+with open("index_3_mobile_pwa.html", "w", encoding="utf-8") as f:
+    f.write("""<!DOCTYPE html>
 <html lang="vi">
 <head>
   <link rel="manifest" href="./manifest.json" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#564ca8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Study Hub" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-logo.svg" />
+  <link rel="apple-touch-icon" href="./assets/app-logo.svg" />
   <title>Couple Study Hub — Realtime</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
@@ -18,9 +25,10 @@
       --hub-primary: #635bff;
       --hub-pink: #ec4899;
       --hub-sidebar: linear-gradient(180deg, #322f6e 0%, #433c8c 46%, #564ca8 100%);
-      --hub-card: rgba(255, 255, 255, 0.92);
+      --hub-card: rgba(255, 255, 255, 0.94);
       --hub-line: rgba(124, 130, 179, 0.18);
       --hub-shadow: 0 14px 36px rgba(59, 54, 124, 0.08);
+      --mobile-nav-h: 66px;
     }
     html { scroll-behavior: smooth; }
     body {
@@ -37,25 +45,19 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: #c5bff2; border-radius: 9999px; }
     .custom-scroll { scrollbar-color: #c5bff2 transparent; scrollbar-width: thin; }
 
-    /* Sidebar gradient anime-pastel */
+    /* Sidebar gradient anime-pastel (Desktop) */
     .hub-sidebar {
       background: var(--hub-sidebar);
       box-shadow: 6px 0 32px rgba(38, 33, 94, 0.16);
     }
-    .hub-sidebar.is-compact {
-      width: 5.25rem;
-    }
-    .hub-sidebar.is-compact .sb-hide {
-      display: none !important;
-    }
+    .hub-sidebar.is-compact { width: 5.25rem; }
+    .hub-sidebar.is-compact .sb-hide { display: none !important; }
     .hub-sidebar.is-compact .sb-item {
       justify-content: center;
       padding-left: 0.5rem;
       padding-right: 0.5rem;
     }
-    .sb-item {
-      transition: all 0.18s ease;
-    }
+    .sb-item { transition: all 0.18s ease; }
     .sb-item.active {
       background: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 18px rgba(24, 19, 68, 0.18);
@@ -77,14 +79,6 @@
         linear-gradient(125deg, #5e66e8 0%, #7d6cf0 48%, #a78bfa 100%);
       box-shadow: 0 18px 40px rgba(94, 91, 212, 0.24);
     }
-    .battle-banner {
-      background:
-        radial-gradient(circle at 82% 45%, rgba(253, 224, 71, 0.28), transparent 14rem),
-        linear-gradient(120deg, #4b47b8 0%, #6c5ce7 55%, #8b5cf6 100%);
-      box-shadow: 0 16px 36px rgba(91, 79, 207, 0.22);
-    }
-
-    /* Sparkle dots */
     .sparkle-bg {
       background-image:
         radial-gradient(rgba(255,255,255,0.55) 1.5px, transparent 1.5px),
@@ -122,6 +116,10 @@
     }
     #modal-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
     #modal-box { border: 1px solid rgba(255,255,255,.75); box-shadow: 0 24px 80px rgba(32, 28, 78, .24); }
+
+    /* Mobile Bottom Dock & Quick Jump Strip */
+    .mobile-bottom-dock { display: none; }
+    .mobile-quick-strip { display: none; }
 
     /* Timetable preserved */
     .ttb-table {
@@ -260,6 +258,100 @@
     .game-player-shell.is-fullscreen .game-player-stage { padding: 0; }
     .game-player-shell:fullscreen #game-player-frame,
     .game-player-shell.is-fullscreen #game-player-frame { border-radius: 0; }
+
+    /* MOBILE REFINEMENT (< 1024px): Giữ đủ nội dung toàn trang, form thoáng & thanh bar điều hướng dưới đáy */
+    @media (max-width: 1023px) {
+      body {
+        padding-bottom: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+      }
+      #main-sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+      .mobile-quick-strip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 16px 6px;
+        scrollbar-width: none;
+      }
+      .mobile-quick-strip::-webkit-scrollbar { display: none; }
+      .m-jump-pill {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.92);
+        color: #36306e;
+        border: 1px solid rgba(124, 130, 179, 0.24);
+        box-shadow: 0 4px 12px rgba(59, 54, 124, 0.06);
+        white-space: nowrap;
+      }
+      .m-jump-pill.accent {
+        background: linear-gradient(135deg, #635bff, #8b5cf6);
+        color: #fff;
+        border-color: transparent;
+      }
+      .mobile-bottom-dock {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        height: var(--mobile-nav-h);
+        padding: 5px;
+        border-radius: 22px;
+        background: rgba(34, 30, 74, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 14px 34px rgba(24, 20, 62, 0.34);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        z-index: 45;
+      }
+      .m-dock-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        height: 100%;
+        border-radius: 16px;
+        color: rgba(224, 222, 255, 0.78);
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .m-dock-btn .m-dock-ico { font-size: 17px; line-height: 1.1; }
+      .m-dock-btn.active {
+        background: linear-gradient(135deg, rgba(125, 108, 240, 0.95), rgba(236, 72, 153, 0.85));
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(99, 91, 255, 0.35);
+      }
+
+      /* Form trên điện thoại dễ chạm, chữ tối thiểu 14px để iOS/Android không tự zoom giật */
+      #app-main input:not([type="file"]),
+      #app-main select,
+      #app-main textarea,
+      #modal-box input:not([type="file"]),
+      #modal-box select,
+      #modal-box textarea {
+        font-size: 14px !important;
+        min-height: 42px;
+      }
+      #app-main button,
+      #modal-box button {
+        min-height: 38px;
+      }
+    }
+
     @media (max-width: 640px) {
       .game-player { padding: 0; }
       .game-player-shell { border-radius: 0; }
@@ -354,18 +446,18 @@
     </div>
   </div>
 
-  <!-- SIDEBAR (Desktop Left / Mobile Top Drawer) -->
+  <!-- SIDEBAR (Desktop Left / Mobile Top Bar - Preserved Structure) -->
   <aside id="main-sidebar" class="hub-sidebar text-white w-full lg:w-64 shrink-0 lg:min-h-screen lg:sticky lg:top-0 z-30 flex flex-col justify-between transition-all">
     <div class="p-4 lg:p-5">
-      <!-- Brand -->
-      <div class="flex items-center justify-between lg:justify-center lg:flex-col gap-2.5 pb-4 lg:pb-6 border-b border-white/10">
+      <!-- Brand with Custom App Logo -->
+      <div class="flex items-center justify-between lg:justify-center lg:flex-col gap-2.5 pb-3.5 lg:pb-6 border-b border-white/10">
         <div class="flex items-center lg:flex-col gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-400 via-purple-400 to-pink-400 p-0.5 shadow-lg shadow-indigo-950/40">
-            <div class="w-full h-full rounded-[14px] bg-[#2a275e] flex items-center justify-center text-2xl">📖</div>
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-400 via-indigo-400 to-pink-400 p-0.5 shadow-lg shadow-indigo-950/40 shrink-0">
+            <img src="./assets/app-logo.svg" alt="Logo Couple Study Hub" class="w-full h-full rounded-[14px] object-cover bg-[#2a275e]" />
           </div>
           <div class="sb-hide text-left lg:text-center">
             <h1 class="font-extrabold text-base lg:text-lg tracking-tight leading-tight">Couple<br class="hidden lg:inline" /> Study Hub</h1>
-            <div class="flex items-center lg:justify-center gap-1.5 text-[11px] text-indigo-200 mt-1">
+            <div class="flex items-center lg:justify-center gap-1.5 text-[11px] text-indigo-200 mt-0.5">
               <span id="rt-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
               <span id="rt-status-text">Đang kết nối...</span>
             </div>
@@ -460,8 +552,17 @@
       </div>
     </div>
 
+    <!-- Mobile Quick Jump Strip (Helps jump to Chat / Mini-game / Arena smoothly while keeping full page intact) -->
+    <div class="mobile-quick-strip" aria-label="Chuyển nhanh mục">
+      <button type="button" onclick="scrollToHubSection('top')" class="m-jump-pill accent">✨ Tổng quan</button>
+      <button type="button" onclick="scrollToHubSection('chat')" class="m-jump-pill">💬 Góc Chat</button>
+      <button type="button" onclick="scrollToHubSection('games')" class="m-jump-pill">🎮 Mini-game</button>
+      <button type="button" onclick="scrollToHubSection('tasks')" class="m-jump-pill">✅ Nhiệm vụ</button>
+      <button type="button" onclick="scrollToHubSection('arena')" class="m-jump-pill">⚔️ Đấu trường</button>
+    </div>
+
     <!-- Hero Banner + Couple Status Bento -->
-    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 space-y-4">
+    <section id="sec-top" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 sm:pt-4 space-y-4">
       <!-- Hero Banner -->
       <div class="hero-banner sparkle-bg rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-4">
         <div class="relative z-10 text-center md:text-left max-w-xl">
@@ -563,7 +664,7 @@
       </div>
     </section>
 
-    <!-- Dynamic App Content -->
+    <!-- Dynamic App Content (Full content preserved on both desktop and mobile) -->
     <main id="app-main" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1"></main>
 
     <!-- Clean Footer -->
@@ -573,10 +674,34 @@
       </div>
       <div class="flex items-center gap-3">
         <span>Đồng bộ Realtime Firestore</span>
-        <span class="px-2 py-0.5 rounded-full bg-white border border-indigo-100 text-[11px] font-semibold text-indigo-600">Phiên bản 2.0</span>
+        <span class="px-2 py-0.5 rounded-full bg-white border border-indigo-100 text-[11px] font-semibold text-indigo-600">Phiên bản 2.1</span>
       </div>
     </footer>
   </div>
+
+  <!-- Mobile Bottom Navigation Bar (< 1024px) -->
+  <nav class="mobile-bottom-dock" aria-label="Thanh điều hướng nhanh trên điện thoại">
+    <button type="button" id="m-dock-chung" onclick="mobileDockNav('chung')" class="m-dock-btn active">
+      <span class="m-dock-ico">🏠</span>
+      <span>Trang chủ</span>
+    </button>
+    <button type="button" id="m-dock-chat" onclick="mobileDockNav('chat')" class="m-dock-btn">
+      <span class="m-dock-ico">💬</span>
+      <span>Chat</span>
+    </button>
+    <button type="button" id="m-dock-games" onclick="mobileDockNav('games')" class="m-dock-btn">
+      <span class="m-dock-ico">🎮</span>
+      <span>Game</span>
+    </button>
+    <button type="button" id="m-dock-arena" onclick="mobileDockNav('arena')" class="m-dock-btn">
+      <span class="m-dock-ico">⚔️</span>
+      <span>Đấu 2P</span>
+    </button>
+    <button type="button" id="m-dock-me" onclick="mobileDockNav('me')" class="m-dock-btn">
+      <span class="m-dock-ico">💞</span>
+      <span>Góc 2 bạn</span>
+    </button>
+  </nav>
 
   <!-- Modal Backdrop -->
   <div id="modal-backdrop" class="fixed inset-0 bg-slate-950/45 hidden items-center justify-center z-50 p-4">
@@ -624,6 +749,60 @@
     document.getElementById("modal-backdrop").addEventListener("click", (event) => {
       if (event.target.id === "modal-backdrop") window.closeModal();
     });
+
+    function setMobileDockActive(id) {
+      document.querySelectorAll(".m-dock-btn").forEach(btn => btn.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+    }
+
+    window.scrollToHubSection = (key) => {
+      if (key === "top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setMobileDockActive("m-dock-chung");
+        return;
+      }
+      const main = document.getElementById("app-main");
+      if (!main) return;
+      const headings = Array.from(main.querySelectorAll("h2, h3"));
+      const matchMap = {
+        chat: ["chat", "giao bài", "nhắn"],
+        games: ["mini-game", "trò chơi", "game"],
+        tasks: ["nhiệm vụ", "mục tiêu", "thời khóa biểu"],
+        arena: ["đấu trường", "battle", "quiz"]
+      };
+      const keys = matchMap[key] || [];
+      const found = headings.find(h => keys.some(k => (h.textContent || "").toLowerCase().includes(k)));
+      if (found) {
+        const card = found.closest("section, article, .bg-white, .glass-card") || found;
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+
+    window.mobileDockNav = (key) => {
+      if (key === "chung") {
+        setMobileDockActive("m-dock-chung");
+        if (state.activeSpace !== "chung") {
+          window.setActiveSpace("chung");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (key === "me") {
+        setMobileDockActive("m-dock-me");
+        const nextSpace = state.activeRole === "ngoc" ? "ngoc" : "nam";
+        window.setActiveSpace(nextSpace);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      setMobileDockActive("m-dock-" + key);
+      if (state.activeSpace !== "chung") {
+        window.setActiveSpace("chung");
+        setTimeout(() => window.scrollToHubSection(key), 120);
+      } else {
+        window.scrollToHubSection(key);
+      }
+    };
 
     function applyLockBg() {
       const lockEl = document.getElementById("lock-screen");
@@ -859,7 +1038,6 @@
       document.getElementById("mood-nam-text").textContent = `“${state.profile.namMood || "Đang học bài..."}”`;
       document.getElementById("mood-ngoc-text").textContent = `“${state.profile.ngocMood || "Sẵn sàng chinh phục điểm cao!"}”`;
 
-      // Update live overview counters
       const msgEl = document.getElementById("stat-msg-count");
       const gameEl = document.getElementById("stat-game-count");
       const taskEl = document.getElementById("stat-task-count");
@@ -999,3 +1177,82 @@
   </script>
 </body>
 </html>
+""")
+
+with open("assets/app-logo.svg", "w", encoding="utf-8") as f:
+    f.write("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b3682"/>
+      <stop offset="52%" stop-color="#635bff"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="bookLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="bookRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fdf2f8"/>
+      <stop offset="100%" stop-color="#e0e7ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="124" fill="url(#bgGrad)"/>
+  <circle cx="132" cy="126" r="10" fill="#fde047" opacity="0.85"/>
+  <circle cx="392" cy="136" r="8" fill="#fbcfe8" opacity="0.9"/>
+  <circle cx="384" cy="396" r="11" fill="#bae6fd" opacity="0.8"/>
+
+  <!-- Open Study Book -->
+  <g transform="translate(86, 152)">
+    <path d="M170 42 C125 14, 52 12, 8 28 L8 198 C52 182, 125 184, 170 212 Z" fill="url(#bookLeft)" stroke="#312e81" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M170 42 C215 14, 288 12, 332 28 L332 198 C288 182, 215 184, 170 212 Z" fill="url(#bookRight)" stroke="#312e81" stroke-width="6" stroke-linejoin="round"/>
+    <line x1="170" y1="42" x2="170" y2="212" stroke="#4338ca" stroke-width="7" stroke-linecap="round"/>
+    <line x1="42" y1="74" x2="136" y2="68" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+    <line x1="42" y1="106" x2="136" y2="100" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+    <line x1="42" y1="138" x2="112" y2="134" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+    <line x1="204" y1="68" x2="298" y2="74" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+    <line x1="204" y1="100" x2="298" y2="106" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Dolphin (Left) & Cat (Right) Emblem -->
+  <g transform="translate(116, 102)">
+    <circle cx="54" cy="54" r="46" fill="#38bdf8" stroke="#ffffff" stroke-width="6"/>
+    <circle cx="42" cy="46" r="5.5" fill="#1e293b"/>
+    <path d="M74 56 Q96 58 102 64 Q86 70 72 66 Z" fill="#0284c7"/>
+    <path d="M46 66 Q54 74 64 66" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+
+  <g transform="translate(290, 102)">
+    <circle cx="54" cy="54" r="46" fill="#f472b6" stroke="#ffffff" stroke-width="6"/>
+    <polygon points="18,24 30,6 42,20" fill="#f472b6" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="90,24 78,6 66,20" fill="#f472b6" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="40" cy="52" r="5" fill="#1e293b"/>
+    <circle cx="68" cy="52" r="5" fill="#1e293b"/>
+    <path d="M49 62 Q54 67 59 62" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Heart Badge in Center -->
+  <path d="M256 218 C242 200, 214 205, 214 230 C214 252, 256 276, 256 276 C256 276, 298 252, 298 230 C298 205, 270 200, 256 218 Z" fill="#fb7185" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+</svg>""")
+
+with open("manifest.json", "w", encoding="utf-8") as f:
+    f.write("""{
+  "name": "Couple Study Hub",
+  "short_name": "Study Hub",
+  "description": "Không gian học tập và đối đầu realtime của CaHeoo & Tiểu•๑miêu❥",
+  "start_url": "./index_3.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef0ff",
+  "theme_color": "#564ca8",
+  "icons": [
+    {
+      "src": "./assets/app-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}""")
+
+print("Updated files successfully")
