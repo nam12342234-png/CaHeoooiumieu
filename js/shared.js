@@ -48,7 +48,7 @@ export function renderSharedSpace() {
       </div>
 
       <!-- 2-Column Main Interaction & Mini-Game Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="hub-main-grid grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Left Column: Chat & Assignments -->
         <div class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-5 flex flex-col">
           <div class="border-b border-indigo-100/80 pb-3.5 mb-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -216,8 +216,8 @@ export function renderSharedSpace() {
             </p>
             <div class="mt-2 text-xs text-pink-200 tracking-widest">─── ♡ ───</div>
           </div>
-          <div class="relative z-10 w-20 h-20 rounded-3xl bg-white/15 border border-white/25 backdrop-blur-md grid place-items-center text-4xl shrink-0 shadow-inner">
-            🐱💤
+          <div class="quote-mascot relative z-10">
+            <img src="./assets/cat-cloud.webp" alt="Mèo nhỏ đang ngủ trên mây" loading="lazy" />
           </div>
         </div>
       </div>

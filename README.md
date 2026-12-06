@@ -1,41 +1,24 @@
 # Couple Study Hub — Anime Pastel Edition
 
-Bản giao diện mới được làm theo phong cách anime pastel tím/lavender dựa trên ảnh tham khảo. Toàn bộ cấu trúc chức năng hiện có được giữ nguyên; thay đổi chính nằm ở lớp CSS và bố cục responsive.
+Bản giao diện được làm lại từ bộ mã gốc bạn cung cấp. Các module chức năng và cấu hình Firebase hiện tại được giữ lại; thay đổi chính tập trung vào HTML/CSS và cách hiển thị hình minh họa.
 
 ## Cấu trúc
 
-- `index.html` — giao diện và điểm khởi chạy ứng dụng.
+- `index.html` — giao diện chính, màn hình khóa, hồ sơ, tâm trạng và bố cục dashboard.
+- `js/` — các module Firebase, chat, kho mini-game, đấu trường, thời khóa biểu và không gian học tập cá nhân.
+- `assets/` — 5 hình minh họa đã chuyển sang WebP để giảm dung lượng tải.
 - `manifest.json` — cấu hình PWA.
-- `js/store.js` — Firebase, dữ liệu và đồng bộ realtime.
-- `js/personal.js` — góc học tập riêng của từng người.
-- `js/shared.js` — chat chung, gửi file, mini-game và công cụ nhanh.
-- `js/arena.js` — đấu trường học tập hai người.
-- `js/timegrid.js` — thời khóa biểu cá nhân.
 
-## Chạy thử
+## Triển khai lên Vercel
 
-Ứng dụng dùng ES Modules và Firebase nên cần chạy qua một máy chủ web (không mở trực tiếp `file://`). Có thể dùng VS Code Live Server hoặc chạy:
+1. Giải nén ZIP này.
+2. Đưa **toàn bộ nội dung bên trong ZIP** vào thư mục gốc của repository GitHub đang nối với Vercel (không chỉ đưa riêng `index.html`).
+3. Giữ nguyên cấu trúc `js/` và `assets/`.
+4. Commit và push lên GitHub; Vercel sẽ tự tạo deployment mới nếu repository đã bật tự động triển khai.
+5. Mở URL Vercel, tải lại cứng trang bằng `Ctrl + F5` để tránh dùng cache giao diện cũ.
 
-```bash
-python -m http.server 8080
-```
+## Ghi chú
 
-Sau đó mở `http://localhost:8080`.
-
-## Đưa lên hosting
-
-Tải toàn bộ nội dung thư mục này lên cùng một thư mục trên hosting hỗ trợ HTTPS (ví dụ Firebase Hosting hoặc GitHub Pages). Giữ nguyên cấu trúc `js/` vì các module được import theo đường dẫn này.
-
-## Những tính năng được giữ lại
-
-- Chọn hồ sơ và khóa riêng từng người, đổi mật khẩu và khôi phục.
-- Đổi avatar riêng cho CaHeoo và Tiểu•๑miêu❥.
-- Ghi chú tâm trạng của từng người, hiển thị đồng bộ.
-- Gửi tín hiệu nhắc học, bật thông báo trình duyệt.
-- Góc chung: chat realtime, gửi ảnh/tệp, giao bài tập, mini-game.
-- Đấu trường học tập 2 người, tạo/chọn bộ đề, thi nhanh và ghép cặp.
-- Góc cá nhân: thời khóa biểu, lịch học, bài tập/file, nhật ký câu sai, sơ đồ tư duy, mô hình 3D.
-
-## Lưu ý
-
-Dữ liệu realtime tiếp tục dùng Firebase project đã cấu hình trong `js/store.js`. Quyền truy cập Firestore và cấu hình bảo mật của Firebase vẫn do chủ project quản lý; bản giao diện không tự thay đổi Firestore Security Rules.
+- Không thay `projectId`, Firebase config hoặc Firestore rules hiện tại.
+- Chức năng đồng bộ realtime cần Internet và quyền Firestore hợp lệ trong Firebase project của bạn.
+- Không xóa thư mục `assets/`: banner, hình mèo/cá mập và tranh cúp của giao diện nằm trong đó.
