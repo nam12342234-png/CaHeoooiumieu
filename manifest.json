@@ -1,9 +1,19 @@
 {
   "name": "Couple Study Hub",
   "short_name": "Study Hub",
-  "start_url": "./index.html",
+  "description": "Không gian học tập và đối đầu realtime của CaHeoo & Tiểu•๑miêu❥",
+  "start_url": "./index_3.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f1f5f9",
-  "theme_color": "#0ea5e9",
-  "description": "Không gian học tập và tương tác riêng tư cho CaHeoo và Tiểu•๑miêu❥"
+  "orientation": "portrait-primary",
+  "background_color": "#eef0ff",
+  "theme_color": "#564ca8",
+  "icons": [
+    {
+      "src": "./assets/app-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
