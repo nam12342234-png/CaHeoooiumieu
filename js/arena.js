@@ -563,6 +563,8 @@ function handleClick(event) {
     submitSpeedAnswer(Number(target.dataset.index), Number(target.dataset.questionIndex)).catch(showAsyncError);
   } else if (action === "streak-answer") {
     submitStreakAnswer(Number(target.dataset.index), Number(target.dataset.questionIndex)).catch(showAsyncError);
+  } else if (action === "streak-next") {
+    advanceStreakQuestion(Number(target.dataset.questionIndex)).catch(showAsyncError);
   } else if (action === "pick-term") {
     selectMatchItem("term", Number(target.dataset.pairIndex));
   } else if (action === "pick-meaning") {
@@ -1025,76 +1027,43 @@ function streakMilestoneMarkup(progress, total) {
 
 function renderStreakGame() {
   const questions = speedQuestions();
-  const total = questions.length;
+  const total = Math.min(Number(roomData.questionCount || questions.length), questions.length);
   const role = currentRole();
   const otherRole = role === "nam" ? "ngoc" : "nam";
   const progress = roomData.playerProgress || {};
-  const mine = progress[role] || { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false };
-  const theirs = progress[otherRole] || { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false };
+  const defaults = { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false, answers: {} };
+  const mine = { ...defaults, ...(progress[role] || {}) };
+  const theirs = { ...defaults, ...(progress[otherRole] || {}) };
   const myIndex = Math.max(0, Math.min(total, Number(mine.currentIndex || 0)));
   const otherIndex = Math.max(0, Math.min(total, Number(theirs.currentIndex || 0)));
   const q = questions[myIndex];
   const otherName = roomData.playerNames?.[otherRole] || roleName(otherRole);
   const otherPercent = total ? Math.round(otherIndex / total * 100) : 0;
+  const answer = mine.answers?.[myIndex] || null;
 
   if (mine.completed || !q) {
-    return `<section class="glass-card rounded-3xl p-4 sm:p-6">
-      <div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 text-center">
-        <div class="text-4xl">🏁</div>
-        <h2 class="mt-2 text-xl font-black text-emerald-800">Bạn đã hoàn thành ${total} câu!</h2>
-        <p class="mt-1 text-sm text-slate-600">Điểm của bạn: <b class="text-indigo-700">${Number(mine.score || 0)}</b> · Chuỗi tốt nhất: <b>${Number(mine.bestStreak || 0)}</b></p>
-        ${streakMilestoneMarkup(mine, total)}
-      </div>
-      <div class="mt-4 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
-        <div class="flex items-center justify-between gap-3"><b class="text-sm text-slate-800">Đang chờ ${esc(otherName)}</b><span class="text-xs font-bold text-indigo-600">${otherPercent}%</span></div>
-        ${streakMilestoneMarkup(theirs, total)}
-        <p class="mt-2 text-xs text-slate-500">${theirs.completed ? "Cả hai đã hoàn thành. Đang chốt kết quả..." : "Bạn có thể ở lại màn hình này để theo dõi tiến độ realtime."}</p>
-      </div>
-    </section>`;
+    return `<section class="glass-card rounded-3xl p-4 sm:p-6"><div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 text-center"><div class="text-4xl">🏁</div><h2 class="mt-2 text-xl font-black text-emerald-800">Bạn đã hoàn thành ${total} câu!</h2><p class="mt-1 text-sm text-slate-600">Điểm của bạn: <b class="text-indigo-700">${Number(mine.score || 0)}</b> · Đúng ${Number(mine.correctCount || 0)}/${total} · Chuỗi tốt nhất: <b>${Number(mine.bestStreak || 0)}</b></p>${streakMilestoneMarkup(mine,total)}</div><div class="mt-4 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><div class="flex items-center justify-between gap-3"><b class="text-sm text-slate-800">${theirs.completed ? "Đối thủ đã hoàn thành" : `Đang chờ ${esc(otherName)}`}</b><span class="text-xs font-bold text-indigo-600">${otherPercent}%</span></div>${streakMilestoneMarkup(theirs,total)}<p class="mt-2 text-xs text-slate-500">${theirs.completed ? "Cả hai đã hoàn thành. Kết quả trận đấu đã được chốt." : "Bạn có thể ở lại màn hình này để theo dõi tiến độ realtime."}</p></div></section>`;
   }
 
-  const options = q.options.map((option, optionIndex) => `
-    <button data-action="streak-answer" data-index="${optionIndex}" data-question-index="${myIndex}" class="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-indigo-100 bg-white p-3.5 text-left text-sm text-slate-800 transition hover:border-indigo-300 hover:bg-indigo-50/80">
-      <span class="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-indigo-100 text-xs font-black text-indigo-700">${String.fromCharCode(65 + optionIndex)}</span>
-      <span>${esc(option)}</span>
-    </button>`).join("");
+  const options = q.options.map((option, optionIndex) => {
+    const selected = answer && Number(answer.choice) === optionIndex;
+    const correct = answer && optionIndex === q.answerIndex;
+    let style = "border-indigo-100 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/80";
+    if (answer && correct) style = "border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-100";
+    else if (answer && selected) style = "border-rose-400 bg-rose-50 text-rose-900 ring-2 ring-rose-100";
+    else if (answer) style = "border-slate-100 bg-slate-50 text-slate-400 opacity-75";
+    return `<button data-action="streak-answer" data-index="${optionIndex}" data-question-index="${myIndex}" class="flex min-h-14 items-center gap-3 rounded-2xl border-2 p-3.5 text-left text-sm transition ${style}" ${answer ? "disabled" : ""}><span class="grid h-7 w-7 shrink-0 place-items-center rounded-xl ${answer && correct ? "bg-emerald-200 text-emerald-800" : answer && selected ? "bg-rose-200 text-rose-800" : "bg-indigo-100 text-indigo-700"} text-xs font-black">${String.fromCharCode(65+optionIndex)}</span><span class="flex-1">${esc(option)}</span>${answer && correct ? `<b class="text-emerald-700">✓ Đáp án đúng</b>` : answer && selected ? `<b class="text-rose-600">✕ Bạn chọn</b>` : ""}</button>`;
+  }).join("");
 
   return `<section class="glass-card rounded-3xl p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">🔥 ĐƯỜNG ĐUA STREAK</span>
-        <p class="mt-2 text-xs font-bold text-slate-500">Câu ${myIndex + 1} / ${total} · Tốc độ riêng của bạn</p>
-      </div>
-      <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2 text-center">
-        <p class="text-[10px] font-bold uppercase text-amber-600">Chuỗi hiện tại</p>
-        <p class="text-2xl font-black tabular-nums text-orange-600">🔥 ${Number(mine.streak || 0)}</p>
-      </div>
-    </div>
-    <div class="mt-4 grid grid-cols-2 gap-3">
-      <div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3">
-        <p class="text-[10px] font-bold uppercase text-indigo-500">Điểm của bạn</p>
-        <p class="mt-1 text-2xl font-black tabular-nums text-indigo-700">${Number(mine.score || 0)}</p>
-        <p class="text-[11px] text-slate-500">Đúng ${Number(mine.correctCount || 0)} · Kỷ lục streak ${Number(mine.bestStreak || 0)}</p>
-      </div>
-      <div class="rounded-2xl border border-pink-100 bg-pink-50/70 p-3">
-        <p class="text-[10px] font-bold uppercase text-pink-500">Đối thủ · ${esc(otherName)}</p>
-        <p class="mt-1 text-2xl font-black tabular-nums text-pink-700">${Number(theirs.score || 0)}</p>
-        <p class="text-[11px] text-slate-500">${otherIndex}/${total} câu · ${otherPercent}% · 🔥 ${Number(theirs.streak || 0)}</p>
-      </div>
-    </div>
-    ${streakMilestoneMarkup(mine, total)}
-    <div class="mt-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-purple-50/70 to-pink-50/70 p-4 sm:p-5">
-      <p class="text-[10px] font-extrabold tracking-widest text-indigo-600">CÂU HỎI ${myIndex + 1}</p>
-      <h2 class="mt-1.5 whitespace-pre-wrap text-base font-extrabold leading-relaxed text-slate-900 sm:text-lg">${esc(q.question)}</h2>
-    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3"><div><span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">🔥 ĐƯỜNG ĐUA STREAK</span><p class="mt-2 text-xs font-bold text-slate-500">Câu ${myIndex+1} / ${total} · Làm theo tốc độ riêng</p></div><div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2 text-center"><p class="text-[10px] font-bold uppercase text-amber-600">Chuỗi hiện tại</p><p class="text-2xl font-black tabular-nums text-orange-600">🔥 ${Number(mine.streak||0)}</p></div></div>
+    <div class="mt-4 grid grid-cols-2 gap-3"><div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3"><p class="text-[10px] font-bold uppercase text-indigo-500">Điểm của bạn</p><p class="mt-1 text-2xl font-black tabular-nums text-indigo-700">${Number(mine.score||0)}</p><p class="text-[11px] text-slate-500">Đúng ${Number(mine.correctCount||0)} · Kỷ lục streak ${Number(mine.bestStreak||0)}</p></div><div class="rounded-2xl border border-pink-100 bg-pink-50/70 p-3"><p class="text-[10px] font-bold uppercase text-pink-500">Đối thủ · ${esc(otherName)}</p><p class="mt-1 text-2xl font-black tabular-nums text-pink-700">${Number(theirs.score||0)}</p><p class="text-[11px] text-slate-500">${otherIndex}/${total} câu · ${otherPercent}% · 🔥 ${Number(theirs.streak||0)}</p></div></div>
+    ${streakMilestoneMarkup(mine,total)}
+    <div class="mt-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-purple-50/70 to-pink-50/70 p-4 sm:p-5"><p class="text-[10px] font-extrabold tracking-widest text-indigo-600">CÂU HỎI ${myIndex+1}</p><h2 class="mt-1.5 whitespace-pre-wrap text-base font-extrabold leading-relaxed text-slate-900 sm:text-lg">${esc(q.question)}</h2></div>
     <div class="mt-4 grid gap-2.5 sm:grid-cols-2">${options}</div>
-    <div class="mt-4 rounded-2xl border border-amber-100 bg-amber-50/60 p-3 text-xs leading-relaxed text-amber-900">
-      <b>Cách tính điểm:</b> Đúng +100 điểm. Từ streak thứ 3 trở đi được thưởng thêm +2, +4, +6... Sai không trừ điểm, chỉ đặt lại streak về 0.
-    </div>
-    <div class="mt-4 rounded-2xl border border-slate-100 bg-white/80 p-3">
-      <div class="flex items-center justify-between gap-2 text-xs"><b class="text-slate-700">Tiến độ của ${esc(otherName)}</b><b class="text-pink-600">${otherIndex}/${total}</b></div>
-      ${streakMilestoneMarkup(theirs, total)}
-    </div>
+    ${answer ? `<div class="mt-4 rounded-2xl border ${answer.correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"} p-4" role="status" aria-live="polite"><div class="text-base font-black ${answer.correct ? "text-emerald-800" : "text-rose-800"}">${answer.correct ? "✓ Chính xác!" : "✕ Chưa chính xác!"}</div><p class="mt-1.5 text-sm font-semibold text-slate-800">Đáp án đúng: <b>${String.fromCharCode(65+q.answerIndex)}. ${esc(q.options[q.answerIndex])}</b></p>${q.explanation ? `<p class="mt-2 text-sm leading-6 text-slate-700"><b>Giải thích:</b> ${esc(q.explanation)}</p>` : `<p class="mt-2 text-xs text-slate-600">Hãy ghi nhớ đáp án đúng trước khi sang câu tiếp theo nhé.</p>`}<p class="mt-2 text-xs font-bold ${answer.correct ? "text-emerald-700" : "text-rose-700"}">${answer.correct ? `+${Number(answer.points||0)} điểm${Number(answer.bonus||0) ? ` (gồm ${Number(answer.bonus)} điểm thưởng streak)` : ""}` : "Không bị trừ điểm · Chuỗi streak đã trở về 0"}</p><button data-action="streak-next" data-question-index="${myIndex}" class="mt-3 w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-extrabold text-white shadow-md hover:brightness-105">${myIndex+1>=total ? "Hoàn thành lượt chơi" : "Đã hiểu – Câu tiếp theo →"}</button></div>` : `<p class="mt-3 text-center text-xs font-semibold text-slate-500">Chọn một đáp án để xem kết quả và lời giải ngay.</p>`}
+    <div class="mt-4 rounded-2xl border border-slate-100 bg-white/80 p-3"><div class="flex items-center justify-between gap-2 text-xs"><b class="text-slate-700">Tiến độ của ${esc(otherName)}</b><b class="text-pink-600">${otherIndex}/${total}</b></div>${streakMilestoneMarkup(theirs,total)}</div>
+    <div class="mt-3 rounded-2xl border border-amber-100 bg-amber-50/60 p-3 text-xs leading-relaxed text-amber-900"><b>Cách tính điểm:</b> Trả lời đúng +100 điểm. Từ streak thứ 3 được thưởng thêm +2, +4, +6... Trả lời sai không trừ điểm, chỉ đặt lại streak về 0. Bạn sẽ xem đáp án và giải thích trước khi sang câu mới.</div>
   </section>`;
 }
 
@@ -1337,7 +1306,6 @@ async function submitStreakAnswer(choiceIndex, questionIndex) {
   const questions = speedQuestions();
   const question = questions[questionIndex];
   if (!question || !Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= question.options.length) return;
-
   const ref = doc(db, "arena_rooms", roomId);
   const now = Date.now();
   let submitted = false;
@@ -1347,35 +1315,16 @@ async function submitStreakAnswer(choiceIndex, questionIndex) {
     if (!snapshot.exists()) return;
     const data = snapshot.data();
     if (data.status !== "playing" || data.gameMode !== "streak") return;
-
-    const playerProgress = {
-      nam: { ...(data.playerProgress?.nam || {}) },
-      ngoc: { ...(data.playerProgress?.ngoc || {}) }
-    };
-    const mine = {
-      currentIndex: 0, score: 0, correctCount: 0, streak: 0,
-      bestStreak: 0, completed: false, answers: {},
-      ...(playerProgress[role] || {})
-    };
-    if (mine.completed || Number(mine.currentIndex || 0) !== questionIndex) return;
-
+    const playerProgress = { nam: { ...(data.playerProgress?.nam || {}) }, ngoc: { ...(data.playerProgress?.ngoc || {}) } };
+    const mine = { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false, answers: {}, ...(playerProgress[role] || {}) };
+    if (mine.completed || Number(mine.currentIndex || 0) !== questionIndex || mine.answers?.[questionIndex]) return;
     const correct = choiceIndex === question.answerIndex;
     const nextStreak = correct ? Number(mine.streak || 0) + 1 : 0;
-    const streakBonus = correct && nextStreak >= 3 ? (nextStreak - 2) * 2 : 0;
-    const points = correct ? 100 + streakBonus : 0;
-    const answers = { ...(mine.answers || {}), [questionIndex]: { choice: choiceIndex, correct, points, answeredAtMs: now } };
-    const nextIndex = questionIndex + 1;
-    playerProgress[role] = {
-      ...mine,
-      currentIndex: nextIndex,
-      score: Number(mine.score || 0) + points,
-      correctCount: Number(mine.correctCount || 0) + (correct ? 1 : 0),
-      streak: nextStreak,
-      bestStreak: Math.max(Number(mine.bestStreak || 0), nextStreak),
-      completed: nextIndex >= Number(data.questionCount || questions.length),
-      answers
-    };
-
+    const bonus = correct && nextStreak >= 3 ? (nextStreak - 2) * 2 : 0;
+    const points = correct ? 100 + bonus : 0;
+    const answers = { ...(mine.answers || {}), [questionIndex]: { choice: choiceIndex, correct, points, bonus, answeredAtMs: now } };
+    // Chưa tăng currentIndex: người chơi cần xem phản hồi trước khi tự bấm sang câu mới.
+    playerProgress[role] = { ...mine, score: Number(mine.score || 0) + points, correctCount: Number(mine.correctCount || 0) + (correct ? 1 : 0), streak: nextStreak, bestStreak: Math.max(Number(mine.bestStreak || 0), nextStreak), answers };
     const scores = { nam: Number(data.scores?.nam || 0), ngoc: Number(data.scores?.ngoc || 0) };
     const correctCounts = { nam: Number(data.correctCounts?.nam || 0), ngoc: Number(data.correctCounts?.ngoc || 0) };
     const streaks = { nam: Number(data.streaks?.nam || 0), ngoc: Number(data.streaks?.ngoc || 0) };
@@ -1384,22 +1333,37 @@ async function submitStreakAnswer(choiceIndex, questionIndex) {
     correctCounts[role] = playerProgress[role].correctCount;
     streaks[role] = playerProgress[role].streak;
     bestStreaks[role] = playerProgress[role].bestStreak;
-
-    const allFinished = ["nam", "ngoc"].every((player) => playerProgress[player]?.completed);
-    const update = {
-      playerProgress, scores, correctCounts, streaks, bestStreaks,
-      updatedAt: serverTimestamp(), updatedAtMs: now
-    };
-    if (allFinished) Object.assign(update, finishPatch({ ...data, scores }, now));
-    transaction.update(ref, update);
+    transaction.update(ref, { playerProgress, scores, correctCounts, streaks, bestStreaks, updatedAt: serverTimestamp(), updatedAtMs: now });
     submitted = true;
   });
+  if (!submitted) { matchNotice = "Câu này đã được trả lời hoặc lượt chơi vừa thay đổi."; matchNoticeUntil = Date.now() + 1800; renderRoom(); }
+}
 
-  if (!submitted) {
-    matchNotice = "Câu hỏi này đã được trả lời hoặc tiến độ vừa thay đổi. Hãy thử lại.";
-    matchNoticeUntil = Date.now() + 1800;
-    renderRoom();
-  }
+async function advanceStreakQuestion(questionIndex) {
+  const role = currentRole();
+  if (!role || !roomId || !roomData || roomData.gameMode !== "streak") return;
+  const ref = doc(db, "arena_rooms", roomId);
+  const now = Date.now();
+  let advanced = false;
+  await runTransaction(db, async (transaction) => {
+    advanced = false;
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists()) return;
+    const data = snapshot.data();
+    if (data.status !== "playing" || data.gameMode !== "streak") return;
+    const playerProgress = { nam: { ...(data.playerProgress?.nam || {}) }, ngoc: { ...(data.playerProgress?.ngoc || {}) } };
+    const mine = { currentIndex: 0, completed: false, answers: {}, ...(playerProgress[role] || {}) };
+    if (mine.completed || Number(mine.currentIndex || 0) !== questionIndex || !mine.answers?.[questionIndex]) return;
+    const total = Math.max(1, Number(data.questionCount || speedQuestions().length));
+    const nextIndex = questionIndex + 1;
+    playerProgress[role] = { ...mine, currentIndex: nextIndex, completed: nextIndex >= total };
+    const allFinished = ["nam", "ngoc"].every((player) => playerProgress[player]?.completed);
+    const update = { playerProgress, updatedAt: serverTimestamp(), updatedAtMs: now };
+    if (allFinished) Object.assign(update, finishPatch({ ...data, playerProgress }, now));
+    transaction.update(ref, update);
+    advanced = true;
+  });
+  if (!advanced) { matchNotice = "Bạn cần trả lời và xem phản hồi câu hiện tại trước."; matchNoticeUntil = Date.now() + 1800; renderRoom(); }
 }
 
 function selectMatchItem(type, pairIndex) {
