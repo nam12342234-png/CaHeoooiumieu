@@ -210,14 +210,47 @@ function filteredSets() {
 function modeLabel(mode) {
   if (mode === "speed") return "Thi trả lời nhanh";
   if (mode === "matching") return "Ghép cặp";
-  return "Cả hai chế độ";
+  if (mode === "streak") return "Đua streak";
+  return "Chế độ đấu trường";
 }
 
 function modeSupports(set, mode) {
   const questions = Array.isArray(set?.questions) ? set.questions : [];
-  if (mode === "speed") return questions.some((q) => Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answerIndex));
+  if (mode === "speed" || mode === "streak") return questions.some((q) => q.question && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answerIndex));
   if (mode === "matching") return questions.filter((q) => q.term && q.meaning).length >= 2;
   return false;
+}
+
+function setAllowsGameMode(set, mode) {
+  if (!set?.mode || set.mode === "both") return true;
+  if (mode === "streak") return set.mode === "speed";
+  return set.mode === mode;
+}
+
+function shuffledIndices(total, count) {
+  const values = Array.from({ length: Math.max(0, total) }, (_, index) => index);
+  for (let i = values.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [values[i], values[j]] = [values[j], values[i]];
+  }
+  return values.slice(0, Math.max(0, Math.min(total, count)));
+}
+
+function renderQuestionCountPicker(mode, available) {
+  const value = Math.max(1, Math.min(available, Number(modal?.counts?.[mode] || Math.min(10, available))));
+  const quick = [5, 10, 15, 20].filter((n) => n <= available);
+  return `
+    <div class="mt-3 rounded-xl border border-slate-200 bg-white/80 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label for="arena-question-count-${mode}" class="text-xs font-bold text-slate-700">Số ${mode === "matching" ? "cặp ghép" : "câu hỏi"}</label>
+        <span class="text-[11px] text-slate-400">Tối đa ${available}</span>
+      </div>
+      <div class="mt-2 flex flex-wrap gap-1.5">
+        ${quick.map((n) => `<button type="button" data-action="set-question-count" data-mode="${mode}" data-count="${n}" class="rounded-lg border px-2.5 py-1 text-[11px] font-bold ${value === n ? "border-indigo-500 bg-indigo-600 text-white" : "border-indigo-100 bg-indigo-50 text-indigo-700"}">${n}</button>`).join("")}
+      </div>
+      <input id="arena-question-count-${mode}" data-count-mode="${mode}" type="number" min="1" max="${available}" step="1" value="${value}" inputmode="numeric" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-800" aria-label="Số lượng câu hỏi">
+      <p class="mt-1 text-[10px] text-slate-400">Có thể nhập số tùy chỉnh. Số lượng tự giới hạn theo kho câu hỏi.</p>
+    </div>`;
 }
 
 function noticeMarkup() {
@@ -280,7 +313,7 @@ function renderLibrary() {
             <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-700 border border-indigo-100">${esc(room.subject || "")}</span>
           </div>
           <p class="mt-1 truncate font-extrabold text-slate-900">${esc(room.setTitle || "Phòng đấu học tập")}</p>
-          <p class="text-xs text-slate-600">${esc(roleName(host))} đang chờ đối thủ · ${esc(modeLabel(room.gameMode))}</p>
+          <p class="text-xs text-slate-600">${esc(roleName(host))} đang chờ đối thủ · ${esc(modeLabel(room.gameMode))} · ${Number(room.questionCount || 0)} ${room.gameMode === "matching" ? "cặp" : "câu"}</p>
         </div>
         <button data-action="join-room" data-room-id="${esc(room.id)}" class="rounded-full px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-xs ${canJoin ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:opacity-95" : "bg-slate-200 text-slate-500"}" ${canJoin ? "" : "disabled"}>Vào thi đấu →</button>
       </article>`;
@@ -447,30 +480,39 @@ function renderModal() {
   if (modal.type === "choose-mode") {
     const set = sets.find((item) => item.id === modal.setId);
     if (!set) return "";
-    const speedAllowed = modeSupports(set, "speed") && (set.mode === "both" || set.mode === "speed" || !set.mode);
-    const matchingAllowed = modeSupports(set, "matching") && (set.mode === "both" || set.mode === "matching" || !set.mode);
+    const speedCount = getSetSpeedQuestions(set).length;
+    const pairCount = getSetPairs(set).length;
+    const speedAllowed = modeSupports(set, "speed") && setAllowsGameMode(set, "speed");
+    const streakAllowed = modeSupports(set, "streak") && setAllowsGameMode(set, "streak");
+    const matchingAllowed = modeSupports(set, "matching") && setAllowsGameMode(set, "matching");
+    const modeCard = (mode, allowed, title, icon, description, max, accent) => `
+      <article class="rounded-2xl border ${accent.border} ${accent.bg} p-3.5 ${allowed ? "" : "opacity-40"}">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl">${icon}</span>
+          <div class="min-w-0 flex-1">
+            <p class="font-extrabold text-slate-900">${title}</p>
+            <p class="mt-0.5 text-xs text-slate-600">${description}</p>
+            ${allowed ? renderQuestionCountPicker(mode, max) : `<p class="mt-2 text-xs text-rose-600">Bộ đề chưa có dữ liệu phù hợp.</p>`}
+          </div>
+        </div>
+        <button data-action="create-room" data-mode="${mode}" data-set-id="${esc(set.id)}" class="mt-3 w-full rounded-full bg-gradient-to-r ${accent.button} px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:opacity-95" ${allowed ? "" : "disabled"}>Tạo phòng ${title} →</button>
+      </article>`;
     return `<div class="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 backdrop-blur-xs p-3" data-modal-backdrop>
-      <div class="w-full max-w-md rounded-3xl border border-indigo-100 bg-white p-5 sm:p-6 shadow-2xl">
+      <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-indigo-100 bg-white p-5 sm:p-6 shadow-2xl custom-scroll">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chọn chế độ thi đấu</p>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Thiết lập trận đấu</p>
             <h3 class="mt-1 text-lg font-black text-slate-900">${esc(set.title)}</h3>
+            <p class="mt-1 text-xs text-slate-500">Chọn chế độ và số lượng câu trước khi tạo phòng.</p>
           </div>
-          <button data-action="close-modal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">✕</button>
+          <button data-action="close-modal" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">✕</button>
         </div>
-        <div class="mt-5 grid gap-3">
-          <button data-action="create-room" data-mode="speed" data-set-id="${esc(set.id)}" class="rounded-2xl border border-sky-200 bg-sky-50/80 p-4 text-left hover:bg-sky-100/80 transition ${speedAllowed ? "" : "opacity-40"}" ${speedAllowed ? "" : "disabled"}>
-            <span class="text-2xl">⚡</span>
-            <p class="mt-2 font-extrabold text-slate-900">Thi trả lời nhanh</p>
-            <p class="mt-0.5 text-xs text-slate-600">15 giây mỗi câu · đúng sớm được nhiều điểm hơn</p>
-          </button>
-          <button data-action="create-room" data-mode="matching" data-set-id="${esc(set.id)}" class="rounded-2xl border border-fuchsia-200 bg-fuchsia-50/80 p-4 text-left hover:bg-fuchsia-100/80 transition ${matchingAllowed ? "" : "opacity-40"}" ${matchingAllowed ? "" : "disabled"}>
-            <span class="text-2xl">🧩</span>
-            <p class="mt-2 font-extrabold text-slate-900">Ghép cặp từ / khái niệm</p>
-            <p class="mt-0.5 text-xs text-slate-600">Mỗi lượt tối đa 6 cặp · ghép đúng được +50 điểm</p>
-          </button>
+        <div class="mt-4 grid gap-3">
+          ${modeCard("speed", speedAllowed, "Thi trả lời nhanh", "⚡", "15 giây mỗi câu · hai người cùng trả lời một câu theo nhịp chung.", speedCount, {border:"border-sky-200",bg:"bg-sky-50/70",button:"from-sky-500 to-blue-600"})}
+          ${modeCard("streak", streakAllowed, "Đua streak", "🔥", "Mỗi người làm theo tốc độ riêng · thấy điểm, streak và tiến độ đối thủ realtime.", speedCount, {border:"border-amber-200",bg:"bg-amber-50/70",button:"from-amber-500 to-orange-600"})}
+          ${modeCard("matching", matchingAllowed, "Ghép cặp từ / khái niệm", "🧩", "Hai người ghép cặp trên bảng chung · +50 điểm mỗi cặp đúng.", pairCount, {border:"border-fuchsia-200",bg:"bg-fuchsia-50/70",button:"from-fuchsia-500 to-purple-600"})}
         </div>
-        <p class="mt-4 text-[11px] text-slate-400">Chế độ bị mờ khi bộ đề không có đủ dữ liệu tương ứng.</p>
+        <p class="mt-4 text-[11px] text-slate-400">Số câu được chốt khi tạo phòng. Nếu nhập nhiều hơn số câu có sẵn, hệ thống tự lấy tối đa số câu hiện có.</p>
       </div>
     </div>`;
   }
@@ -493,16 +535,34 @@ function handleClick(event) {
     modal = null;
     renderLibrary();
   } else if (action === "choose-mode") {
-    modal = { type: "choose-mode", setId: target.dataset.setId };
+    const selectedSet = sets.find((item) => item.id === target.dataset.setId);
+    const speedMax = getSetSpeedQuestions(selectedSet).length;
+    const pairMax = getSetPairs(selectedSet).length;
+    modal = {
+      type: "choose-mode",
+      setId: target.dataset.setId,
+      counts: { speed: Math.min(10, speedMax), streak: Math.min(10, speedMax), matching: Math.min(10, pairMax) }
+    };
     renderLibrary();
+  } else if (action === "set-question-count") {
+    if (modal?.type === "choose-mode") {
+      const mode = target.dataset.mode;
+      const set = sets.find((item) => item.id === modal.setId);
+      const max = mode === "matching" ? getSetPairs(set).length : getSetSpeedQuestions(set).length;
+      modal.counts = { ...(modal.counts || {}), [mode]: Math.max(1, Math.min(max, Number(target.dataset.count) || 1)) };
+      renderLibrary();
+    }
   } else if (action === "create-room") {
-    createRoom(target.dataset.setId, target.dataset.mode).catch(showAsyncError);
+    const count = modal?.counts?.[target.dataset.mode];
+    createRoom(target.dataset.setId, target.dataset.mode, count).catch(showAsyncError);
   } else if (action === "join-room") {
     joinWaitingRoom(target.dataset.roomId).catch(showAsyncError);
   } else if (action === "delete-set") {
     deleteQuestionSet(target.dataset.setId).catch(showAsyncError);
   } else if (action === "answer") {
     submitSpeedAnswer(Number(target.dataset.index), Number(target.dataset.questionIndex)).catch(showAsyncError);
+  } else if (action === "streak-answer") {
+    submitStreakAnswer(Number(target.dataset.index), Number(target.dataset.questionIndex)).catch(showAsyncError);
   } else if (action === "pick-term") {
     selectMatchItem("term", Number(target.dataset.pairIndex));
   } else if (action === "pick-meaning") {
@@ -510,7 +570,7 @@ function handleClick(event) {
   } else if (action === "leave-room") {
     leaveRoom().catch(showAsyncError);
   } else if (action === "replay") {
-    if (roomSet && roomData) createRoom(roomSet.id, roomData.gameMode).catch(showAsyncError);
+    if (roomSet && roomData) createRoom(roomSet.id, roomData.gameMode, roomData.questionCount).catch(showAsyncError);
   } else if (action === "back-library") {
     showLibrary();
   }
@@ -522,6 +582,15 @@ function handleChange(event) {
     const file = target.files?.[0];
     if (file) importQuestionSet(file).catch(showAsyncError);
     target.value = "";
+    return;
+  }
+  if (target instanceof HTMLInputElement && target.dataset.countMode && modal?.type === "choose-mode") {
+    const mode = target.dataset.countMode;
+    const set = sets.find((item) => item.id === modal.setId);
+    const max = mode === "matching" ? getSetPairs(set).length : getSetSpeedQuestions(set).length;
+    const selected = Math.max(1, Math.min(max, Number.parseInt(target.value, 10) || 1));
+    modal.counts = { ...(modal.counts || {}), [mode]: selected };
+    target.value = String(selected);
   }
 }
 
@@ -656,8 +725,14 @@ function getSetPairs(set) {
   return (set?.questions || []).filter((q) => q.term && q.meaning);
 }
 
+function getRoomPairs() {
+  const available = getSetPairs(roomSet);
+  const indices = roomData?.pairIndices;
+  return Array.isArray(indices) ? indices.map((index) => available[index]).filter(Boolean) : available;
+}
+
 function matchingRound(roundIndex) {
-  const pairs = getSetPairs(roomSet);
+  const pairs = getRoomPairs();
   const start = roundIndex * PAIRS_PER_ROUND;
   return pairs.slice(start, start + PAIRS_PER_ROUND).map((question, index) => ({
     pairIndex: start + index,
@@ -666,13 +741,19 @@ function matchingRound(roundIndex) {
   }));
 }
 
-async function createRoom(setId, gameMode) {
+async function createRoom(setId, gameMode, requestedCount = 10) {
   const role = currentRole();
   if (!role) throw new Error('Không xác định được vai người chơi. Hãy chọn CaHeoo hoặc Tiểu•๑miêu❥ ở góc trên.');
   const set = sets.find((item) => item.id === setId);
   if (!set) throw new Error("Không tìm thấy bộ đề. Hãy tải lại trang rồi thử lại.");
   if (!modeSupports(set, gameMode)) throw new Error("Bộ đề không có đủ dữ liệu cho chế độ chơi này.");
-  if (set.mode && set.mode !== "both" && set.mode !== gameMode) throw new Error("Bộ đề không hỗ trợ chế độ đã chọn.");
+  if (!setAllowsGameMode(set, gameMode)) throw new Error("Bộ đề không hỗ trợ chế độ đã chọn.");
+
+  const isMatching = gameMode === "matching";
+  const availableCount = isMatching ? getSetPairs(set).length : getSetSpeedQuestions(set).length;
+  if (availableCount < 1) throw new Error("Bộ đề hiện không có câu hỏi hợp lệ cho chế độ này.");
+  const questionCount = Math.max(1, Math.min(availableCount, Number.parseInt(requestedCount, 10) || Math.min(10, availableCount)));
+  const selectedIndices = shuffledIndices(availableCount, questionCount);
 
   modal = null;
   notice = "";
@@ -686,9 +767,17 @@ async function createRoom(setId, gameMode) {
     setTitle: set.title,
     subject: set.subject,
     gameMode,
+    questionCount,
+    ...(isMatching ? { pairIndices: selectedIndices } : { questionIndices: selectedIndices }),
     currentIndex: 0,
     scores: { nam: 0, ngoc: 0 },
     correctCounts: { nam: 0, ngoc: 0 },
+    streaks: { nam: 0, ngoc: 0 },
+    bestStreaks: { nam: 0, ngoc: 0 },
+    playerProgress: gameMode === "streak" ? {
+      nam: { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false, answers: {} },
+      ngoc: { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false, answers: {} }
+    } : {},
     answers: {},
     matchedPairs: [],
     firstCorrectRole: null,
@@ -717,7 +806,7 @@ async function joinWaitingRoom(id) {
     if (data.status !== "waiting") throw new Error("Phòng này vừa có người vào hoặc đã đóng.");
     if (data.hostRole === role) throw new Error("Bạn đang là chủ phòng này. Hãy dùng vai người chơi còn lại để tham gia.");
     if (data.guestRole && data.guestRole !== role) throw new Error("Phòng đã đủ người chơi.");
-    const phase = data.gameMode === "speed" ? "question" : "matching";
+    const phase = data.gameMode === "speed" ? "question" : data.gameMode === "streak" ? "streak" : "matching";
     transaction.update(roomRef, {
       guestRole: role,
       status: "playing",
@@ -781,7 +870,9 @@ async function openRoom(id) {
 }
 
 function speedQuestions() {
-  return getSetSpeedQuestions(roomSet);
+  const available = getSetSpeedQuestions(roomSet);
+  const indices = roomData?.questionIndices;
+  return Array.isArray(indices) ? indices.map((index) => available[index]).filter(Boolean) : available;
 }
 
 function roleStatus(role, answers) {
@@ -805,6 +896,7 @@ function playerSummaryCard(role, data) {
     <p class="mt-3 text-3xl font-black tabular-nums text-indigo-600">${score}</p>
     <p class="text-xs font-semibold text-slate-400">điểm</p>
     <p class="mt-2 text-xs font-semibold text-slate-600">${correct} câu / cặp đúng</p>
+    ${data.gameMode === "streak" ? `<p class="mt-1 text-[11px] font-bold text-amber-600">🔥 Streak tốt nhất: ${Number(data.bestStreaks?.[role] || data.playerProgress?.[role]?.bestStreak || 0)}</p>` : ""}
     ${isWinner ? `<span class="mt-3 inline-block rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-extrabold text-white">🏆 CHIẾN THẮNG</span>` : ""}
   </div>`;
 }
@@ -838,7 +930,9 @@ function renderRoom() {
 
   const content = status === "waiting"
     ? renderWaitingContent()
-    : roomData.gameMode === "speed" ? renderSpeedGame() : renderMatchingGame();
+    : roomData.gameMode === "speed" ? renderSpeedGame()
+      : roomData.gameMode === "streak" ? renderStreakGame()
+        : renderMatchingGame();
 
   root.innerHTML = `<section class="mx-auto w-full max-w-4xl space-y-4">
     <header class="glass-card rounded-3xl p-4 sm:p-5">
@@ -846,7 +940,7 @@ function renderRoom() {
         <div>
           <p class="text-[11px] font-extrabold tracking-widest text-indigo-600">⚔️ ĐẤU TRƯỜNG REALTIME</p>
           <h1 class="mt-1 text-lg sm:text-xl font-black text-slate-900">${esc(roomData.setTitle || roomSet?.title || "Trận đấu học tập")}</h1>
-          <p class="mt-0.5 text-xs text-slate-500">${esc(roomData.subject || roomSet?.subject || "")} · ${esc(modeLabel(roomData.gameMode))} · Phòng ${esc(roomId.slice(0, 7).toUpperCase())}</p>
+          <p class="mt-0.5 text-xs text-slate-500">${esc(roomData.subject || roomSet?.subject || "")} · ${esc(modeLabel(roomData.gameMode))} · ${Number(roomData.questionCount || 0)} ${roomData.gameMode === "matching" ? "cặp" : "câu"} · Phòng ${esc(roomId.slice(0, 7).toUpperCase())}</p>
         </div>
         <button data-action="leave-room" class="rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100">Rời phòng</button>
       </div>
@@ -917,6 +1011,93 @@ function renderSpeedGame() {
   </section>`;
 }
 
+
+function streakMilestoneMarkup(progress, total) {
+  const done = Math.max(0, Math.min(total, Number(progress?.currentIndex || 0)));
+  const percent = total ? Math.round(done / total * 100) : 0;
+  const milestones = [25, 50, 75, 100];
+  return `<div class="mt-3">
+    <div class="mb-1.5 flex items-center justify-between text-[11px] font-bold text-slate-500"><span>Tiến độ ${done}/${total}</span><span class="tabular-nums text-indigo-600">${percent}%</span></div>
+    <div class="h-2.5 overflow-hidden rounded-full bg-indigo-100"><div class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 transition-all" style="width:${percent}%"></div></div>
+    <div class="mt-1.5 flex justify-between">${milestones.map((mark) => `<span class="text-[9px] font-bold ${percent >= mark ? "text-emerald-600" : "text-slate-300"}">${mark}%${percent >= mark ? " ✓" : ""}</span>`).join("")}</div>
+  </div>`;
+}
+
+function renderStreakGame() {
+  const questions = speedQuestions();
+  const total = questions.length;
+  const role = currentRole();
+  const otherRole = role === "nam" ? "ngoc" : "nam";
+  const progress = roomData.playerProgress || {};
+  const mine = progress[role] || { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false };
+  const theirs = progress[otherRole] || { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false };
+  const myIndex = Math.max(0, Math.min(total, Number(mine.currentIndex || 0)));
+  const otherIndex = Math.max(0, Math.min(total, Number(theirs.currentIndex || 0)));
+  const q = questions[myIndex];
+  const otherName = roomData.playerNames?.[otherRole] || roleName(otherRole);
+  const otherPercent = total ? Math.round(otherIndex / total * 100) : 0;
+
+  if (mine.completed || !q) {
+    return `<section class="glass-card rounded-3xl p-4 sm:p-6">
+      <div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 text-center">
+        <div class="text-4xl">🏁</div>
+        <h2 class="mt-2 text-xl font-black text-emerald-800">Bạn đã hoàn thành ${total} câu!</h2>
+        <p class="mt-1 text-sm text-slate-600">Điểm của bạn: <b class="text-indigo-700">${Number(mine.score || 0)}</b> · Chuỗi tốt nhất: <b>${Number(mine.bestStreak || 0)}</b></p>
+        ${streakMilestoneMarkup(mine, total)}
+      </div>
+      <div class="mt-4 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
+        <div class="flex items-center justify-between gap-3"><b class="text-sm text-slate-800">Đang chờ ${esc(otherName)}</b><span class="text-xs font-bold text-indigo-600">${otherPercent}%</span></div>
+        ${streakMilestoneMarkup(theirs, total)}
+        <p class="mt-2 text-xs text-slate-500">${theirs.completed ? "Cả hai đã hoàn thành. Đang chốt kết quả..." : "Bạn có thể ở lại màn hình này để theo dõi tiến độ realtime."}</p>
+      </div>
+    </section>`;
+  }
+
+  const options = q.options.map((option, optionIndex) => `
+    <button data-action="streak-answer" data-index="${optionIndex}" data-question-index="${myIndex}" class="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-indigo-100 bg-white p-3.5 text-left text-sm text-slate-800 transition hover:border-indigo-300 hover:bg-indigo-50/80">
+      <span class="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-indigo-100 text-xs font-black text-indigo-700">${String.fromCharCode(65 + optionIndex)}</span>
+      <span>${esc(option)}</span>
+    </button>`).join("");
+
+  return `<section class="glass-card rounded-3xl p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">🔥 ĐƯỜNG ĐUA STREAK</span>
+        <p class="mt-2 text-xs font-bold text-slate-500">Câu ${myIndex + 1} / ${total} · Tốc độ riêng của bạn</p>
+      </div>
+      <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2 text-center">
+        <p class="text-[10px] font-bold uppercase text-amber-600">Chuỗi hiện tại</p>
+        <p class="text-2xl font-black tabular-nums text-orange-600">🔥 ${Number(mine.streak || 0)}</p>
+      </div>
+    </div>
+    <div class="mt-4 grid grid-cols-2 gap-3">
+      <div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3">
+        <p class="text-[10px] font-bold uppercase text-indigo-500">Điểm của bạn</p>
+        <p class="mt-1 text-2xl font-black tabular-nums text-indigo-700">${Number(mine.score || 0)}</p>
+        <p class="text-[11px] text-slate-500">Đúng ${Number(mine.correctCount || 0)} · Kỷ lục streak ${Number(mine.bestStreak || 0)}</p>
+      </div>
+      <div class="rounded-2xl border border-pink-100 bg-pink-50/70 p-3">
+        <p class="text-[10px] font-bold uppercase text-pink-500">Đối thủ · ${esc(otherName)}</p>
+        <p class="mt-1 text-2xl font-black tabular-nums text-pink-700">${Number(theirs.score || 0)}</p>
+        <p class="text-[11px] text-slate-500">${otherIndex}/${total} câu · ${otherPercent}% · 🔥 ${Number(theirs.streak || 0)}</p>
+      </div>
+    </div>
+    ${streakMilestoneMarkup(mine, total)}
+    <div class="mt-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-purple-50/70 to-pink-50/70 p-4 sm:p-5">
+      <p class="text-[10px] font-extrabold tracking-widest text-indigo-600">CÂU HỎI ${myIndex + 1}</p>
+      <h2 class="mt-1.5 whitespace-pre-wrap text-base font-extrabold leading-relaxed text-slate-900 sm:text-lg">${esc(q.question)}</h2>
+    </div>
+    <div class="mt-4 grid gap-2.5 sm:grid-cols-2">${options}</div>
+    <div class="mt-4 rounded-2xl border border-amber-100 bg-amber-50/60 p-3 text-xs leading-relaxed text-amber-900">
+      <b>Cách tính điểm:</b> Đúng +100 điểm. Từ streak thứ 3 trở đi được thưởng thêm +2, +4, +6... Sai không trừ điểm, chỉ đặt lại streak về 0.
+    </div>
+    <div class="mt-4 rounded-2xl border border-slate-100 bg-white/80 p-3">
+      <div class="flex items-center justify-between gap-2 text-xs"><b class="text-slate-700">Tiến độ của ${esc(otherName)}</b><b class="text-pink-600">${otherIndex}/${total}</b></div>
+      ${streakMilestoneMarkup(theirs, total)}
+    </div>
+  </section>`;
+}
+
 function renderMatchingGame() {
   const roundIndex = Number(roomData.currentIndex || 0);
   const round = matchingRound(roundIndex);
@@ -946,7 +1127,7 @@ function renderMatchingGame() {
     const selected = selectedMeaning === pairIndex;
     return `<button data-action="pick-meaning" data-pair-index="${pairIndex}" class="min-h-14 rounded-2xl border-2 px-3.5 py-3 text-left text-xs sm:text-sm font-medium transition ${done ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-70" : selected ? "border-pink-500 bg-pink-100 text-pink-950 shadow-xs" : "border-pink-100 bg-white text-slate-800 hover:border-pink-300 hover:bg-pink-50/50"}" ${done ? "disabled" : ""}>${done ? "✓ " : ""}${esc(pair.meaning)}</button>`;
   }).join("");
-  const totalPairs = getSetPairs(roomSet).length;
+  const totalPairs = getRoomPairs().length;
   const completedPairs = matched.size;
   const elapsed = Math.max(0, Math.floor((Date.now() - Number(roomData.startedAtMs || Date.now())) / 1000));
   return `<section class="glass-card rounded-3xl p-4 sm:p-6">
@@ -998,7 +1179,7 @@ function renderFinishedRoom() {
       <p class="mt-3 text-xs font-extrabold tracking-[0.25em] text-amber-200">TRẬN ĐẤU KẾT THÚC</p>
       <h1 class="mt-2 text-2xl sm:text-3xl font-black">${draw ? "Kết quả hòa!" : `Chiến thắng thuộc về ${esc(roleNameFromHistory(roomData, winner))}!`}</h1>
       <p class="mt-2 text-xs sm:text-sm text-indigo-100">${esc(finishReason)}</p>
-      <p class="mt-1.5 text-xs text-indigo-200">${esc(roomData.setTitle || "Bộ đề")} · ${esc(modeLabel(roomData.gameMode))} · ${duration}</p>
+      <p class="mt-1.5 text-xs text-indigo-200">${esc(roomData.setTitle || "Bộ đề")} · ${esc(modeLabel(roomData.gameMode))} · ${Number(roomData.questionCount || 0)} ${roomData.gameMode === "matching" ? "cặp" : "câu"} · ${duration}</p>
     </div>
     <div class="grid grid-cols-2 gap-4">${playerSummaryCard("nam", roomData)}${playerSummaryCard("ngoc", roomData)}</div>
     <div class="glass-card rounded-3xl p-4 sm:p-5">
@@ -1149,6 +1330,78 @@ async function submitSpeedAnswer(choiceIndex, questionIndex) {
   }
 }
 
+
+async function submitStreakAnswer(choiceIndex, questionIndex) {
+  const role = currentRole();
+  if (!role || !roomId || !roomData || roomData.gameMode !== "streak") return;
+  const questions = speedQuestions();
+  const question = questions[questionIndex];
+  if (!question || !Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= question.options.length) return;
+
+  const ref = doc(db, "arena_rooms", roomId);
+  const now = Date.now();
+  let submitted = false;
+  await runTransaction(db, async (transaction) => {
+    submitted = false;
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists()) return;
+    const data = snapshot.data();
+    if (data.status !== "playing" || data.gameMode !== "streak") return;
+
+    const playerProgress = {
+      nam: { ...(data.playerProgress?.nam || {}) },
+      ngoc: { ...(data.playerProgress?.ngoc || {}) }
+    };
+    const mine = {
+      currentIndex: 0, score: 0, correctCount: 0, streak: 0,
+      bestStreak: 0, completed: false, answers: {},
+      ...(playerProgress[role] || {})
+    };
+    if (mine.completed || Number(mine.currentIndex || 0) !== questionIndex) return;
+
+    const correct = choiceIndex === question.answerIndex;
+    const nextStreak = correct ? Number(mine.streak || 0) + 1 : 0;
+    const streakBonus = correct && nextStreak >= 3 ? (nextStreak - 2) * 2 : 0;
+    const points = correct ? 100 + streakBonus : 0;
+    const answers = { ...(mine.answers || {}), [questionIndex]: { choice: choiceIndex, correct, points, answeredAtMs: now } };
+    const nextIndex = questionIndex + 1;
+    playerProgress[role] = {
+      ...mine,
+      currentIndex: nextIndex,
+      score: Number(mine.score || 0) + points,
+      correctCount: Number(mine.correctCount || 0) + (correct ? 1 : 0),
+      streak: nextStreak,
+      bestStreak: Math.max(Number(mine.bestStreak || 0), nextStreak),
+      completed: nextIndex >= Number(data.questionCount || questions.length),
+      answers
+    };
+
+    const scores = { nam: Number(data.scores?.nam || 0), ngoc: Number(data.scores?.ngoc || 0) };
+    const correctCounts = { nam: Number(data.correctCounts?.nam || 0), ngoc: Number(data.correctCounts?.ngoc || 0) };
+    const streaks = { nam: Number(data.streaks?.nam || 0), ngoc: Number(data.streaks?.ngoc || 0) };
+    const bestStreaks = { nam: Number(data.bestStreaks?.nam || 0), ngoc: Number(data.bestStreaks?.ngoc || 0) };
+    scores[role] = playerProgress[role].score;
+    correctCounts[role] = playerProgress[role].correctCount;
+    streaks[role] = playerProgress[role].streak;
+    bestStreaks[role] = playerProgress[role].bestStreak;
+
+    const allFinished = ["nam", "ngoc"].every((player) => playerProgress[player]?.completed);
+    const update = {
+      playerProgress, scores, correctCounts, streaks, bestStreaks,
+      updatedAt: serverTimestamp(), updatedAtMs: now
+    };
+    if (allFinished) Object.assign(update, finishPatch({ ...data, scores }, now));
+    transaction.update(ref, update);
+    submitted = true;
+  });
+
+  if (!submitted) {
+    matchNotice = "Câu hỏi này đã được trả lời hoặc tiến độ vừa thay đổi. Hãy thử lại.";
+    matchNoticeUntil = Date.now() + 1800;
+    renderRoom();
+  }
+}
+
 function selectMatchItem(type, pairIndex) {
   if (!roomData || roomData.status !== "playing" || roomData.gameMode !== "matching") return;
   if ((roomData.matchedPairs || []).map(Number).includes(pairIndex)) return;
@@ -1176,7 +1429,7 @@ async function submitMatchingPair(termIndex, meaningIndex) {
     renderRoom();
     return;
   }
-  const allPairs = getSetPairs(roomSet);
+  const allPairs = getRoomPairs();
   if (!allPairs[termIndex]) return;
   const roundIndex = Number(roomData.currentIndex || 0);
   const roundItems = matchingRound(roundIndex);
@@ -1264,6 +1517,8 @@ async function saveHistory(data) {
       playerNames: data.playerNames || {},
       scores: data.scores || { nam: 0, ngoc: 0 },
       correctCounts: data.correctCounts || { nam: 0, ngoc: 0 },
+      questionCount: Number(data.questionCount || 0),
+      bestStreaks: data.bestStreaks || { nam: 0, ngoc: 0 },
       winnerRole: data.winnerRole || null,
       finishReason: data.finishReason || "completed",
       startedAtMs: Number(data.startedAtMs || data.createdAtMs || 0),
