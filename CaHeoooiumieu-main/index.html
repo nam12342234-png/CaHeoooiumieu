@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <link rel="manifest" href="./manifest.json" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Couple Study Hub — Realtime</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* Balanced rendering defaults for smaller devices and reduced-motion users. */
+    img { image-rendering: auto; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 640px) {
+      .glass-card, .glass-panel, .glass, .profile-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    }
+    :root {
+      color-scheme: light;
+      --hub-ink: #1e2238;
+      --hub-muted: #646b8a;
+      --hub-primary: #635bff;
+      --hub-pink: #ec4899;
+      --hub-sidebar: linear-gradient(180deg, #322f6e 0%, #433c8c 46%, #564ca8 100%);
+      --hub-card: rgba(255, 255, 255, 0.92);
+      --hub-line: rgba(124, 130, 179, 0.18);
+      --hub-shadow: 0 14px 36px rgba(59, 54, 124, 0.08);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      color: var(--hub-ink);
+      background:
+        radial-gradient(circle at 15% 6%, rgba(196, 189, 255, 0.55), transparent 34rem),
+        radial-gradient(circle at 90% 10%, rgba(255, 206, 232, 0.55), transparent 32rem),
+        radial-gradient(circle at 82% 85%, rgba(199, 226, 255, 0.5), transparent 30rem),
+        linear-gradient(180deg, #eef0ff 0%, #f5f4ff 52%, #fbf4fa 100%);
+      background-attachment: fixed;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #c5bff2; border-radius: 9999px; }
+    .custom-scroll { scrollbar-color: #c5bff2 transparent; scrollbar-width: thin; }
+
+    /* Sidebar gradient anime-pastel */
+    .hub-sidebar {
+      background: var(--hub-sidebar);
+      box-shadow: 6px 0 32px rgba(38, 33, 94, 0.16);
+    }
+    .hub-sidebar.is-compact {
+      width: 5.25rem;
+    }
+    .hub-sidebar.is-compact .sb-hide {
+      display: none !important;
+    }
+    .hub-sidebar.is-compact .sb-item {
+      justify-content: center;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+    .sb-item {
+      transition: all 0.18s ease;
+    }
+    .sb-item.active {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 18px rgba(24, 19, 68, 0.18);
+      color: #ffffff;
+    }
+
+    /* Glass & Soft Cards */
+    .glass-card {
+      background: var(--hub-card);
+      border: 1px solid var(--hub-line);
+      box-shadow: var(--hub-shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .hero-banner {
+      background:
+        radial-gradient(circle at 84% 25%, rgba(255, 211, 236, 0.42), transparent 14rem),
+        radial-gradient(circle at 20% 20%, rgba(165, 180, 252, 0.45), transparent 16rem),
+        linear-gradient(125deg, #5e66e8 0%, #7d6cf0 48%, #a78bfa 100%);
+      box-shadow: 0 18px 40px rgba(94, 91, 212, 0.24);
+    }
+    .battle-banner {
+      background:
+        radial-gradient(circle at 82% 45%, rgba(253, 224, 71, 0.28), transparent 14rem),
+        linear-gradient(120deg, #4b47b8 0%, #6c5ce7 55%, #8b5cf6 100%);
+      box-shadow: 0 16px 36px rgba(91, 79, 207, 0.22);
+    }
+
+    /* Sparkle dots */
+    .sparkle-bg {
+      background-image:
+        radial-gradient(rgba(255,255,255,0.55) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1px);
+      background-size: 38px 38px, 22px 22px;
+      background-position: 0 0, 11px 14px;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, opacity .15s ease; }
+    button:active { transform: translateY(1px) scale(.985); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(99, 91, 255, .25);
+      outline-offset: 2px;
+    }
+
+    #app-main .bg-white, section .bg-white {
+      box-shadow: var(--hub-shadow);
+      border-color: var(--hub-line) !important;
+    }
+    #app-main .rounded-2xl, section .rounded-2xl { border-radius: 1.35rem; }
+    #app-main input:not([type="file"]), #app-main select, #app-main textarea,
+    #modal-box input:not([type="file"]), #modal-box select, #modal-box textarea,
+    #lock-screen input[type="password"], #lock-screen input[type="text"] {
+      border-color: rgba(126, 132, 175, .25);
+      background-color: #fff;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    #app-main input:focus, #app-main select:focus, #app-main textarea:focus,
+    #modal-box input:focus, #modal-box select:focus, #modal-box textarea:focus,
+    #lock-screen input:focus {
+      border-color: #7c6cf0;
+      box-shadow: 0 0 0 4px rgba(124, 108, 240, .12);
+      outline: none;
+    }
+    #modal-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    #modal-box { border: 1px solid rgba(255,255,255,.75); box-shadow: 0 24px 80px rgba(32, 28, 78, .24); }
+
+    /* Timetable preserved */
+    .ttb-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      background: #fff9f2;
+      border: 2px solid #2f6f4e;
+    }
+    .ttb-table th {
+      background: #d7ecd9;
+      color: #1f3b2c;
+      font-weight: 800;
+      font-size: 13px;
+      border: 1.5px solid #2f6f4e;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .ttb-table td {
+      border: 1.5px solid #2f6f4e;
+      padding: 0;
+      vertical-align: top;
+      min-width: 110px;
+      height: 54px;
+      background: #fffaf4;
+    }
+    .ttb-cell-input {
+      width: 100%;
+      height: 100%;
+      min-height: 52px;
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 7px 8px;
+      font-size: 12px;
+      line-height: 1.35;
+      color: #20243a;
+      resize: none;
+      display: block;
+    }
+    .ttb-cell-input:focus {
+      background: #ffffff !important;
+      box-shadow: inset 0 0 0 2px #7667e8 !important;
+      outline: none;
+    }
+    .ttb-time-input {
+      font-weight: 700;
+      text-align: center;
+      color: #1f3b2c;
+      background: rgba(215, 236, 217, .25) !important;
+    }
+
+    .drop-zone {
+      border: 2px dashed rgba(118, 103, 232, .35);
+      background: rgba(248, 247, 255, .85);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      transition: all .16s ease;
+    }
+    .drop-zone.drag-over {
+      border-color: #635bff;
+      background: rgba(99, 91, 255, .10);
+      transform: scale(1.01);
+    }
+
+    .game-code-editor {
+      min-height: 220px;
+      resize: vertical;
+      tab-size: 2;
+      line-height: 1.55;
+      color: #e7e9ff !important;
+      background: #171a2c !important;
+      border: 1px solid #343954 !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    }
+    .game-player {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: stretch;
+      justify-content: center;
+      padding: clamp(8px, 2vw, 24px);
+      background: rgba(16, 18, 35, .78);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    .game-player:not(.hidden) { display: flex; }
+    .game-player-shell {
+      width: min(1500px, 100%);
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 22px;
+      box-shadow: 0 30px 100px rgba(0,0,0,.35);
+    }
+    .game-player-toolbar {
+      flex: 0 0 auto;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      color: #252843;
+      border-bottom: 1px solid #ececf4;
+      background: linear-gradient(110deg, #fff 0%, #f8f7ff 56%, #fff7fb 100%);
+    }
+    .game-player-toolbar h2 { font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .game-player-toolbar p { margin-top: 3px; font-size: 11px; color: #85899d; }
+    .game-player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .game-player-actions button {
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    #game-fullscreen-btn { color: #fff; background: linear-gradient(135deg, #635bff, #9a70da); box-shadow: 0 5px 14px rgba(118,103,232,.22); }
+    #game-close-btn { color: #555a70; background: #f0f1f7; }
+    .game-player-stage { flex: 1 1 auto; min-height: 0; padding: 10px; background: #f1f2f8; }
+    #game-player-frame { display: block; width: 100%; height: 100%; min-height: 280px; border: 0; border-radius: 13px; background: #fff; }
+    .game-player-shell:fullscreen, .game-player-shell.is-fullscreen {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .game-player-shell:fullscreen .game-player-stage,
+    .game-player-shell.is-fullscreen .game-player-stage { padding: 0; }
+    .game-player-shell:fullscreen #game-player-frame,
+    .game-player-shell.is-fullscreen #game-player-frame { border-radius: 0; }
+    @media (max-width: 640px) {
+      .game-player { padding: 0; }
+      .game-player-shell { border-radius: 0; }
+      .game-player-toolbar { align-items: flex-start; padding: 11px 12px; }
+      .game-player-actions { gap: 6px; }
+      .game-player-actions button { padding: 8px 10px; }
+      .game-player-stage { padding: 5px; }
+      #game-player-frame { border-radius: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+
+
+    /* ================================================================
+       COUPLE STUDY HUB — CINEMATIC ANIME PASTEL SKIN
+       Visual layer only: existing controls, IDs and application logic stay intact.
+       ================================================================ */
+    :root {
+      --hub-ink: #262044;
+      --hub-muted: #777493;
+      --hub-primary: #7556df;
+      --hub-pink: #e978b7;
+      --hub-line: rgba(126, 106, 194, .16);
+      --hub-shadow: 0 12px 32px rgba(75, 58, 145, .09), 0 2px 7px rgba(75, 58, 145, .04);
+      --hub-sidebar: linear-gradient(180deg, #302766 0%, #41347f 48%, #6654b5 100%);
+      --hub-card: rgba(255,255,255,.88);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      color: var(--hub-ink);
+      background:
+        radial-gradient(ellipse at 12% 5%, rgba(184,177,255,.38), transparent 34rem),
+        radial-gradient(ellipse at 92% 12%, rgba(255,202,231,.42), transparent 32rem),
+        radial-gradient(ellipse at 78% 83%, rgba(194,220,255,.46), transparent 32rem),
+        linear-gradient(135deg,#f2f0ff 0%,#f8f5ff 48%,#fff6fb 100%);
+      background-attachment: fixed;
+    }
+    body::before {
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.35;
+      background-image: radial-gradient(rgba(255,255,255,.9) 1px,transparent 1px), radial-gradient(rgba(151,130,222,.18) 1px,transparent 1px);
+      background-size: 31px 31px, 47px 47px; background-position: 0 0, 16px 21px;
+    }
+    body > * { position:relative; z-index:1; }
+    .hub-sidebar {
+      background: var(--hub-sidebar) !important;
+      box-shadow: 10px 0 34px rgba(43,32,103,.17) !important;
+      border-right: 1px solid rgba(255,255,255,.13);
+    }
+    .hub-sidebar .rounded-2xl, .hub-sidebar .rounded-3xl { border-radius: 17px; }
+    .hub-sidebar .sb-item { border:1px solid transparent; color:rgba(247,244,255,.88); }
+    .hub-sidebar .sb-item.active {
+      background:linear-gradient(110deg,rgba(255,255,255,.24),rgba(255,255,255,.10)) !important;
+      border-color:rgba(255,255,255,.17);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 18px rgba(23,16,67,.18);
+    }
+    .hub-sidebar .sb-item:hover { transform:translateX(2px); }
+    .hub-sidebar .border-white\/10 { border-color:rgba(255,255,255,.15); }
+    .hero-banner {
+      min-height: 150px;
+      isolation:isolate;
+      background:
+        radial-gradient(ellipse at 82% 30%,rgba(255,220,245,.45),transparent 17rem),
+        radial-gradient(ellipse at 14% 110%,rgba(184,190,255,.4),transparent 16rem),
+        linear-gradient(115deg,#6969df 0%,#8270ed 48%,#ad83e8 100%) !important;
+      border:1px solid rgba(255,255,255,.45);
+      box-shadow:0 18px 42px rgba(98,80,197,.22), inset 0 1px 0 rgba(255,255,255,.25) !important;
+    }
+    .hero-banner::before {
+      content:"✦       ♡             ✧       ·      ✦";
+      position:absolute; inset:9px 15px auto auto; z-index:0;
+      color:rgba(255,255,255,.62); font-size:19px; letter-spacing:12px;
+      text-shadow:0 0 18px rgba(255,255,255,.65); pointer-events:none;
+    }
+    .hero-banner::after {
+      content:"🐬   ♡   🐱";
+      position:absolute; z-index:0; right:clamp(12px,5vw,65px); bottom:-13px;
+      font-size:clamp(43px,7vw,72px); letter-spacing:-9px; opacity:.93;
+      filter:drop-shadow(0 10px 12px rgba(38,24,90,.2)); transform:rotate(-5deg);
+      pointer-events:none; white-space:nowrap;
+    }
+    .hero-banner > * { position:relative; z-index:1; }
+    .hero-banner > div:first-child { max-width:68%; }
+    .hero-banner h2 { font-family:Georgia,serif; font-style:italic; letter-spacing:-.035em; text-shadow:0 3px 16px rgba(38,24,90,.2); }
+    .hero-banner > div:nth-child(2) {
+      background:rgba(255,255,255,.13) !important;
+      border-color:rgba(255,255,255,.2) !important;
+      backdrop-filter:blur(10px);
+      box-shadow:0 10px 25px rgba(46,31,113,.12);
+    }
+    .battle-banner {
+      min-height:140px;
+      background:
+        radial-gradient(circle at 84% 45%,rgba(255,225,142,.34),transparent 12rem),
+        radial-gradient(circle at 70% 0%,rgba(255,255,255,.15),transparent 16rem),
+        linear-gradient(112deg,#5049bb 0%,#7161da 56%,#9b70df 100%) !important;
+      border:1px solid rgba(255,255,255,.28);
+      box-shadow:0 16px 36px rgba(81,67,182,.2) !important;
+    }
+    .battle-banner::after {
+      content:"🏆"; position:absolute; right:clamp(20px,5vw,70px); top:50%;
+      transform:translateY(-50%) rotate(5deg); font-size:clamp(54px,8vw,82px);
+      opacity:.85; filter:drop-shadow(0 9px 10px rgba(36,23,88,.28));
+    }
+    .battle-banner > * { z-index:1; }
+    .glass-card, #app-main .bg-white, #modal-box {
+      background:rgba(255,255,255,.88) !important;
+      border:1px solid rgba(255,255,255,.86) !important;
+      box-shadow:var(--hub-shadow) !important;
+      backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    }
+    .glass-card { border-color:rgba(136,117,202,.15) !important; }
+    #app-main > .space-y-6 { gap:1.15rem; }
+    #app-main .rounded-3xl { border-radius:23px; }
+    #app-main .rounded-2xl { border-radius:17px; }
+    #app-main .rounded-xl { border-radius:13px; }
+    #app-main button:not(.sb-item), #modal-box button {
+      transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+    }
+    #app-main button:not(.sb-item):hover, #modal-box button:hover { filter:brightness(1.025); }
+    #app-main button:not(.sb-item):active, #modal-box button:active { transform:translateY(1px) scale(.985); }
+    #app-main input:not([type=file]), #app-main select, #app-main textarea,
+    #modal-box input:not([type=file]), #modal-box select, #modal-box textarea {
+      border-color:rgba(133,117,194,.22) !important; border-radius:13px;
+      background:rgba(255,255,255,.94); color:#292447;
+    }
+    #app-main input:focus, #app-main textarea:focus, #app-main select:focus,
+    #modal-box input:focus, #modal-box textarea:focus, #modal-box select:focus {
+      border-color:#9b83ec !important; box-shadow:0 0 0 4px rgba(134,108,226,.12) !important;
+    }
+    #app-main .bg-indigo-600, #modal-box .bg-indigo-600 { background:linear-gradient(110deg,#6759d7,#9362de) !important; }
+    #app-main .bg-violet-600 { background:linear-gradient(110deg,#7255d9,#a45cdb) !important; }
+    #app-main .bg-emerald-600 { background:linear-gradient(110deg,#16a987,#35c3a2) !important; }
+    #app-main .text-slate-900 { color:#282342; }
+    #app-main .text-slate-500 { color:#77738e; }
+    #app-main .border-indigo-100, #app-main .border-slate-100 { border-color:rgba(137,120,194,.15) !important; }
+    #app-main .ttb-table { border-radius:14px; overflow:hidden; }
+    #main-sidebar .rounded-3xl { border-radius:22px; }
+    #modal-backdrop { background:rgba(27,22,62,.48); backdrop-filter:blur(9px); }
+    #modal-box { border-radius:24px; }
+    footer { color:#77738e !important; border-color:rgba(130,112,190,.16) !important; }
+    .custom-scroll::-webkit-scrollbar-thumb { background:linear-gradient(#b9aaf0,#d4b6e7); }
+
+    @media (min-width:640px) {
+      body { flex-direction:row !important; align-items:stretch; }
+      #main-sidebar {
+        width:116px !important; min-width:116px; height:100vh; min-height:100vh;
+        position:sticky; top:0; overflow-y:auto; overflow-x:hidden;
+      }
+      #main-sidebar > div:first-child { padding:15px 9px 10px; }
+      #main-sidebar > div:first-child > div:first-child { flex-direction:column; gap:12px; padding-bottom:17px; }
+      #main-sidebar > div:first-child > div:first-child > div:last-child { display:none !important; }
+      #main-sidebar > div:first-child > div:first-child > div:first-child { flex-direction:column; gap:8px; }
+      #main-sidebar .sb-hide { display:block !important; }
+      #main-sidebar .sb-hide h1 { font-size:13px; line-height:1.22; }
+      #main-sidebar .sb-hide > div, #rt-status-text { font-size:9px; }
+      #main-sidebar nav { display:flex !important; flex-direction:column; gap:6px; margin-top:15px; }
+      #main-sidebar .sb-item { min-height:58px; flex-direction:column; justify-content:center; gap:4px; padding:7px 5px; text-align:center; font-size:10px; }
+      #main-sidebar .sb-item > span:first-child { width:28px; height:28px; }
+      #main-sidebar .sb-item > span.sb-hide { display:block !important; font-size:10px; line-height:1.2; white-space:normal; }
+      #main-sidebar > div.hidden.lg\:block, #main-sidebar > .sb-hide { display:block !important; }
+      #main-sidebar > .sb-hide { padding:8px !important; }
+      #main-sidebar > .sb-hide > div { padding:11px 6px; }
+      #main-sidebar > .sb-hide .w-20 { width:54px; height:54px; }
+      #main-sidebar > .sb-hide p { font-size:10px; }
+      #main-sidebar .hidden.lg\:flex { display:flex !important; flex-direction:column; gap:5px; }
+      #main-sidebar .hidden.lg\:block { display:block !important; }
+      #main-sidebar .hidden.lg\:flex .sb-item { min-height:48px; }
+      #main-sidebar .hidden.lg\:flex .sb-item > span.sb-hide { font-size:9px; }
+      #main-sidebar.is-compact { width:76px !important; min-width:76px; }
+      #main-sidebar.is-compact .sb-hide { display:none !important; }
+      #main-sidebar.is-compact .sb-item { min-height:46px; }
+      .hub-sidebar .sb-item:hover { transform:translateY(-1px); }
+      body > .flex-1 { min-width:0; }
+      .max-w-7xl { max-width:1440px; }
+      #app-main { padding-top:14px; }
+    }
+    @media (min-width:900px) {
+      #main-sidebar { width:146px !important; min-width:146px; }
+      #main-sidebar.is-compact { width:82px !important; min-width:82px; }
+      #main-sidebar .sb-item { min-height:62px; }
+      #main-sidebar .sb-item > span.sb-hide { font-size:11px; }
+    }
+    @media (min-width:640px) and (max-width:1099px) {
+      section.max-w-7xl > .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      section.max-w-7xl > .grid > div:last-child { grid-column:span 2; }
+      #app-main .grid.grid-cols-1.lg\:grid-cols-12 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #app-main .lg\:col-span-6, #app-main .lg\:col-span-7, #app-main .lg\:col-span-5 { grid-column:span 1 / span 1; }
+      #app-main .grid.grid-cols-1.lg\:grid-cols-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #app-main .lg\:col-span-2 { grid-column:span 2 / span 2; }
+      .hero-banner { min-height:142px; }
+      .hero-banner > div:first-child { max-width:74%; }
+    }
+    @media (min-width:1100px) {
+      #main-sidebar { width:172px !important; min-width:172px; }
+      #main-sidebar.is-compact { width:86px !important; min-width:86px; }
+      section.max-w-7xl > .grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      section.max-w-7xl > .grid > div:last-child { grid-column:auto; }
+      #app-main .grid.grid-cols-1.lg\:grid-cols-12 { grid-template-columns:repeat(12,minmax(0,1fr)); }
+      #app-main .lg\:col-span-6 { grid-column:span 6 / span 6; }
+      #app-main .lg\:col-span-7 { grid-column:span 7 / span 7; }
+      #app-main .lg\:col-span-5 { grid-column:span 5 / span 5; }
+    }
+    @media (max-width:639px) {
+      #main-sidebar { position:relative; width:100%; min-height:0; }
+      #main-sidebar > div:first-child { padding:10px 13px; }
+      #main-sidebar .sb-hide { display:block; }
+      #main-sidebar nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+      #main-sidebar .sb-item { justify-content:center; padding:8px 5px; min-height:44px; font-size:11px; }
+      #main-sidebar > .sb-hide { display:none !important; }
+      .hub-sidebar .sb-item:hover { transform:translateY(-1px); }
+      .hero-banner { min-height:155px; padding:17px !important; }
+      .hero-banner > div:first-child { max-width:100%; }
+      .hero-banner::after { right:13px; bottom:-16px; opacity:.28; }
+      .hero-banner > div:nth-child(2) { display:none !important; }
+      .battle-banner::after { right:13px; opacity:.24; }
+      #app-main { padding-top:16px; }
+      footer { padding-bottom:20px; }
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .hero-banner::after { animation:hub-drift 6s ease-in-out infinite; }
+      .battle-banner::after { animation:hub-trophy 5s ease-in-out infinite; }
+      @keyframes hub-drift { 0%,100% { transform:rotate(-5deg) translateY(0); } 50% { transform:rotate(-2deg) translateY(-5px); } }
+      @keyframes hub-trophy { 0%,100% { transform:translateY(-50%) rotate(5deg); } 50% { transform:translateY(calc(-50% - 5px)) rotate(-2deg); } }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- LOCK SCREEN (Preserved 100%) -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-indigo-100/95 via-white/95 to-pink-100/95 bg-cover bg-center">
+    <div id="lock-overlay-dim" class="absolute inset-0 bg-slate-950/35 hidden"></div>
+    <div class="relative z-10 bg-white/95 backdrop-blur-md border border-indigo-100 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold tracking-[.18em] text-indigo-600 uppercase">Couple Study Lock</span>
+          <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Chọn người để mở khóa</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Bấm chọn Cá Heo hoặc Tiểu Miêu rồi nhập mật khẩu.</p>
+        </div>
+        <div class="flex flex-col items-end gap-1 shrink-0">
+          <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">
+            🖼 Đổi nền khóa
+            <input type="file" accept="image/*" class="hidden" onchange="handleLockBgChange(event)" />
+          </label>
+          <button id="reset-lock-bg-btn" type="button" onclick="resetLockBg()" class="hidden text-[10px] text-rose-600 hover:underline">Xóa nền</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div id="lock-pick-nam" onclick="selectLockProfile('nam')" class="p-3 rounded-2xl border-2 text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <img id="lock-avatar-nam" src="" class="w-10 h-10 rounded-full object-cover border border-sky-300" />
+            <label onclick="event.stopPropagation()" class="cursor-pointer px-2 py-0.5 rounded-lg bg-white/90 border text-[10px] font-bold text-sky-700 hover:bg-sky-100">
+              Đổi ảnh
+              <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('nam', event)" />
+            </label>
+          </div>
+          <div id="lock-name-nam" class="font-bold text-sm mt-2 truncate">CaHeoo</div>
+          <div class="text-[11px] opacity-75">Cá Heo</div>
+        </div>
+
+        <div id="lock-pick-ngoc" onclick="selectLockProfile('ngoc')" class="p-3 rounded-2xl border-2 text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <img id="lock-avatar-ngoc" src="" class="w-10 h-10 rounded-full object-cover border border-pink-300" />
+            <label onclick="event.stopPropagation()" class="cursor-pointer px-2 py-0.5 rounded-lg bg-white/90 border text-[10px] font-bold text-pink-700 hover:bg-pink-100">
+              Đổi ảnh
+              <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('ngoc', event)" />
+            </label>
+          </div>
+          <div id="lock-name-ngoc" class="font-bold text-sm mt-2 truncate">Tiểu•๑miêu❥</div>
+          <div class="text-[11px] opacity-75">Tiểu Miêu</div>
+        </div>
+      </div>
+
+      <form id="lock-pin-form" onsubmit="handleUnlockSubmit(event)" class="space-y-3">
+        <div>
+          <label id="lock-pin-label" class="block text-xs font-bold text-slate-700 mb-1.5">Nhập mật khẩu của CaHeoo</label>
+          <input id="lock-pin-input" type="password" required placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="lock-remember-device" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+          <span>Lưu đăng nhập trên 1 thiết bị này</span>
+        </label>
+
+        <p id="lock-error-msg" class="hidden text-xs font-semibold text-rose-600"></p>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="lock-forgot-btn" type="button" onclick="toggleRecoveryBox(true)" class="hidden px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+            Quên mật khẩu?
+          </button>
+          <button type="submit" class="ml-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-pink-500 text-white text-sm font-bold shadow">
+            Mở khóa 🔓
+          </button>
+        </div>
+      </form>
+
+      <div id="lock-recovery-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
+        <div class="text-xs font-bold text-amber-900">Khôi phục bằng mật khẩu dễ nhớ</div>
+        <p class="text-[11px] text-amber-800">Nhập mật khẩu dễ nhớ đã cài trong phần Cài đặt mật khẩu để vào lại ngay.</p>
+        <div class="flex gap-2">
+          <input id="lock-recovery-input" type="text" placeholder="Nhập mật khẩu dễ nhớ..." class="flex-1 px-3 py-2 rounded-xl border text-xs" />
+          <button type="button" onclick="handleRecoveryUnlock()" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">Vào lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR (Desktop Left / Mobile Top Drawer) -->
+  <aside id="main-sidebar" class="hub-sidebar text-white w-full lg:w-64 shrink-0 lg:min-h-screen lg:sticky lg:top-0 z-30 flex flex-col justify-between transition-all">
+    <div class="p-4 lg:p-5">
+      <!-- Brand -->
+      <div class="flex items-center justify-between lg:justify-center lg:flex-col gap-2.5 pb-4 lg:pb-6 border-b border-white/10">
+        <div class="flex items-center lg:flex-col gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-400 via-purple-400 to-pink-400 p-0.5 shadow-lg shadow-indigo-950/40">
+            <div class="w-full h-full rounded-[14px] bg-[#2a275e] flex items-center justify-center text-2xl">📖</div>
+          </div>
+          <div class="sb-hide text-left lg:text-center">
+            <h1 class="font-extrabold text-base lg:text-lg tracking-tight leading-tight">Couple<br class="hidden lg:inline" /> Study Hub</h1>
+            <div class="flex items-center lg:justify-center gap-1.5 text-[11px] text-indigo-200 mt-1">
+              <span id="rt-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="rt-status-text">Đang kết nối...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Action -->
+        <div class="flex items-center gap-1.5 lg:hidden">
+          <button type="button" onclick="openPasswordSettingsModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs" title="Mật khẩu">⚙</button>
+          <button type="button" onclick="lockAppNow()" class="p-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 text-xs" title="Khóa">🔒</button>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="mt-3 lg:mt-5 grid grid-cols-3 lg:grid-cols-1 gap-1.5">
+        <button id="tab-chung" onclick="setActiveSpace('chung')" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-indigo-400/20 grid place-items-center text-base shrink-0">🏠</span>
+          <span class="sb-hide truncate">Góc Chung</span>
+        </button>
+        <button id="tab-nam" onclick="setActiveSpace('nam')" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-sky-400/20 grid place-items-center text-base shrink-0">🐬</span>
+          <span class="sb-hide truncate">Góc Nam</span>
+        </button>
+        <button id="tab-ngoc" onclick="setActiveSpace('ngoc')" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-pink-400/20 grid place-items-center text-base shrink-0">🐱</span>
+          <span class="sb-hide truncate">Góc Ngọc</span>
+        </button>
+      </nav>
+
+      <!-- Divider & System Actions (Desktop) -->
+      <div class="hidden lg:block my-5 border-t border-white/10"></div>
+      <div class="hidden lg:flex flex-col gap-1.5">
+        <button type="button" onclick="openPasswordSettingsModal()" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-white/10 grid place-items-center text-sm shrink-0">⚙️</span>
+          <span class="sb-hide">Mật khẩu</span>
+        </button>
+        <button type="button" onclick="lockAppNow()" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-indigo-100 hover:bg-rose-500/20">
+          <span class="w-7 h-7 rounded-xl bg-amber-400/20 grid place-items-center text-sm shrink-0">🔒</span>
+          <span class="sb-hide">Khóa</span>
+          <span class="sb-hide ml-auto w-2 h-2 rounded-full bg-rose-400"></span>
+        </button>
+        <button id="header-size-btn" type="button" onclick="cycleHeaderMode()" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-indigo-100 hover:bg-white/10">
+          <span class="w-7 h-7 rounded-xl bg-white/10 grid place-items-center text-sm shrink-0">↔️</span>
+          <span id="sidebar-toggle-label" class="sb-hide">Thu nhỏ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cute Anime Couple Emblem Card at Bottom of Sidebar -->
+    <div class="sb-hide hidden lg:block p-4">
+      <div class="rounded-3xl bg-gradient-to-b from-white/10 to-white/5 border border-white/15 p-4 text-center relative overflow-hidden">
+        <div class="text-xs text-pink-200 tracking-widest mb-1">♡  ♡  ♡</div>
+        <div class="mx-auto w-20 h-20 rounded-full bg-gradient-to-tr from-sky-400/30 via-indigo-300/30 to-pink-400/30 border border-white/25 flex items-center justify-center shadow-inner">
+          <span class="text-3xl select-none">🐬💞🐱</span>
+        </div>
+        <p class="mt-3 text-xs font-semibold italic text-indigo-100 leading-relaxed">
+          “Học cùng nhau<br/>– Cùng tiến bộ! ♡”
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Top Search & Role Switcher Bar -->
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Search bar -->
+        <div class="relative flex-1 min-w-[200px] max-w-md">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 text-sm">🔍</span>
+          <input id="hub-global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Tìm kiếm nhanh trong không gian học..." class="w-full pl-9 pr-4 py-2.5 rounded-full bg-white/90 border border-indigo-100 text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <!-- Role Switcher + Love Ping -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-white/90 border border-indigo-100 p-1 rounded-full shadow-sm">
+            <span class="text-[11px] text-slate-400 pl-2.5 hidden sm:inline">Đang là:</span>
+            <button id="btn-role-nam" onclick="setActiveRole('nam')" class="px-3 py-1 rounded-full text-xs font-bold transition">
+              CaHeoo
+            </button>
+            <button id="btn-role-ngoc" onclick="setActiveRole('ngoc')" class="px-3 py-1 rounded-full text-xs font-bold transition">
+              Tiểu•๑miêu❥
+            </button>
+          </div>
+          <button onclick="sendLovePing()" title="Gửi tim nhắc học" class="w-9 h-9 rounded-full bg-white/90 border border-pink-100 text-rose-500 hover:bg-rose-50 shadow-sm grid place-items-center text-sm">
+            ♥
+          </button>
+          <button onclick="requestNotifPermission()" title="Bật thông báo" class="w-9 h-9 rounded-full bg-white/90 border border-indigo-100 text-indigo-600 hover:bg-indigo-50 shadow-sm grid place-items-center text-sm">
+            🔔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Banner + Couple Status Bento -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 space-y-4">
+      <!-- Hero Banner -->
+      <div class="hero-banner sparkle-bg rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="relative z-10 text-center md:text-left max-w-xl">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold tracking-wider mb-2">
+            ✨ KHÔNG GIAN HỌC TẬP & ĐỐI ĐẦU REALTIME
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-sm">
+            Couple Study Hub
+          </h2>
+          <p class="text-xs sm:text-sm text-indigo-100 mt-1.5 font-medium">
+            Học tập hiệu quả — Cùng nhau vươn xa!
+          </p>
+        </div>
+        <!-- Cute Mascot Illustration Badge -->
+        <div class="relative z-10 flex items-center gap-3 bg-white/15 border border-white/25 backdrop-blur-md px-5 py-3 rounded-2xl shadow-lg">
+          <div class="text-3xl sm:text-4xl select-none">🧑‍💻</div>
+          <div class="text-center">
+            <div class="text-xs font-extrabold text-amber-200">CaHeoo ♥ Tiểu Miêu</div>
+            <div class="text-[11px] text-white/85 mt-0.5">Đồng bộ tức thì 2 thiết bị</div>
+          </div>
+          <div class="text-3xl sm:text-4xl select-none">👩‍💻</div>
+        </div>
+      </div>
+
+      <!-- 3-Column Couple Profile & Quick Stats Bento -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Card 1: Nam Mood & Avatar -->
+        <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex items-center gap-3.5">
+          <label class="group relative cursor-pointer shrink-0" title="Đổi ảnh đại diện CaHeoo">
+            <img data-eager id="avatar-nam" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-sky-400 shadow-sm" />
+            <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"></span>
+            <span class="absolute inset-0 rounded-full bg-black/40 text-white text-[10px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition">Đổi ảnh</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('nam', event)" />
+          </label>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span id="name-nam" class="font-extrabold text-slate-900 text-base truncate">CaHeoo</span>
+              <button type="button" onclick="openMoodModal('nam')" class="text-slate-400 hover:text-indigo-600 text-xs" title="Sửa tâm trạng">✎</button>
+            </div>
+            <p id="mood-nam-text" onclick="openMoodModal('nam')" class="text-xs text-slate-600 mt-1 line-clamp-2 cursor-pointer hover:text-indigo-700">“Đang học bài...”</p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <button type="button" onclick="openMoodModal('nam')" class="px-2.5 py-1 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200/70 text-[11px] font-semibold">
+                ♥ Đổi tâm trạng
+              </button>
+              <button type="button" onclick="sendLovePing()" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 text-[11px] font-semibold">
+                ♥ Gửi tim nhắc học
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Ngoc Mood & Avatar + Sync Status -->
+        <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex items-center gap-3.5">
+          <label class="group relative cursor-pointer shrink-0" title="Đổi ảnh đại diện Tiểu•๑miêu❥">
+            <img data-eager id="avatar-ngoc" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-pink-400 shadow-sm" />
+            <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"></span>
+            <span class="absolute inset-0 rounded-full bg-black/40 text-white text-[10px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition">Đổi ảnh</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('ngoc', event)" />
+          </label>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-amber-500 text-xs">👑</span>
+              <span id="name-ngoc" class="font-extrabold text-pink-600 text-base truncate">Tiểu•๑miêu❥</span>
+              <button type="button" onclick="openMoodModal('ngoc')" class="text-slate-400 hover:text-pink-600 text-xs" title="Sửa tâm trạng">✎</button>
+            </div>
+            <p id="mood-ngoc-text" onclick="openMoodModal('ngoc')" class="text-xs text-slate-600 mt-1 line-clamp-2 cursor-pointer hover:text-pink-700">“Sẵn sàng chinh phục điểm cao!”</p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <button type="button" onclick="openMoodModal('ngoc')" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-[11px] font-semibold">
+                ✎ Cập nhật ghi chú
+              </button>
+              <button type="button" onclick="requestNotifPermission()" class="px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-xs">
+                🔔 Bật thông báo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Live Hub Stats -->
+        <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">📊 Tổng quan không gian</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Realtime</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 flex items-center gap-1.5">💬 Tin nhắn chung</span>
+              <span id="stat-msg-count" class="font-extrabold text-slate-800">0 tin</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 flex items-center gap-1.5">🎮 Kho Mini-game</span>
+              <span id="stat-game-count" class="font-extrabold text-indigo-600">0 trò chơi</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500 flex items-center gap-1.5">✅ Nhiệm vụ đã tạo</span>
+              <span id="stat-task-count" class="font-extrabold text-pink-600">0 mục</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic App Content -->
+    <main id="app-main" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1"></main>
+
+    <!-- Clean Footer -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 border-t border-indigo-100/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <strong class="text-indigo-700">Couple Study Hub</strong> • Học tập là hành trình, và chúng ta là đồng đội! ♡
+      </div>
+      <div class="flex items-center gap-3">
+        <span>Đồng bộ Realtime Firestore</span>
+        <span class="px-2 py-0.5 rounded-full bg-white border border-indigo-100 text-[11px] font-semibold text-indigo-600">Phiên bản 2.0</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-950/45 hidden items-center justify-center z-50 p-4">
+    <div id="modal-box" class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl custom-scroll"></div>
+  </div>
+
+  <!-- Game Player Overlay (Preserved 100%) -->
+  <div id="game-player" class="game-player hidden" aria-hidden="true">
+    <div id="game-player-shell" class="game-player-shell" role="dialog" aria-modal="true" aria-label="Trình chơi mini-game">
+      <div class="game-player-toolbar">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold tracking-[.18em] text-indigo-500">COUPLE STUDY ARCADE</div>
+          <h2 id="game-player-title" class="truncate">Mini-game</h2>
+          <p>Nhấn Esc để thoát chế độ toàn màn hình hoặc đóng trò chơi.</p>
+        </div>
+        <div class="game-player-actions shrink-0">
+          <button id="game-fullscreen-btn" type="button" onclick="toggleGameFullscreen()">⛶ Toàn màn hình</button>
+          <button id="game-close-btn" type="button" onclick="closeGamePlayer()">Đóng ✕</button>
+        </div>
+      </div>
+      <div class="game-player-stage">
+        <iframe id="game-player-frame" title="Mini-game của Couple Study Hub" sandbox="allow-scripts allow-forms allow-pointer-lock allow-presentation" allow="fullscreen" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // Native lazy-loading keeps off-screen media from competing with the first screen.
+    const observeLazyImages = (root = document) => {
+      root.querySelectorAll?.("img:not([data-eager])").forEach(img => {
+        img.loading = "lazy";
+        img.decoding = "async";
+      });
+    };
+    let modelViewerPromise = null;
+    const loadModelViewerWhenNeeded = () => {
+      if (!document.querySelector("model-viewer")) return;
+      if (!modelViewerPromise) {
+        modelViewerPromise = import("https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js")
+          .catch(error => { console.warn("Không tải được trình xem mô hình 3D.", error); modelViewerPromise = null; });
+      }
+    };
+    const lazyContentObserver = new MutationObserver(() => {
+      const main = document.getElementById("app-main");
+      if (main) { observeLazyImages(main); loadModelViewerWhenNeeded(); }
+    });
+    lazyContentObserver.observe(document.documentElement, { childList: true, subtree: true });
+    observeLazyImages();
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker unavailable:", err)), { once: true });
+    }
+
+    import {
+      db, doc, setDoc, deleteDoc,
+      state, escapeText, fileToDataUrl, openModal, setOnStateChange, initRealtimeListeners
+    } from "./js/store.js";
+    import { renderPersonalSpace } from "./js/personal.js";
+    import { renderSharedSpace } from "./js/shared.js";
+    import { disposeArena } from "./js/arena.js";
+
+    const DEVICE_AUTH_KEY = "couple_hub_saved_role_v1";
+    const LOCK_BG_KEY = "couple_hub_lock_bg_v1";
+
+    let selectedLockWho = localStorage.getItem(DEVICE_AUTH_KEY) || "nam";
+    if (localStorage.getItem(DEVICE_AUTH_KEY) === "nam" || localStorage.getItem(DEVICE_AUTH_KEY) === "ngoc") {
+      state.unlockedSession[localStorage.getItem(DEVICE_AUTH_KEY)] = true;
+      state.activeRole = localStorage.getItem(DEVICE_AUTH_KEY);
+    }
+
+    document.getElementById("modal-backdrop").addEventListener("click", (event) => {
+      if (event.target.id === "modal-backdrop") window.closeModal();
+    });
+
+    function applyLockBg() {
+      const lockEl = document.getElementById("lock-screen");
+      const dimEl = document.getElementById("lock-overlay-dim");
+      const resetBtn = document.getElementById("reset-lock-bg-btn");
+      if (!lockEl) return;
+      const bgData = localStorage.getItem(LOCK_BG_KEY) || "";
+      if (bgData) {
+        lockEl.style.backgroundImage = `url("${bgData}")`;
+        dimEl?.classList.remove("hidden");
+        resetBtn?.classList.remove("hidden");
+      } else {
+        lockEl.style.backgroundImage = "";
+        dimEl?.classList.add("hidden");
+        resetBtn?.classList.add("hidden");
+      }
+    }
+
+    window.handleLockBgChange = async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await fileToDataUrl(file);
+        localStorage.setItem(LOCK_BG_KEY, dataUrl);
+        applyLockBg();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.resetLockBg = () => {
+      localStorage.removeItem(LOCK_BG_KEY);
+      applyLockBg();
+    };
+
+    function applyHeaderMode() {
+      const sidebar = document.getElementById("main-sidebar");
+      const label = document.getElementById("sidebar-toggle-label");
+      if (!sidebar) return;
+      if (state.headerMode === "compact") {
+        sidebar.classList.add("is-compact");
+        if (label) label.textContent = "Mở rộng";
+      } else {
+        sidebar.classList.remove("is-compact");
+        if (label) label.textContent = "Thu nhỏ";
+      }
+    }
+
+    window.cycleHeaderMode = (forceMode) => {
+      if (forceMode) {
+        state.headerMode = forceMode;
+      } else {
+        state.headerMode = state.headerMode === "compact" ? "full" : "compact";
+      }
+      applyHeaderMode();
+    };
+
+    function renderLockScreen() {
+      applyLockBg();
+      const lockEl = document.getElementById("lock-screen");
+      if (!lockEl) return;
+      if (state.unlockedSession[selectedLockWho]) {
+        lockEl.classList.add("hidden");
+        return;
+      }
+      lockEl.classList.remove("hidden");
+
+      const defaultNam = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E";
+      const defaultNgoc = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E";
+
+      document.getElementById("lock-avatar-nam").src = state.profile.namAvatar || defaultNam;
+      document.getElementById("lock-avatar-ngoc").src = state.profile.ngocAvatar || defaultNgoc;
+
+      const namLabel = state.profile.namName || "CaHeoo";
+      const ngocLabel = state.profile.ngocName || "Tiểu•๑miêu❥";
+      document.getElementById("lock-name-nam").textContent = namLabel;
+      document.getElementById("lock-name-ngoc").textContent = ngocLabel;
+
+      const btnNam = document.getElementById("lock-pick-nam");
+      const btnNgoc = document.getElementById("lock-pick-ngoc");
+      btnNam.className = selectedLockWho === "nam"
+        ? "p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-950 text-left transition shadow-sm cursor-pointer"
+        : "p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition hover:border-slate-300 cursor-pointer";
+      btnNgoc.className = selectedLockWho === "ngoc"
+        ? "p-3 rounded-2xl border-2 border-pink-500 bg-pink-50 text-pink-950 text-left transition shadow-sm cursor-pointer"
+        : "p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 text-left transition hover:border-slate-300 cursor-pointer";
+
+      const activeDisplayName = selectedLockWho === "nam" ? namLabel : ngocLabel;
+      document.getElementById("lock-pin-label").textContent = `Nhập mật khẩu của ${activeDisplayName}`;
+    }
+
+    window.selectLockProfile = (who) => {
+      selectedLockWho = who;
+      state.activeRole = who;
+      document.getElementById("lock-error-msg").classList.add("hidden");
+      document.getElementById("lock-forgot-btn").classList.add("hidden");
+      document.getElementById("lock-recovery-box").classList.add("hidden");
+      const input = document.getElementById("lock-pin-input");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      renderLockScreen();
+    };
+
+    window.toggleRecoveryBox = (show) => {
+      const box = document.getElementById("lock-recovery-box");
+      if (box) box.classList.toggle("hidden", !show);
+    };
+
+    function finishUnlock() {
+      const remember = Boolean(document.getElementById("lock-remember-device")?.checked);
+      if (remember) {
+        localStorage.setItem(DEVICE_AUTH_KEY, selectedLockWho);
+      } else {
+        localStorage.removeItem(DEVICE_AUTH_KEY);
+      }
+      state.unlockedSession[selectedLockWho] = true;
+      state.activeRole = selectedLockWho;
+      document.getElementById("lock-error-msg").classList.add("hidden");
+      document.getElementById("lock-forgot-btn").classList.add("hidden");
+      document.getElementById("lock-recovery-box").classList.add("hidden");
+      document.getElementById("lock-pin-input").value = "";
+      renderMain();
+    }
+
+    window.handleUnlockSubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("lock-pin-input");
+      const errMsg = document.getElementById("lock-error-msg");
+      const forgotBtn = document.getElementById("lock-forgot-btn");
+      const entered = (input?.value || "").trim();
+      const expected = selectedLockWho === "nam" ? (state.auth.namPin || "12052009") : (state.auth.ngocPin || "12052009");
+
+      if (entered === expected) {
+        finishUnlock();
+      } else {
+        errMsg.textContent = "Mật khẩu không đúng! Bạn có thể bấm Quên mật khẩu để dùng mật khẩu dễ nhớ.";
+        errMsg.classList.remove("hidden");
+        forgotBtn.classList.remove("hidden");
+      }
+    };
+
+    window.handleRecoveryUnlock = () => {
+      const recInput = document.getElementById("lock-recovery-input");
+      const errMsg = document.getElementById("lock-error-msg");
+      const entered = (recInput?.value || "").trim().toLowerCase();
+      const expectedRec = (selectedLockWho === "nam"
+        ? (state.auth.namRecovery || "12052009")
+        : (state.auth.ngocRecovery || "12052009")).trim().toLowerCase();
+
+      if (entered && entered === expectedRec) {
+        recInput.value = "";
+        finishUnlock();
+      } else {
+        errMsg.textContent = "Mật khẩu dễ nhớ chưa đúng.";
+        errMsg.classList.remove("hidden");
+      }
+    };
+
+    window.lockAppNow = () => {
+      localStorage.removeItem(DEVICE_AUTH_KEY);
+      state.unlockedSession.nam = false;
+      state.unlockedSession.ngoc = false;
+      selectedLockWho = state.activeRole || "nam";
+      renderLockScreen();
+    };
+
+    window.openPasswordSettingsModal = () => {
+      openModal(`
+        <h3 class="font-extrabold text-lg mb-1">Cài đặt mật khẩu & Quên mật khẩu</h3>
+        <p class="text-xs text-slate-500 mb-4">Đổi mật khẩu chính và mật khẩu dễ nhớ (dùng khi bấm Quên mật khẩu).</p>
+        <form onsubmit="savePasswordSettings(event)" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2.5">
+            <div class="text-xs font-bold text-sky-900">${escapeText(state.profile.namName || "CaHeoo")} (Cá Heo)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu chính</label>
+                <input name="namPin" required value="${escapeText(state.auth.namPin || "12052009")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu dễ nhớ (Quên mật khẩu)</label>
+                <input name="namRecovery" required value="${escapeText(state.auth.namRecovery || "12052009")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-200 space-y-2.5">
+            <div class="text-xs font-bold text-pink-900">${escapeText(state.profile.ngocName || "Tiểu•๑miêu❥")} (Tiểu Miêu)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu chính</label>
+                <input name="ngocPin" required value="${escapeText(state.auth.ngocPin || "12052009")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mật khẩu dễ nhớ (Quên mật khẩu)</label>
+                <input name="ngocRecovery" required value="${escapeText(state.auth.ngocRecovery || "12052009")}" class="w-full px-3 py-2 rounded-xl border text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm">Hủy</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">Lưu cài đặt</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.savePasswordSettings = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const nextAuth = {
+        namPin: (fd.get("namPin") || "").trim() || "12052009",
+        namRecovery: (fd.get("namRecovery") || "").trim() || "12052009",
+        ngocPin: (fd.get("ngocPin") || "").trim() || "12052009",
+        ngocRecovery: (fd.get("ngocRecovery") || "").trim() || "12052009"
+      };
+      state.auth = nextAuth;
+      await setDoc(doc(db, "couple_study", "profile"), { auth: nextAuth }, { merge: true });
+      window.closeModal();
+      renderLockScreen();
+    };
+
+    function renderProfile() {
+      const defaultNam = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E";
+      const defaultNgoc = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E";
+
+      document.getElementById("avatar-nam").src = state.profile.namAvatar || defaultNam;
+      document.getElementById("avatar-ngoc").src = state.profile.ngocAvatar || defaultNgoc;
+      document.getElementById("name-nam").textContent = state.profile.namName || "CaHeoo";
+      document.getElementById("name-ngoc").textContent = state.profile.ngocName || "Tiểu•๑miêu❥";
+      document.getElementById("mood-nam-text").textContent = `“${state.profile.namMood || "Đang học bài..."}”`;
+      document.getElementById("mood-ngoc-text").textContent = `“${state.profile.ngocMood || "Sẵn sàng chinh phục điểm cao!"}”`;
+
+      // Update live overview counters
+      const msgEl = document.getElementById("stat-msg-count");
+      const gameEl = document.getElementById("stat-game-count");
+      const taskEl = document.getElementById("stat-task-count");
+      if (msgEl) msgEl.textContent = `${(state.messages || []).length} tin`;
+      if (gameEl) gameEl.textContent = `${(state.games || []).length} trò chơi`;
+      if (taskEl) taskEl.textContent = `${(state.schedules || []).length + (state.assignments || []).length} mục`;
+
+      const btnNam = document.getElementById("btn-role-nam");
+      const btnNgoc = document.getElementById("btn-role-ngoc");
+      btnNam.className = state.activeRole === "nam"
+        ? "px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-xs"
+        : "px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600 hover:bg-indigo-50";
+      btnNgoc.className = state.activeRole === "ngoc"
+        ? "px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-xs"
+        : "px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600 hover:bg-pink-50";
+
+      const tabs = {
+        nam: document.getElementById("tab-nam"),
+        chung: document.getElementById("tab-chung"),
+        ngoc: document.getElementById("tab-ngoc")
+      };
+      Object.entries(tabs).forEach(([key, el]) => {
+        if (!el) return;
+        el.classList.toggle("active", state.activeSpace === key);
+      });
+    }
+
+    function renderMain() {
+      disposeArena();
+      applyHeaderMode();
+      renderLockScreen();
+      renderProfile();
+      const main = document.getElementById("app-main");
+      if (state.activeSpace === "chung") {
+        main.innerHTML = renderSharedSpace();
+      } else {
+        main.innerHTML = renderPersonalSpace(state.activeSpace);
+      }
+    }
+
+    window.handleGlobalSearch = (val) => {
+      const q = (val || "").trim().toLowerCase();
+      const main = document.getElementById("app-main");
+      if (!main) return;
+      main.querySelectorAll("article, .p-2\\.5, .p-3\\.5").forEach(card => {
+        if (!q) {
+          card.style.display = "";
+          return;
+        }
+        const text = (card.textContent || "").toLowerCase();
+        card.style.display = text.includes(q) ? "" : "none";
+      });
+    };
+
+    window.setActiveRole = (role) => {
+      state.activeRole = role;
+      renderMain();
+    };
+
+    window.setActiveSpace = (space) => {
+      state.activeSpace = space;
+      renderMain();
+    };
+
+    window.openMoodModal = (who) => {
+      const isNam = who === "nam";
+      const personName = isNam ? state.profile.namName : state.profile.ngocName;
+      const currentMood = isNam ? (state.profile.namMood || "") : (state.profile.ngocMood || "");
+      openModal(`
+        <h3 class="font-bold text-lg mb-1">Ghi chú tâm trạng của ${escapeText(personName)}</h3>
+        <p class="text-xs text-slate-500 mb-3">Nội dung này sẽ hiện trên thẻ hồ sơ của cả 2 máy.</p>
+        <form onsubmit="saveMood(event, '${who}')" class="space-y-3">
+          <input name="mood" maxlength="80" required value="${escapeText(currentMood)}" placeholder="VD: Đang cày Toán, hơi buồn ngủ..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            ${["Đang học tập trung 📚", "Cần tiếp thêm động lực ♥", "Đang nghỉ giải lao ☕", "Hơi đau đầu xíu 💫"].map(preset => `
+              <button type="button" onclick="this.closest('form').mood.value='${preset}'" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700">${preset}</button>
+            `).join("")}
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-sm">Hủy</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Cập nhật tâm trạng</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.saveMood = async (e, who) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const mood = (fd.get("mood") || "").trim();
+      const field = who === "nam" ? "namMood" : "ngocMood";
+      await setDoc(doc(db, "couple_study", "profile"), { [field]: mood }, { merge: true });
+      window.closeModal();
+    };
+
+    window.requestNotifPermission = async () => {
+      if (!("Notification" in window)) {
+        alert("Trình duyệt này không hỗ trợ thông báo.");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      alert(perm === "granted" ? "Đã bật thông báo thành công!" : "Thông báo chưa được cấp quyền.");
+    };
+
+    window.sendLovePing = async () => {
+      const sender = state.activeRole === "nam" ? state.profile.namName : state.profile.ngocName;
+      await setDoc(doc(db, "couple_study", "profile"), {
+        lastPing: {
+          by: state.activeRole,
+          message: `${sender} đang gửi tim và nhắc vào học cùng nhau!`,
+          at: Date.now()
+        }
+      }, { merge: true });
+      alert("Đã gửi tín hiệu nhắc học tới máy bên kia!");
+    };
+
+    window.handleAvatarChange = async (who, event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await fileToDataUrl(file);
+        const field = who === "nam" ? "namAvatar" : "ngocAvatar";
+        await setDoc(doc(db, "couple_study", "profile"), { [field]: dataUrl }, { merge: true });
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.deleteDocItem = async (colName, id) => {
+      if (!confirm("Xóa mục này?")) return;
+      await deleteDoc(doc(db, colName, id));
+    };
+
+    setOnStateChange(renderMain);
+    renderMain();
+    initRealtimeListeners();
+  </script>
+</body>
+</html>
