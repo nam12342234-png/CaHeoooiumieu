@@ -6,11 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Couple Study Hub — Realtime</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
+    /* Balanced rendering defaults for smaller devices and reduced-motion users. */
+    img { image-rendering: auto; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 640px) {
+      .glass-card, .glass-panel, .glass, .profile-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    }
     :root {
       color-scheme: light;
       --hub-ink: #1e2238;
@@ -705,7 +713,7 @@
         <!-- Card 1: Nam Mood & Avatar -->
         <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex items-center gap-3.5">
           <label class="group relative cursor-pointer shrink-0" title="Đổi ảnh đại diện CaHeoo">
-            <img id="avatar-nam" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-sky-400 shadow-sm" />
+            <img data-eager id="avatar-nam" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-sky-400 shadow-sm" />
             <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"></span>
             <span class="absolute inset-0 rounded-full bg-black/40 text-white text-[10px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition">Đổi ảnh</span>
             <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('nam', event)" />
@@ -730,7 +738,7 @@
         <!-- Card 2: Ngoc Mood & Avatar + Sync Status -->
         <div class="lg:col-span-4 glass-card rounded-3xl p-4 flex items-center gap-3.5">
           <label class="group relative cursor-pointer shrink-0" title="Đổi ảnh đại diện Tiểu•๑miêu❥">
-            <img id="avatar-ngoc" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-pink-400 shadow-sm" />
+            <img data-eager id="avatar-ngoc" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%23ec4899'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E" class="w-16 h-16 rounded-full object-cover border-[3px] border-pink-400 shadow-sm" />
             <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-white"></span>
             <span class="absolute inset-0 rounded-full bg-black/40 text-white text-[10px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition">Đổi ảnh</span>
             <input type="file" accept="image/*" class="hidden" onchange="handleAvatarChange('ngoc', event)" />
@@ -818,6 +826,31 @@
   </div>
 
   <script type="module">
+    // Native lazy-loading keeps off-screen media from competing with the first screen.
+    const observeLazyImages = (root = document) => {
+      root.querySelectorAll?.("img:not([data-eager])").forEach(img => {
+        img.loading = "lazy";
+        img.decoding = "async";
+      });
+    };
+    let modelViewerPromise = null;
+    const loadModelViewerWhenNeeded = () => {
+      if (!document.querySelector("model-viewer")) return;
+      if (!modelViewerPromise) {
+        modelViewerPromise = import("https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js")
+          .catch(error => { console.warn("Không tải được trình xem mô hình 3D.", error); modelViewerPromise = null; });
+      }
+    };
+    const lazyContentObserver = new MutationObserver(() => {
+      const main = document.getElementById("app-main");
+      if (main) { observeLazyImages(main); loadModelViewerWhenNeeded(); }
+    });
+    lazyContentObserver.observe(document.documentElement, { childList: true, subtree: true });
+    observeLazyImages();
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker unavailable:", err)), { once: true });
+    }
+
     import {
       db, doc, setDoc, deleteDoc,
       state, escapeText, fileToDataUrl, openModal, setOnStateChange, initRealtimeListeners

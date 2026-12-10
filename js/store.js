@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
-  getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
-  onSnapshot, query, orderBy
+  getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -14,7 +14,18 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+// Balanced offline cache: persist Firestore documents in IndexedDB when supported.
+// Older browsers / private modes safely fall back to the default in-memory cache.
+let firestore;
+try {
+  firestore = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+  });
+} catch (error) {
+  console.warn("Firestore persistent cache unavailable; using memory cache.", error);
+  firestore = getFirestore(app);
+}
+export const db = firestore;
 export { collection, doc, setDoc, addDoc, updateDoc, deleteDoc };
 
 export const GAME_CATEGORIES = ["Giải trí", "Học tập / Ôn bài", "2 người chơi", "Khác"];

@@ -39,3 +39,15 @@ Tải toàn bộ nội dung thư mục này lên cùng một thư mục trên ho
 ## Lưu ý
 
 Dữ liệu realtime tiếp tục dùng Firebase project đã cấu hình trong `js/store.js`. Quyền truy cập Firestore và cấu hình bảo mật của Firebase vẫn do chủ project quản lý; bản giao diện không tự thay đổi Firestore Security Rules.
+
+## Performance Upgrade — Balanced
+
+- Firestore uses persistent IndexedDB cache when the browser supports it; unsupported/private browsing environments fall back to memory cache.
+- `sw.js` caches the app shell and local assets, refreshes navigations from the network, and serves the cached app shell when offline.
+- Images in dynamically rendered content use native lazy loading.
+- The 3D model viewer is loaded only when a page containing a `<model-viewer>` is opened.
+- Reduced-motion preferences are respected, and mobile glass blur effects are reduced to lower rendering cost.
+
+**Note:** Run the site over HTTPS (or `localhost`) to enable the service worker. The first visit needs an internet connection to download the app shell and Firebase modules. Firestore realtime updates still require a connection; cached documents may be available offline, but offline writes and cross-device sync should be checked on the actual deployment/browser before relying on them.
+
+When changing the static app files in a future release, update `CACHE_NAME` in `sw.js` (for example, `couple-study-hub-static-v2`) so devices install the new cache version.
