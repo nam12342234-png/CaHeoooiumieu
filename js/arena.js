@@ -360,8 +360,8 @@ function renderLibrary() {
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between relative z-10">
           <div class="max-w-2xl">
             <div class="flex items-center gap-2 flex-wrap mb-2">
-              <button type="button" onclick="setActiveSpace('chung')" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold">
-                ← Quay lại Góc Chung
+              <button type="button" onclick="if (window.matchMedia?.('(max-width: 639px)').matches && typeof window.setMobileHubView === 'function') setMobileHubView('home'); else setActiveSpace('chung')" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold">
+                ← Quay lại
               </button>
               <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-[11px] font-extrabold tracking-wide">🏆 ĐỐI ĐẦU REALTIME</span>
             </div>
