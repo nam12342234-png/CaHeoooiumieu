@@ -354,7 +354,7 @@ function renderLibrary() {
   `).join("");
 
   root.innerHTML = `
-    <section class="space-y-6">
+    <section id="arena-screen-root" class="space-y-6 mobile-arena-screen">
       <!-- Top Back Bar + Battle Header -->
       <div class="battle-banner sparkle-bg rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between relative z-10">

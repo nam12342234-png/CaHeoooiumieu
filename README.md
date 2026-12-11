@@ -69,3 +69,10 @@ When changing the static app files in a future release, update `CACHE_NAME` in `
 - Trên iPhone/iPad, dùng Safari để thêm ứng dụng vào Màn hình chính; khả năng thông báo web phụ thuộc phiên bản iOS/iPadOS và việc chạy ứng dụng đã cài.
 - Giao diện tĩnh được cache để tải lại nhanh hơn; các module Firebase và thư viện CDN vẫn phụ thuộc mạng ở lần tải/khởi chạy, vì vậy đây chưa phải chế độ ngoại tuyến hoàn chỉnh.
 - Các kiểm tra đã chạy trong bản này: cú pháp toàn bộ JavaScript module, cú pháp Service Worker, parse JSON manifest và kiểm tra mọi đường dẫn tài nguyên được precache. Chưa thể xác nhận push khi app đóng hoặc kiểm thử đồng bộ Firestore trên hai thiết bị thật nếu chưa cấu hình dịch vụ push và môi trường Firebase đang triển khai.
+
+## Mobile hotfix — Chat composer & isolated Arena screen
+
+- **Chat screen:** the bottom app dock is hidden while chatting; a back-to-home control is shown in the conversation header. The message feed scrolls independently, while the composer remains in the visible bottom area. The layout uses the visual viewport height so the composer can move above the on-screen keyboard where the browser reports keyboard-resized viewport dimensions.
+- **Arena screen:** the Arena now renders into a dedicated `#arena-screen-root`. The mobile Arena route mounts directly into this screen and CSS hides any sibling/shared-dashboard content. Realtime profile/message updates no longer replace the active Arena screen with the shared dashboard.
+- **PWA cache:** the Service Worker cache name is bumped to `v3-mobile-chat-arena-fix` so devices can replace the previously cached JavaScript/HTML with this hotfix.
+- **Verification in this hotfix:** JavaScript module and inline-module syntax checks, CSS parsing, duplicate static ID scan, and browser layout tests at 320, 360, 390 and 430 CSS-pixel widths. The chat composer stayed within the viewport, the message feed remained independently scrollable, and chat/mini-game siblings were hidden on the Arena route. A simulated reduced visual viewport also kept the composer visible. Live Firestore behavior still needs a real deployment/device check.

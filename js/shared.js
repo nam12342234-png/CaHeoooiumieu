@@ -118,9 +118,10 @@ export function renderSharedSpace() {
         <div id="shared-chat-section" class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-5 flex flex-col">
           <div class="border-b border-indigo-100/80 pb-3.5 mb-3.5 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-600 grid place-items-center text-sm">💬</span>
-                <span>Tin nhắn</span>
+              <h2 class="font-extrabold text-base text-slate-900 flex items-center gap-2 min-w-0">
+                <button type="button" class="mobile-chat-back" onclick="setMobileHubView('home')" aria-label="Quay lại trang chủ" title="Quay lại">‹</button>
+                <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-600 grid place-items-center text-sm shrink-0">💬</span>
+                <span class="truncate">Tin nhắn</span>
               </h2>
               <p class="text-xs text-slate-500 mt-1">Trò chuyện riêng tư giữa hai bạn · gửi ảnh, file và giao nhiệm vụ.</p>
             </div>

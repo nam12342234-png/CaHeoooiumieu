@@ -597,6 +597,193 @@
       #modal-box { max-height:calc(100vh - 24px) !important; max-height:calc(100dvh - 24px) !important; overflow-y:auto; }
     }
 
+  
+
+    /* Final mobile corrections: true isolated screens + keyboard-safe Messenger composer. */
+    .mobile-chat-back { display:none; }
+    @media (max-width:639px) {
+      /* CHAT: remove the bottom dock while chatting; the back button lives in the chat header. */
+      body[data-mobile-view="chat"] {
+        height:var(--csh-viewport-height, 100vh) !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+        overscroll-behavior:none;
+      }
+      body[data-mobile-view="chat"] > .flex-1.min-w-0.flex.flex-col {
+        display:flex !important;
+        flex:1 1 auto !important;
+        width:100%;
+        height:var(--csh-viewport-height, 100vh) !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+      }
+      body[data-mobile-view="chat"] #mobile-app-header,
+      body[data-mobile-view="chat"] #hub-topbar,
+      body[data-mobile-view="chat"] #hub-overview-section,
+      body[data-mobile-view="chat"] footer,
+      body[data-mobile-view="chat"] #mobile-bottom-nav { display:none !important; }
+      body[data-mobile-view="chat"] #app-main {
+        display:flex !important;
+        flex:1 1 0% !important;
+        width:100% !important;
+        height:auto !important;
+        min-height:0 !important;
+        max-height:none !important;
+        overflow:hidden !important;
+        padding:0 !important;
+        margin:0 !important;
+      }
+      body[data-mobile-view="chat"] #app-main > .mobile-shared-root {
+        display:flex !important;
+        flex:1 1 auto !important;
+        flex-direction:column !important;
+        width:100% !important;
+        height:100% !important;
+        min-height:0 !important;
+        max-height:none !important;
+        gap:0 !important;
+        overflow:hidden !important;
+      }
+      body[data-mobile-view="chat"] #shared-interaction-grid {
+        display:flex !important;
+        flex:1 1 auto !important;
+        width:100% !important;
+        height:100% !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+        gap:0 !important;
+      }
+      body[data-mobile-view="chat"] #shared-chat-section {
+        box-sizing:border-box !important;
+        display:flex !important;
+        flex:1 1 auto !important;
+        flex-direction:column !important;
+        width:100% !important;
+        height:100% !important;
+        max-height:none !important;
+        min-height:0 !important;
+        margin:0 !important;
+        padding:10px 12px 0 !important;
+        border-radius:0 !important;
+        overflow:hidden !important;
+      }
+      body[data-mobile-view="chat"] #shared-chat-section > div:first-child {
+        display:flex !important;
+        flex:0 0 auto !important;
+        align-items:center !important;
+        justify-content:flex-start !important;
+        min-height:48px;
+        padding:2px 0 10px !important;
+        margin:0 0 8px !important;
+      }
+      body[data-mobile-view="chat"] #shared-chat-section > div:first-child > div:last-child { display:none !important; }
+      body[data-mobile-view="chat"] .mobile-chat-back {
+        display:inline-grid !important;
+        flex:0 0 34px;
+        width:34px;
+        height:34px;
+        place-items:center;
+        border:1px solid rgba(120,105,190,.16);
+        border-radius:12px;
+        background:#f4f1ff;
+        color:#6255c8;
+        font-size:27px;
+        line-height:1;
+        margin-right:2px;
+      }
+      body[data-mobile-view="chat"] #chat-feed {
+        box-sizing:border-box !important;
+        display:flex;
+        flex:1 1 0% !important;
+        flex-direction:column;
+        height:auto !important;
+        max-height:none !important;
+        min-height:0 !important;
+        width:100%;
+        overflow-x:hidden !important;
+        overflow-y:auto !important;
+        -webkit-overflow-scrolling:touch;
+        overscroll-behavior:contain;
+        padding:10px !important;
+        margin:0 !important;
+      }
+      body[data-mobile-view="chat"] #chat-form {
+        box-sizing:border-box !important;
+        position:relative !important;
+        inset:auto !important;
+        display:block !important;
+        flex:0 0 auto !important;
+        width:100%;
+        min-height:64px;
+        margin:0 !important;
+        padding:9px 0 calc(10px + env(safe-area-inset-bottom)) !important;
+        border-top:1px solid rgba(129,112,190,.16) !important;
+        background:rgba(255,255,255,.99) !important;
+        box-shadow:0 -6px 16px rgba(55,48,110,.06);
+        z-index:6;
+      }
+      body[data-mobile-view="chat"] #chat-form > div:first-child {
+        display:flex !important;
+        align-items:center !important;
+        gap:8px !important;
+        min-height:48px;
+        width:100%;
+        padding:7px 9px !important;
+        box-sizing:border-box !important;
+        overflow:hidden;
+      }
+      body[data-mobile-view="chat"] #chat-form label {
+        flex:0 0 32px !important;
+        width:32px !important;
+        height:32px !important;
+      }
+      body[data-mobile-view="chat"] #chat-form textarea {
+        flex:1 1 0% !important;
+        width:0 !important;
+        min-width:0 !important;
+        min-height:40px !important;
+        max-height:88px !important;
+        resize:none !important;
+        font-size:16px !important;
+      }
+      body[data-mobile-view="chat"] #chat-form button[type="submit"] {
+        flex:0 0 40px !important;
+        width:40px !important;
+      }
+      body[data-mobile-view="chat"] #chat-attach-label { min-height:0; }
+
+      /* ARENA: #app-main contains only the dedicated arena root on this route. */
+      body[data-mobile-view="arena"] #mobile-app-header,
+      body[data-mobile-view="arena"] #hub-topbar,
+      body[data-mobile-view="arena"] #hub-overview-section,
+      body[data-mobile-view="arena"] footer { display:none !important; }
+      body[data-mobile-view="arena"] #app-main {
+        display:block !important;
+        flex:1 1 auto !important;
+        width:100% !important;
+        max-width:none !important;
+        min-width:0 !important;
+        height:auto !important;
+        min-height:0;
+        overflow-x:hidden !important;
+        overflow-y:auto !important;
+        padding:10px 12px calc(96px + env(safe-area-inset-bottom)) !important;
+        margin:0 !important;
+      }
+      body[data-mobile-view="arena"] #app-main > :not(#arena-screen-root) { display:none !important; }
+      body[data-mobile-view="arena"] #app-main > #arena-screen-root {
+        display:block !important;
+        width:100% !important;
+        max-width:100% !important;
+        min-width:0 !important;
+        margin:0 !important;
+        padding:0 !important;
+      }
+      body[data-mobile-view="arena"] #arena-screen-root > .battle-banner { padding:16px !important; }
+      body[data-mobile-view="arena"] #arena-screen-root .grid { min-width:0; }
+      body[data-mobile-view="arena"] #arena-screen-root article { min-width:0; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
@@ -1042,8 +1229,18 @@
     // Every fresh phone visit opens the compact launcher first.
     let mobileHubView = "home";
     localStorage.setItem(MOBILE_VIEW_KEY, mobileHubView);
-    let mobileArenaMounted = false;
     let waitingRoomBadgeCount = 0;
+
+    function updateAppViewportHeight() {
+      const viewportHeight = window.visualViewport?.height || window.innerHeight || document.documentElement.clientHeight;
+      if (Number.isFinite(viewportHeight) && viewportHeight > 0) {
+        document.documentElement.style.setProperty("--csh-viewport-height", `${Math.round(viewportHeight)}px`);
+      }
+    }
+    updateAppViewportHeight();
+    window.addEventListener("resize", updateAppViewportHeight, { passive: true });
+    window.visualViewport?.addEventListener("resize", updateAppViewportHeight, { passive: true });
+    window.visualViewport?.addEventListener("scroll", updateAppViewportHeight, { passive: true });
 
     function messageTimestamp(message) {
       const value = message?.createdAt;
@@ -1099,15 +1296,13 @@
       document.body.dataset.mobileView = nextView;
       if (nextView === "arena") {
         state.activeSpace = "chung";
-        renderProfile();
-        renderArena();
-        mobileArenaMounted = true;
+        // renderMain owns the standalone Arena mount so realtime state updates cannot
+        // accidentally restore the combined shared dashboard over the Arena screen.
+        renderMain();
       } else if (nextView === "personal") {
-        mobileArenaMounted = false;
         state.activeSpace = state.activeRole;
         renderMain();
       } else {
-        mobileArenaMounted = false;
         state.activeSpace = "chung";
         renderMain();
         if (nextView === "chat") markMobileChatAsRead();
@@ -1118,7 +1313,6 @@
 
     window.openMobilePersonalSpace = (who) => {
       if (who !== "nam" && who !== "ngoc") return;
-      mobileArenaMounted = false;
       state.activeSpace = who;
       mobileHubView = "personal";
       localStorage.setItem(MOBILE_VIEW_KEY, mobileHubView);
@@ -1414,19 +1608,21 @@
     }
 
     function renderMain() {
-      // Keep the arena's own Firestore view alive while background profile/chat snapshots arrive.
-      if (mobileArenaMounted && mobileHubView === "arena" && document.body.dataset.mobileView === "arena" && state.activeSpace === "chung") {
-        applyHeaderMode();
-        renderLockScreen();
-        renderProfile();
-        return;
-      }
-      disposeArena();
+      const main = document.getElementById("app-main");
       document.body.dataset.mobileView = mobileHubView;
       applyHeaderMode();
       renderLockScreen();
       renderProfile();
-      const main = document.getElementById("app-main");
+
+      // Arena is a dedicated route. Never replace it with the shared dashboard
+      // when profile, unread-message, or other realtime snapshots arrive.
+      if (mobileHubView === "arena" && document.body.dataset.mobileView === "arena" && state.activeSpace === "chung") {
+        if (!main?.querySelector("#arena-screen-root")) renderArena();
+        refreshMobileBadges();
+        return;
+      }
+
+      disposeArena();
       if (state.activeSpace === "chung") {
         main.innerHTML = renderSharedSpace();
         if (mobileHubView === "chat") markMobileChatAsRead();
@@ -1473,7 +1669,6 @@
 
     window.openGlobalSearchResult = (collectionName, id, space) => {
       document.getElementById("hub-search-results")?.classList.add("hidden");
-      mobileArenaMounted = false;
       state.activeSpace = space === "nam" || space === "ngoc" ? space : "chung";
       mobileHubView = space === "nam" || space === "ngoc" ? "personal" : (collectionName === "messages" ? "chat" : collectionName === "games" ? "games" : "home");
       localStorage.setItem(MOBILE_VIEW_KEY, mobileHubView);
@@ -1493,7 +1688,6 @@
     };
 
     window.setActiveSpace = (space) => {
-      mobileArenaMounted = false;
       state.activeSpace = space;
       mobileHubView = space === "chung" ? "home" : "personal";
       localStorage.setItem(MOBILE_VIEW_KEY, mobileHubView);
