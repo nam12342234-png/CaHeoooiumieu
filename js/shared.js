@@ -15,25 +15,78 @@ export function renderSharedSpace() {
 
   const visibleMessages = state.messages.slice(0, chatLimit);
   const hasMoreMessages = state.messages.length > chatLimit;
+  const mobileCounts = window.getMobileHubBadgeCounts?.() || { unreadMessages: 0, waitingRooms: 0 };
 
   const previousFeed = document.getElementById("chat-feed");
   const previousHeight = previousFeed?.scrollHeight || 0;
   const previousTop = previousFeed?.scrollTop || 0;
   const wasAtBottom = !previousFeed || previousHeight - previousTop - previousFeed.clientHeight < 64;
   const keepOlderAnchor = preserveOlderChatAnchor;
+  const isMobileChat = Boolean(window.matchMedia?.("(max-width: 639px)").matches && document.body?.dataset?.mobileView === "chat");
+  const mobilePageWasAtBottom = Boolean(isMobileChat && previousFeed && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160);
+  const mobileAnchor = isMobileChat && keepOlderAnchor && previousFeed
+    ? [...previousFeed.querySelectorAll("[data-search-item]")].map(el => ({ id: el.getAttribute("data-search-item"), top: el.getBoundingClientRect().top })).find(item => item.top < window.innerHeight && item.top > -80)
+    : null;
   preserveOlderChatAnchor = false;
   setTimeout(() => {
     const feed = document.getElementById("chat-feed");
     if (!feed) return;
+    if (isMobileChat) {
+      if (keepOlderAnchor && mobileAnchor) {
+        const anchor = [...feed.querySelectorAll("[data-search-item]")].find(el => el.getAttribute("data-search-item") === mobileAnchor.id);
+        if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - mobileAnchor.top);
+      } else if (mobilePageWasAtBottom) {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "auto" });
+      }
+      return;
+    }
     if (wasAtBottom) feed.scrollTop = feed.scrollHeight;
     else if (keepOlderAnchor) feed.scrollTop = Math.max(0, previousTop + (feed.scrollHeight - previousHeight));
     else feed.scrollTop = previousTop;
   }, 0);
 
   return `
-    <div class="space-y-6">
+    <div class="space-y-6 mobile-shared-root">
+      <section id="mobile-home-panel" class="mobile-home-panel space-y-4">
+        <div class="mobile-home-title">
+          <div class="min-w-0">
+            <div class="text-[10px] font-extrabold tracking-[.16em] text-indigo-500 uppercase">♡ Không gian của hai bạn</div>
+            <h1 class="mt-1 text-xl font-black tracking-tight text-slate-800">Hôm nay mình học gì?</h1>
+            <p class="mt-1 text-xs leading-relaxed text-slate-500">Chọn nhanh một khu vực, không cần cuộn qua cả trang.</p>
+          </div>
+          <span class="shrink-0 rounded-full border border-indigo-100 bg-white px-3 py-1.5 text-[10px] font-extrabold text-indigo-600">Realtime ♡</span>
+        </div>
+        <div class="mobile-launch-grid">
+          <button type="button" onclick="setMobileHubView('chat')" class="mobile-launch-card">
+            <span class="mobile-launch-icon bg-indigo-100 text-indigo-600">💬</span>
+            <strong>Tin nhắn</strong><small>Trò chuyện và gửi bài cho nhau</small>
+            <b id="mobile-home-message-count" class="mobile-launch-pill ${mobileCounts.unreadMessages > 0 ? '' : 'hidden'}">${mobileCounts.unreadMessages > 99 ? '99+' : mobileCounts.unreadMessages}</b>
+          </button>
+          <button type="button" onclick="setMobileHubView('arena')" class="mobile-launch-card">
+            <span class="mobile-launch-icon bg-amber-100 text-amber-600">⚔️</span>
+            <strong>Đấu trường</strong><small>Solo hoặc mở phòng thi đấu</small>
+            <b id="mobile-home-room-count" class="mobile-launch-pill ${mobileCounts.waitingRooms > 0 ? '' : 'hidden'}">${mobileCounts.waitingRooms > 99 ? '99+' : mobileCounts.waitingRooms}</b>
+          </button>
+          <button type="button" onclick="setMobileHubView('games')" class="mobile-launch-card">
+            <span class="mobile-launch-icon bg-emerald-100 text-emerald-600">🎮</span>
+            <strong>Kho Mini-game</strong><small>${state.games.length} trò chơi đang có</small>
+          </button>
+          <button type="button" onclick="openSendAssignmentToPartnerModal()" class="mobile-launch-card">
+            <span class="mobile-launch-icon bg-pink-100 text-pink-600">📝</span>
+            <strong>Giao bài tập</strong><small>Giao bài học hoặc mini-game</small>
+          </button>
+        </div>
+        <div class="rounded-2xl border border-white bg-gradient-to-r from-indigo-50 to-pink-50 p-3.5">
+          <div class="mb-2 text-[11px] font-extrabold text-slate-700">Không gian cá nhân</div>
+          <div class="mobile-personal-links">
+            <button type="button" onclick="openMobilePersonalSpace('nam')" class="mobile-personal-link">🐬 Góc Nam <span class="float-right">→</span></button>
+            <button type="button" onclick="openMobilePersonalSpace('ngoc')" class="mobile-personal-link">🐱 Góc Ngọc <span class="float-right">→</span></button>
+          </div>
+        </div>
+      </section>
+
       <!-- Featured Realtime Study Battle Banner (Matching Reference UI) -->
-      <div class="battle-banner sparkle-bg rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div id="shared-arena-section" class="battle-banner sparkle-bg rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="relative z-10 max-w-2xl">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-extrabold tracking-wider uppercase mb-2.5">
             ⚔️ REALTIME STUDY BATTLE
@@ -58,9 +111,9 @@ export function renderSharedSpace() {
       </div>
 
       <!-- 2-Column Main Interaction & Mini-Game Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="shared-interaction-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Left Column: Chat & Assignments -->
-        <div class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-5 flex flex-col">
+        <div id="shared-chat-section" class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-5 flex flex-col">
           <div class="border-b border-indigo-100/80 pb-3.5 mb-3.5 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
@@ -136,7 +189,7 @@ export function renderSharedSpace() {
         </div>
 
         <!-- Right Column: Mini-game Library -->
-        <div class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-5 flex flex-col">
+        <div id="shared-games-section" class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-5 flex flex-col">
           <div class="border-b border-indigo-100/80 pb-3.5 mb-3.5 flex items-center justify-between gap-2">
             <div>
               <h2 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
@@ -194,7 +247,7 @@ export function renderSharedSpace() {
       </div>
 
       <!-- Bottom Bento Row: Quick Tools + Cute Inspirational Quote Card -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div id="shared-extras-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5">
           <h3 class="font-extrabold text-sm text-slate-900 mb-3.5 flex items-center gap-2">
             <span>🚀</span>
@@ -238,6 +291,10 @@ export function renderSharedSpace() {
 }
 
 window.openLearningArena = () => {
+  if (window.matchMedia?.("(max-width: 639px)").matches && typeof window.setMobileHubView === "function") {
+    window.setMobileHubView("arena");
+    return;
+  }
   renderArena();
 };
 

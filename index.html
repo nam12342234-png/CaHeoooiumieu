@@ -512,6 +512,80 @@
       @keyframes hub-trophy { 0%,100% { transform:translateY(-50%) rotate(5deg); } 50% { transform:translateY(calc(-50% - 5px)) rotate(-2deg); } }
     }
 
+
+    /* Mobile-first app shell: focused modules, persistent dock, and page-level scrolling. */
+    .mobile-home-panel { display:none; }
+    .mobile-role-chip { flex:1; min-width:0; border:1px solid rgba(133,117,194,.18); background:#fff; color:#696581; border-radius:999px; padding:7px 10px; font-size:11px; font-weight:800; }
+    .mobile-role-chip.active { color:#fff; border-color:transparent; background:linear-gradient(110deg,#6759d7,#9362de); box-shadow:0 4px 12px rgba(103,89,215,.18); }
+    .mobile-bottom-nav { display:none; }
+    .mobile-nav-badge { position:absolute; display:grid; place-items:center; top:2px; right:calc(50% - 27px); min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:#f43f5e; color:#fff; border:2px solid #fff; font-size:9px; line-height:14px; font-weight:900; text-align:center; }
+    @media (max-width:639px) {
+      html, body { min-height:100%; width:100%; overflow-x:hidden; }
+      body { background:linear-gradient(180deg,#f5f3ff 0%,#faf7ff 45%,#fff7fb 100%); background-attachment:scroll; }
+      #main-sidebar { display:none !important; }
+      #mobile-app-header { display:block !important; background:rgba(248,247,255,.94); }
+      #hub-topbar { padding:8px 12px 10px !important; background:rgba(248,247,255,.96); border-bottom:1px solid rgba(130,112,190,.12); position:sticky; top:0; z-index:38; }
+      #hub-topbar > div { display:block !important; }
+      #hub-topbar > div > div:first-child { width:100%; max-width:none; min-width:0; }
+      #hub-global-search { width:100%; min-width:0; padding-top:11px; padding-bottom:11px; font-size:16px; border-radius:14px; }
+      #hub-user-actions { display:none !important; }
+      #hub-search-results { max-height:55vh; }
+      #hub-overview-section, footer { display:none !important; }
+      #app-main { width:100%; padding:14px 12px 96px !important; padding-bottom:calc(96px + env(safe-area-inset-bottom)) !important; max-width:none !important; min-width:0; }
+      #app-main > .mobile-shared-root { gap:14px; }
+      #app-main > .mobile-shared-root > * { margin-top:0 !important; }
+      .mobile-home-panel { display:block !important; }
+      .mobile-home-title { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+      .mobile-launch-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+      .mobile-launch-card { position:relative; display:flex; flex-direction:column; min-height:122px; padding:14px; border:1px solid rgba(136,117,202,.16); border-radius:20px; background:rgba(255,255,255,.96); box-shadow:0 8px 20px rgba(59,54,124,.06); text-align:left; overflow:hidden; }
+      .mobile-launch-card:active { transform:scale(.985); }
+      .mobile-launch-icon { width:42px; height:42px; border-radius:15px; display:grid; place-items:center; font-size:21px; margin-bottom:12px; }
+      .mobile-launch-card strong { color:#292447; font-size:13px; line-height:1.3; }
+      .mobile-launch-card small { color:#817d98; font-size:10px; line-height:1.35; margin-top:4px; }
+      .mobile-launch-pill { position:absolute; top:10px; right:10px; min-width:22px; height:22px; border-radius:999px; padding:0 6px; display:grid; place-items:center; color:#fff; background:#f43f5e; font-size:10px; font-weight:900; box-shadow:0 3px 9px rgba(244,63,94,.2); }
+      .mobile-personal-links { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+      .mobile-personal-link { border:1px solid rgba(136,117,202,.15); border-radius:15px; background:rgba(255,255,255,.82); padding:11px; font-size:11px; font-weight:800; color:#575174; text-align:left; }
+      .mobile-bottom-nav { position:fixed; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; left:10px; right:10px; bottom:8px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:45; padding:7px 6px; border:1px solid rgba(255,255,255,.88); border-radius:22px; background:rgba(255,255,255,.98); box-shadow:0 12px 35px rgba(42,36,98,.16); -webkit-backdrop-filter:none; backdrop-filter:none; }
+      body:not(.app-unlocked) .mobile-bottom-nav { display:none !important; }
+      .mobile-nav-item { position:relative; min-width:0; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:15px; color:#817d98; font-size:10px; font-weight:800; background:transparent; }
+      .mobile-nav-icon { font-size:19px; line-height:1.2; }
+      .mobile-nav-item.active { color:#6156cb; background:linear-gradient(180deg,#f0edff,#f8f5ff); }
+      .mobile-nav-item.active .mobile-nav-icon { transform:translateY(-1px); }
+      body[data-mobile-view="home"] .mobile-shared-root > #shared-arena-section,
+      body[data-mobile-view="home"] .mobile-shared-root > #shared-interaction-grid,
+      body[data-mobile-view="home"] .mobile-shared-root > #shared-extras-section { display:none !important; }
+      body[data-mobile-view="chat"] .mobile-shared-root > #mobile-home-panel,
+      body[data-mobile-view="chat"] .mobile-shared-root > #shared-arena-section,
+      body[data-mobile-view="chat"] .mobile-shared-root > #shared-games-section,
+      body[data-mobile-view="chat"] .mobile-shared-root > #shared-extras-section { display:none !important; }
+      body[data-mobile-view="games"] .mobile-shared-root > #mobile-home-panel,
+      body[data-mobile-view="games"] .mobile-shared-root > #shared-arena-section,
+      body[data-mobile-view="games"] .mobile-shared-root > #shared-chat-section,
+      body[data-mobile-view="games"] .mobile-shared-root > #shared-extras-section { display:none !important; }
+      body[data-mobile-view="chat"] #shared-chat-section,
+      body[data-mobile-view="games"] #shared-games-section { display:flex !important; }
+      #shared-chat-section, #shared-games-section { width:100%; min-width:0; }
+      #shared-chat-section { padding:13px !important; }
+      #shared-chat-section > div:first-child { align-items:flex-start; }
+      #shared-chat-section > div:first-child > div:last-child { width:100%; justify-content:stretch; }
+      #shared-chat-section > div:first-child > div:last-child button { flex:1; min-width:0; padding:9px 8px; font-size:10px; }
+      #shared-chat-section > div:first-child > div:last-child button:first-child { display:none !important; }
+      #chat-input { font-size:16px !important; }
+      /* Crucial: the page scrolls as one surface on phones; the chat feed is not a nested scroll box. */
+      #chat-feed { height:auto !important; max-height:none !important; min-height:160px !important; overflow:visible !important; overscroll-behavior:auto !important; padding:10px !important; }
+      #chat-feed > div[data-search-item] { scroll-margin-top:90px; }
+      #chat-form { position:relative; bottom:auto; background:transparent; }
+      #chat-form textarea { resize:none !important; min-height:40px !important; }
+      #shared-games-section { padding:13px !important; }
+      #shared-games-section > div:first-child { align-items:flex-start; flex-wrap:wrap; }
+      #shared-games-section > div.h-\[415px\] { height:auto !important; max-height:none !important; overflow:visible !important; padding-right:0 !important; }
+      #shared-games-section .font-extrabold.break-words,
+      #shared-games-section [class*="overflow-wrap"] { overflow-wrap:anywhere; word-break:normal; }
+      #app-main .battle-banner { padding:16px !important; }
+      #app-main .glass-card { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+      #modal-box { max-height:calc(100vh - 24px) !important; max-height:calc(100dvh - 24px) !important; overflow-y:auto; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
@@ -670,8 +744,34 @@
 
   <!-- MAIN WORKSPACE -->
   <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Dedicated mobile app header: compact identity and utilities. -->
+    <div id="mobile-app-header" class="hidden px-4 pt-3 pb-2">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white grid place-items-center text-lg shadow-sm">📖</span>
+            <div class="min-w-0">
+              <div class="text-sm font-black text-slate-800 leading-tight">Couple Study Hub</div>
+              <div id="mobile-active-name" class="text-[10px] text-slate-500 font-semibold truncate">Đang sử dụng</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="requestNotifPermission()" aria-label="Bật thông báo" class="w-9 h-9 rounded-xl bg-white border border-indigo-100 text-indigo-600 shadow-sm">🔔</button>
+          <button type="button" onclick="installHubApp()" aria-label="Cài ứng dụng" class="w-9 h-9 rounded-xl bg-white border border-indigo-100 text-indigo-600 shadow-sm">⬇</button>
+          <button type="button" onclick="openPasswordSettingsModal()" aria-label="Cài đặt mật khẩu" class="w-9 h-9 rounded-xl bg-white border border-indigo-100 text-slate-600 shadow-sm">⚙</button>
+          <button type="button" onclick="lockAppNow()" aria-label="Khóa ứng dụng" class="w-9 h-9 rounded-xl bg-white border border-rose-100 text-rose-500 shadow-sm">🔒</button>
+        </div>
+      </div>
+      <div class="mt-2.5 flex items-center gap-2">
+        <button id="mobile-role-nam" type="button" onclick="setActiveRole('nam')" class="mobile-role-chip" aria-label="Chuyển sang hồ sơ Nam">🐬 Nam</button>
+        <button id="mobile-role-ngoc" type="button" onclick="setActiveRole('ngoc')" class="mobile-role-chip" aria-label="Chuyển sang hồ sơ Ngọc">🐱 Ngọc</button>
+        <span class="ml-auto text-[10px] font-semibold text-slate-400">♡ học cùng nhau</span>
+      </div>
+    </div>
+
     <!-- Top Search & Role Switcher Bar -->
-    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div id="hub-topbar" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <!-- Search bar -->
         <div class="relative flex-1 min-w-[200px] max-w-md">
@@ -681,8 +781,8 @@
         </div>
 
         <!-- Role Switcher + Love Ping -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <div class="flex items-center gap-1.5 bg-white/90 border border-indigo-100 p-1 rounded-full shadow-sm">
+        <div id="hub-user-actions" class="flex items-center gap-2 flex-wrap">
+          <div id="hub-role-switcher" class="flex items-center gap-1.5 bg-white/90 border border-indigo-100 p-1 rounded-full shadow-sm">
             <span class="text-[11px] text-slate-400 pl-2.5 hidden sm:inline">Đang là:</span>
             <button id="btn-role-nam" onclick="setActiveRole('nam')" class="px-3 py-1 rounded-full text-xs font-bold transition">
               CaHeoo
@@ -691,7 +791,7 @@
               Tiểu•๑miêu❥
             </button>
           </div>
-          <button onclick="sendLovePing()" title="Gửi tim nhắc học" class="w-9 h-9 rounded-full bg-white/90 border border-pink-100 text-rose-500 hover:bg-rose-50 shadow-sm grid place-items-center text-sm">
+          <button id="hub-love-ping-btn" onclick="sendLovePing()" title="Gửi tim nhắc học" class="w-9 h-9 rounded-full bg-white/90 border border-pink-100 text-rose-500 hover:bg-rose-50 shadow-sm grid place-items-center text-sm">
             ♥
           </button>
           <button onclick="requestNotifPermission()" title="Bật thông báo trên thiết bị" class="w-9 h-9 rounded-full bg-white/90 border border-indigo-100 text-indigo-600 hover:bg-indigo-50 shadow-sm grid place-items-center text-sm">🔔</button>
@@ -701,7 +801,7 @@
     </div>
 
     <!-- Hero Banner + Couple Status Bento -->
-    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 space-y-4">
+    <section id="hub-overview-section" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 space-y-4">
       <!-- Hero Banner -->
       <div class="hero-banner sparkle-bg rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-4">
         <div class="relative z-10 text-center md:text-left max-w-xl">
@@ -820,6 +920,22 @@
     </footer>
   </div>
 
+  <!-- App-style mobile navigation. Counts are updated from local unread state and Firestore room listener. -->
+  <nav id="mobile-bottom-nav" aria-label="Điều hướng chính" class="mobile-bottom-nav">
+    <button type="button" data-mobile-tab="home" onclick="setMobileHubView('home')" class="mobile-nav-item">
+      <span class="mobile-nav-icon">⌂</span><span>Trang chủ</span>
+    </button>
+    <button type="button" data-mobile-tab="chat" onclick="setMobileHubView('chat')" class="mobile-nav-item">
+      <span class="mobile-nav-icon">💬</span><span>Tin nhắn</span><b id="mobile-nav-message-count" class="mobile-nav-badge hidden">0</b>
+    </button>
+    <button type="button" data-mobile-tab="arena" onclick="setMobileHubView('arena')" class="mobile-nav-item">
+      <span class="mobile-nav-icon">⚔️</span><span>Đấu trường</span><b id="mobile-nav-room-count" class="mobile-nav-badge hidden">0</b>
+    </button>
+    <button type="button" data-mobile-tab="games" onclick="setMobileHubView('games')" class="mobile-nav-item">
+      <span class="mobile-nav-icon">🎮</span><span>Mini-game</span>
+    </button>
+  </nav>
+
   <!-- Modal Backdrop -->
   <div id="modal-backdrop" class="fixed inset-0 bg-slate-950/45 hidden items-center justify-center z-50 p-4">
     <div id="modal-box" class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl custom-scroll"></div>
@@ -877,7 +993,7 @@
     } from "./js/store.js";
     import { renderPersonalSpace } from "./js/personal.js";
     import { renderSharedSpace } from "./js/shared.js";
-    import { disposeArena } from "./js/arena.js";
+    import { disposeArena, watchWaitingRoomCount } from "./js/arena.js";
 
     let deferredInstallPrompt = null;
     const installButton = document.getElementById("install-app-btn");
@@ -909,6 +1025,96 @@
 
     const DEVICE_AUTH_KEY = "couple_hub_saved_role_v1";
     const LOCK_BG_KEY = "couple_hub_lock_bg_v1";
+    const MOBILE_VIEW_KEY = "csh_mobile_view_v1";
+    const MOBILE_READ_KEY = (role) => `csh_mobile_chat_read_at_v1_${role}`;
+    const mobileViews = new Set(["home", "chat", "arena", "games", "personal"]);
+    // Every fresh phone visit opens the compact launcher first.
+    let mobileHubView = "home";
+    localStorage.setItem(MOBILE_VIEW_KEY, mobileHubView);
+    let mobileArenaMounted = false;
+    let waitingRoomBadgeCount = 0;
+
+    function messageTimestamp(message) {
+      const value = message?.createdAt;
+      if (typeof value === "number") return value;
+      if (value && typeof value.toMillis === "function") return value.toMillis();
+      if (value instanceof Date) return value.getTime();
+      const parsed = Date.parse(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function ensureMobileReadBaseline(role) {
+      const key = MOBILE_READ_KEY(role);
+      if (!localStorage.getItem(key)) localStorage.setItem(key, String(Date.now()));
+    }
+    ensureMobileReadBaseline("nam");
+    ensureMobileReadBaseline("ngoc");
+
+    function getUnreadMessageCount() {
+      const role = state.activeRole === "ngoc" ? "ngoc" : "nam";
+      const lastReadAt = Number(localStorage.getItem(MOBILE_READ_KEY(role)) || 0);
+      return (state.messages || []).filter(message => message?.sender && message.sender !== role && messageTimestamp(message) > lastReadAt).length;
+    }
+
+    function refreshMobileBadges() {
+      const unread = getUnreadMessageCount();
+      const updateBadge = (id, count) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = count > 99 ? "99+" : String(count);
+        el.classList.toggle("hidden", count <= 0);
+      };
+      updateBadge("mobile-nav-message-count", unread);
+      updateBadge("mobile-home-message-count", unread);
+      updateBadge("mobile-nav-room-count", waitingRoomBadgeCount);
+      updateBadge("mobile-home-room-count", waitingRoomBadgeCount);
+      document.querySelectorAll("[data-mobile-tab]").forEach(button => {
+        button.classList.toggle("active", button.dataset.mobileTab === mobileHubView || (mobileHubView === "personal" && button.dataset.mobileTab === "home"));
+      });
+    }
+
+    function markMobileChatAsRead() {
+      const role = state.activeRole === "ngoc" ? "ngoc" : "nam";
+      localStorage.setItem(MOBILE_READ_KEY(role), String(Date.now()));
+      refreshMobileBadges();
+    }
+
+    window.getMobileHubBadgeCounts = () => ({ unreadMessages: getUnreadMessageCount(), waitingRooms: waitingRoomBadgeCount });
+
+    window.setMobileHubView = (viewName) => {
+      const nextView = mobileViews.has(viewName) ? viewName : "home";
+      mobileHubView = nextView;
+      localStorage.setItem(MOBILE_VIEW_KEY, nextView);
+      document.body.dataset.mobileView = nextView;
+      if (nextView === "arena") {
+        state.activeSpace = "chung";
+        renderProfile();
+        renderArena();
+        mobileArenaMounted = true;
+      } else if (nextView === "personal") {
+        mobileArenaMounted = false;
+        state.activeSpace = state.activeRole;
+        renderMain();
+      } else {
+        mobileArenaMounted = false;
+        state.activeSpace = "chung";
+        renderMain();
+        if (nextView === "chat") markMobileChatAsRead();
+      }
+      refreshMobileBadges();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
+
+    window.openMobilePersonalSpace = (who) => {
+      if (who !== "nam" && who !== "ngoc") return;
+      mobileArenaMounted = false;
+      state.activeSpace = who;
+      mobileHubView = "personal";
+      localStorage.setItem(MOBILE_VIEW_KEY, mobileHubView);
+      renderMain();
+      refreshMobileBadges();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
 
     let selectedLockWho = localStorage.getItem(DEVICE_AUTH_KEY) || "nam";
     if (localStorage.getItem(DEVICE_AUTH_KEY) === "nam" || localStorage.getItem(DEVICE_AUTH_KEY) === "ngoc") {
@@ -982,8 +1188,10 @@
       if (!lockEl) return;
       if (state.unlockedSession[selectedLockWho]) {
         lockEl.classList.add("hidden");
+        document.body.classList.add("app-unlocked");
         return;
       }
+      document.body.classList.remove("app-unlocked");
       lockEl.classList.remove("hidden");
 
       const defaultNam = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' rx='40' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E";
@@ -1164,6 +1372,14 @@
       if (gameEl) gameEl.textContent = `${(state.games || []).length} trò chơi`;
       if (taskEl) taskEl.textContent = `${(state.schedules || []).length + (state.assignments || []).length} mục`;
 
+      const mobileActiveName = document.getElementById("mobile-active-name");
+      if (mobileActiveName) mobileActiveName.textContent = `Đang là: ${state.activeRole === "ngoc" ? (state.profile.ngocName || "Tiểu Miêu") : (state.profile.namName || "CaHeoo")}`;
+      const mobileRoleNam = document.getElementById("mobile-role-nam");
+      const mobileRoleNgoc = document.getElementById("mobile-role-ngoc");
+      if (mobileRoleNam) { mobileRoleNam.textContent = `🐬 ${state.profile.namName || "Nam"}`; mobileRoleNam.classList.toggle("active", state.activeRole === "nam"); }
+      if (mobileRoleNgoc) { mobileRoleNgoc.textContent = `🐱 ${state.profile.ngocName || "Ngọc"}`; mobileRoleNgoc.classList.toggle("active", state.activeRole === "ngoc"); }
+      refreshMobileBadges();
+
       const btnNam = document.getElementById("btn-role-nam");
       const btnNgoc = document.getElementById("btn-role-ngoc");
       btnNam.textContent = state.profile.namName || "CaHeoo";
@@ -1187,16 +1403,26 @@
     }
 
     function renderMain() {
+      // Keep the arena's own Firestore view alive while background profile/chat snapshots arrive.
+      if (mobileArenaMounted && mobileHubView === "arena" && document.body.dataset.mobileView === "arena" && state.activeSpace === "chung") {
+        applyHeaderMode();
+        renderLockScreen();
+        renderProfile();
+        return;
+      }
       disposeArena();
+      document.body.dataset.mobileView = mobileHubView;
       applyHeaderMode();
       renderLockScreen();
       renderProfile();
       const main = document.getElementById("app-main");
       if (state.activeSpace === "chung") {
         main.innerHTML = renderSharedSpace();
+        if (mobileHubView === "chat") markMobileChatAsRead();
       } else {
         main.innerHTML = renderPersonalSpace(state.activeSpace);
       }
+      refreshMobileBadges();
     }
 
     function normalizeSearchText(value) {
@@ -1236,7 +1462,11 @@
 
     window.openGlobalSearchResult = (collectionName, id, space) => {
       document.getElementById("hub-search-results")?.classList.add("hidden");
+      mobileArenaMounted = false;
       state.activeSpace = space === "nam" || space === "ngoc" ? space : "chung";
+      mobileHubView = space === "nam" || space === "ngoc" ? "personal" : (collectionName === "messages" ? "chat" : collectionName === "games" ? "games" : "home");
+      localStorage.setItem(MOBILE_VIEW_KEY, mobileHubView);
+      document.body.dataset.mobileView = mobileHubView;
       renderMain();
       window.setTimeout(() => {
         const main = document.getElementById("app-main");
@@ -1247,12 +1477,19 @@
 
     window.setActiveRole = (role) => {
       state.activeRole = role;
+      ensureMobileReadBaseline(role);
       renderMain();
     };
 
     window.setActiveSpace = (space) => {
+      mobileArenaMounted = false;
       state.activeSpace = space;
+      mobileHubView = space === "chung" ? "home" : "personal";
+      localStorage.setItem(MOBILE_VIEW_KEY, mobileHubView);
+      document.body.dataset.mobileView = mobileHubView;
       renderMain();
+      refreshMobileBadges();
+      window.scrollTo({ top: 0, behavior: "auto" });
     };
 
     window.openMoodModal = (who) => {
@@ -1354,8 +1591,13 @@
     };
 
     setOnStateChange(renderMain);
+    document.body.dataset.mobileView = mobileHubView;
     renderMain();
     initRealtimeListeners();
+    watchWaitingRoomCount((count) => {
+      waitingRoomBadgeCount = Number(count) || 0;
+      refreshMobileBadges();
+    });
   </script>
 </body>
 </html>

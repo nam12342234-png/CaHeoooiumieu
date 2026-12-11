@@ -164,6 +164,17 @@ export function renderArena() {
   subscribeLibrary();
 }
 
+/** Lightweight global watcher used by the mobile navigation badge. */
+export function watchWaitingRoomCount(onCount) {
+  const roomsQuery = query(collection(db, "arena_rooms"), where("status", "==", "waiting"));
+  return onSnapshot(roomsQuery, (snapshot) => {
+    if (typeof onCount === "function") onCount(snapshot.size);
+  }, (error) => {
+    console.warn("Không thể cập nhật số phòng chờ:", error);
+    if (typeof onCount === "function") onCount(0);
+  });
+}
+
 function subscribeLibrary() {
   stopSubscriptions();
   const setsQuery = query(collection(db, "question_sets"));
