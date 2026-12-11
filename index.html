@@ -551,30 +551,41 @@
       .mobile-nav-icon { font-size:19px; line-height:1.2; }
       .mobile-nav-item.active { color:#6156cb; background:linear-gradient(180deg,#f0edff,#f8f5ff); }
       .mobile-nav-item.active .mobile-nav-icon { transform:translateY(-1px); }
-      body[data-mobile-view="home"] .mobile-shared-root > #shared-arena-section,
-      body[data-mobile-view="home"] .mobile-shared-root > #shared-interaction-grid,
-      body[data-mobile-view="home"] .mobile-shared-root > #shared-extras-section { display:none !important; }
-      body[data-mobile-view="chat"] .mobile-shared-root > #mobile-home-panel,
-      body[data-mobile-view="chat"] .mobile-shared-root > #shared-arena-section,
-      body[data-mobile-view="chat"] .mobile-shared-root > #shared-games-section,
-      body[data-mobile-view="chat"] .mobile-shared-root > #shared-extras-section { display:none !important; }
-      body[data-mobile-view="games"] .mobile-shared-root > #mobile-home-panel,
-      body[data-mobile-view="games"] .mobile-shared-root > #shared-arena-section,
-      body[data-mobile-view="games"] .mobile-shared-root > #shared-chat-section,
-      body[data-mobile-view="games"] .mobile-shared-root > #shared-extras-section { display:none !important; }
+      /* Every mobile tab is a dedicated screen: never show sibling modules in the selected view. */
+      body[data-mobile-view="home"] .mobile-shared-root > :not(#mobile-home-panel) { display:none !important; }
+      body[data-mobile-view="chat"] #mobile-app-header,
+      body[data-mobile-view="chat"] #hub-topbar,
+      body[data-mobile-view="games"] #mobile-app-header,
+      body[data-mobile-view="games"] #hub-topbar,
+      body[data-mobile-view="arena"] #mobile-app-header,
+      body[data-mobile-view="arena"] #hub-topbar { display:none !important; }
+      body[data-mobile-view="chat"] .mobile-shared-root > :not(#shared-interaction-grid),
+      body[data-mobile-view="games"] .mobile-shared-root > :not(#shared-interaction-grid) { display:none !important; }
+      body[data-mobile-view="chat"] #shared-interaction-grid > :not(#shared-chat-section),
+      body[data-mobile-view="games"] #shared-interaction-grid > :not(#shared-games-section) { display:none !important; }
       body[data-mobile-view="chat"] #shared-chat-section,
       body[data-mobile-view="games"] #shared-games-section { display:flex !important; }
+      body[data-mobile-view="chat"] #app-main { padding:10px 10px 0 !important; }
+      body[data-mobile-view="games"] #app-main,
+      body[data-mobile-view="arena"] #app-main { padding:10px 10px calc(96px + env(safe-area-inset-bottom)) !important; }
+      body[data-mobile-view="chat"] { height:100dvh; min-height:100dvh; overflow:hidden; }
+      body[data-mobile-view="chat"] > .flex-1.min-w-0.flex.flex-col { height:100dvh; min-height:0; overflow:hidden; }
+      body[data-mobile-view="chat"] #app-main { flex:1 1 auto; height:calc(100dvh - 82px - env(safe-area-inset-bottom)); min-height:0; overflow:hidden; }
+      body[data-mobile-view="chat"] #app-main > .mobile-shared-root { height:100%; min-height:0; display:flex; flex-direction:column; }
+      body[data-mobile-view="chat"] #shared-interaction-grid { display:flex !important; flex:1 1 auto; min-height:0; height:100%; }
       #shared-chat-section, #shared-games-section { width:100%; min-width:0; }
-      #shared-chat-section { padding:13px !important; }
-      #shared-chat-section > div:first-child { align-items:flex-start; }
+      body[data-mobile-view="chat"] #shared-chat-section { flex:1 1 auto; }
+      #shared-chat-section { padding:12px !important; }
+      #shared-chat-section > div:first-child { flex:0 0 auto; align-items:flex-start; }
       #shared-chat-section > div:first-child > div:last-child { width:100%; justify-content:stretch; }
       #shared-chat-section > div:first-child > div:last-child button { flex:1; min-width:0; padding:9px 8px; font-size:10px; }
       #shared-chat-section > div:first-child > div:last-child button:first-child { display:none !important; }
       #chat-input { font-size:16px !important; }
-      /* Crucial: the page scrolls as one surface on phones; the chat feed is not a nested scroll box. */
-      #chat-feed { height:auto !important; max-height:none !important; min-height:160px !important; overflow:visible !important; overscroll-behavior:auto !important; padding:10px !important; }
-      #chat-feed > div[data-search-item] { scroll-margin-top:90px; }
-      #chat-form { position:relative; bottom:auto; background:transparent; }
+      /* Chat feed scrolls independently while the composer remains anchored at the bottom. */
+      body[data-mobile-view="chat"] #shared-chat-section { height:100%; min-height:0; max-height:100%; overflow:hidden; display:flex !important; flex-direction:column; }
+      body[data-mobile-view="chat"] #chat-feed { flex:1 1 0%; height:auto !important; max-height:none !important; min-height:0 !important; overflow-x:hidden !important; overflow-y:auto !important; -webkit-overflow-scrolling:touch; overscroll-behavior:contain !important; padding:10px !important; }
+      body[data-mobile-view="chat"] #chat-form { position:sticky; bottom:0; flex:0 0 auto; z-index:4; margin-top:8px !important; padding:10px 0 4px !important; background:rgba(255,255,255,.98); border-top:1px solid rgba(129,112,190,.14); box-shadow:0 -8px 18px rgba(55,48,110,.06); }
+      #chat-feed > div[data-search-item] { scroll-margin-top:12px; }
       #chat-form textarea { resize:none !important; min-height:40px !important; }
       #shared-games-section { padding:13px !important; }
       #shared-games-section > div:first-child { align-items:flex-start; flex-wrap:wrap; }

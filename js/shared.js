@@ -23,9 +23,9 @@ export function renderSharedSpace() {
   const wasAtBottom = !previousFeed || previousHeight - previousTop - previousFeed.clientHeight < 64;
   const keepOlderAnchor = preserveOlderChatAnchor;
   const isMobileChat = Boolean(window.matchMedia?.("(max-width: 639px)").matches && document.body?.dataset?.mobileView === "chat");
-  const mobilePageWasAtBottom = Boolean(isMobileChat && previousFeed && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160);
+  const mobileFeedWasAtBottom = Boolean(isMobileChat && (!previousFeed || previousHeight - previousTop - previousFeed.clientHeight < 72));
   const mobileAnchor = isMobileChat && keepOlderAnchor && previousFeed
-    ? [...previousFeed.querySelectorAll("[data-search-item]")].map(el => ({ id: el.getAttribute("data-search-item"), top: el.getBoundingClientRect().top })).find(item => item.top < window.innerHeight && item.top > -80)
+    ? [...previousFeed.querySelectorAll("[data-search-item]")].map(el => ({ id: el.getAttribute("data-search-item"), top: el.getBoundingClientRect().top })).find(item => item.top < previousFeed.getBoundingClientRect().bottom && item.top > previousFeed.getBoundingClientRect().top)
     : null;
   preserveOlderChatAnchor = false;
   setTimeout(() => {
@@ -34,9 +34,11 @@ export function renderSharedSpace() {
     if (isMobileChat) {
       if (keepOlderAnchor && mobileAnchor) {
         const anchor = [...feed.querySelectorAll("[data-search-item]")].find(el => el.getAttribute("data-search-item") === mobileAnchor.id);
-        if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - mobileAnchor.top);
-      } else if (mobilePageWasAtBottom) {
-        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "auto" });
+        if (anchor) feed.scrollTop += anchor.getBoundingClientRect().top - mobileAnchor.top;
+      } else if (mobileFeedWasAtBottom) {
+        feed.scrollTop = feed.scrollHeight;
+      } else {
+        feed.scrollTop = previousTop;
       }
       return;
     }
