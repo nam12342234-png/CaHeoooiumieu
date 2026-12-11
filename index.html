@@ -2,13 +2,19 @@
 <html lang="vi">
 <head>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-logo.svg" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#564ca8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Study Hub" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Couple Study Hub — Realtime</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     /* Balanced rendering defaults for smaller devices and reduced-motion users. */
@@ -29,6 +35,12 @@
       --hub-card: rgba(255, 255, 255, 0.92);
       --hub-line: rgba(124, 130, 179, 0.18);
       --hub-shadow: 0 14px 36px rgba(59, 54, 124, 0.08);
+    }
+
+    .search-hit { outline: 3px solid rgba(99,91,255,.45); box-shadow: 0 0 0 6px rgba(99,91,255,.12) !important; transition: box-shadow .2s ease; }
+    @media (max-width: 640px) {
+      #hub-global-search { min-width: 0; }
+      #hub-search-results { max-height: min(55vh, 380px); }
     }
     html { scroll-behavior: smooth; }
     body {
@@ -295,6 +307,12 @@
       --hub-shadow: 0 12px 32px rgba(75, 58, 145, .09), 0 2px 7px rgba(75, 58, 145, .04);
       --hub-sidebar: linear-gradient(180deg, #302766 0%, #41347f 48%, #6654b5 100%);
       --hub-card: rgba(255,255,255,.88);
+    }
+
+    .search-hit { outline: 3px solid rgba(99,91,255,.45); box-shadow: 0 0 0 6px rgba(99,91,255,.12) !important; transition: box-shadow .2s ease; }
+    @media (max-width: 640px) {
+      #hub-global-search { min-width: 0; }
+      #hub-search-results { max-height: min(55vh, 380px); }
     }
     html { scroll-behavior: smooth; }
     body {
@@ -658,7 +676,8 @@
         <!-- Search bar -->
         <div class="relative flex-1 min-w-[200px] max-w-md">
           <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 text-sm">🔍</span>
-          <input id="hub-global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Tìm kiếm nhanh trong không gian học..." class="w-full pl-9 pr-4 py-2.5 rounded-full bg-white/90 border border-indigo-100 text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+          <input id="hub-global-search" type="search" autocomplete="off" oninput="handleGlobalSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="Tìm kiếm bài tập, tin nhắn, mini-game..." class="w-full pl-9 pr-4 py-2.5 rounded-full bg-white/90 border border-indigo-100 text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+          <div id="hub-search-results" class="hidden absolute left-0 right-0 top-full z-40 mt-2 overflow-y-auto rounded-2xl border border-indigo-100 bg-white shadow-xl"></div>
         </div>
 
         <!-- Role Switcher + Love Ping -->
@@ -675,9 +694,8 @@
           <button onclick="sendLovePing()" title="Gửi tim nhắc học" class="w-9 h-9 rounded-full bg-white/90 border border-pink-100 text-rose-500 hover:bg-rose-50 shadow-sm grid place-items-center text-sm">
             ♥
           </button>
-          <button onclick="requestNotifPermission()" title="Bật thông báo" class="w-9 h-9 rounded-full bg-white/90 border border-indigo-100 text-indigo-600 hover:bg-indigo-50 shadow-sm grid place-items-center text-sm">
-            🔔
-          </button>
+          <button onclick="requestNotifPermission()" title="Bật thông báo trên thiết bị" class="w-9 h-9 rounded-full bg-white/90 border border-indigo-100 text-indigo-600 hover:bg-indigo-50 shadow-sm grid place-items-center text-sm">🔔</button>
+          <button id="install-app-btn" onclick="installHubApp()" title="Cài Couple Study Hub ra màn hình chính" class="px-3 py-2 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm text-[11px] sm:text-xs font-extrabold">⬇ Cài app</button>
         </div>
       </div>
     </div>
@@ -701,7 +719,7 @@
         <div class="relative z-10 flex items-center gap-3 bg-white/15 border border-white/25 backdrop-blur-md px-5 py-3 rounded-2xl shadow-lg">
           <div class="text-3xl sm:text-4xl select-none">🧑‍💻</div>
           <div class="text-center">
-            <div class="text-xs font-extrabold text-amber-200">CaHeoo ♥ Tiểu Miêu</div>
+            <div id="couple-names-title" class="text-xs font-extrabold text-amber-200">CaHeoo ♥ Tiểu Miêu</div>
             <div class="text-[11px] text-white/85 mt-0.5">Đồng bộ tức thì 2 thiết bị</div>
           </div>
           <div class="text-3xl sm:text-4xl select-none">👩‍💻</div>
@@ -721,6 +739,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
               <span id="name-nam" class="font-extrabold text-slate-900 text-base truncate">CaHeoo</span>
+              <button type="button" onclick="openEditProfileName('nam')" class="text-slate-400 hover:text-indigo-600 text-xs" title="Đổi tên CaHeoo" aria-label="Đổi tên CaHeoo">✎</button>
               <button type="button" onclick="openMoodModal('nam')" class="text-slate-400 hover:text-indigo-600 text-xs" title="Sửa tâm trạng">✎</button>
             </div>
             <p id="mood-nam-text" onclick="openMoodModal('nam')" class="text-xs text-slate-600 mt-1 line-clamp-2 cursor-pointer hover:text-indigo-700">“Đang học bài...”</p>
@@ -747,6 +766,7 @@
             <div class="flex items-center gap-1.5">
               <span class="text-amber-500 text-xs">👑</span>
               <span id="name-ngoc" class="font-extrabold text-pink-600 text-base truncate">Tiểu•๑miêu❥</span>
+              <button type="button" onclick="openEditProfileName('ngoc')" class="text-slate-400 hover:text-pink-600 text-xs" title="Đổi tên Tiểu Miêu" aria-label="Đổi tên Tiểu Miêu">✎</button>
               <button type="button" onclick="openMoodModal('ngoc')" class="text-slate-400 hover:text-pink-600 text-xs" title="Sửa tâm trạng">✎</button>
             </div>
             <p id="mood-ngoc-text" onclick="openMoodModal('ngoc')" class="text-xs text-slate-600 mt-1 line-clamp-2 cursor-pointer hover:text-pink-700">“Sẵn sàng chinh phục điểm cao!”</p>
@@ -858,6 +878,34 @@
     import { renderPersonalSpace } from "./js/personal.js";
     import { renderSharedSpace } from "./js/shared.js";
     import { disposeArena } from "./js/arena.js";
+
+    let deferredInstallPrompt = null;
+    const installButton = document.getElementById("install-app-btn");
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (installButton) installButton.classList.remove("hidden");
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (installButton) installButton.textContent = "✓ Đã cài app";
+    });
+    window.installHubApp = async () => {
+      const isStandalone = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isStandalone) { alert("Couple Study Hub đang chạy như một ứng dụng trên thiết bị này."); return; }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+        if (choice?.outcome === "accepted" && installButton) installButton.textContent = "✓ Đang cài...";
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const instructions = isAppleMobile
+        ? "Trên iPhone/iPad: mở trang bằng Safari → bấm nút Chia sẻ → chọn Thêm vào MH chính (Add to Home Screen) → bấm Thêm."
+        : "Trên Chrome/Edge: mở menu ⋮ → chọn Cài đặt ứng dụng / Install app hoặc Tạo lối tắt (Create shortcut) → bật Mở dưới dạng cửa sổ nếu có. Hãy dùng HTTPS để cài đặt được. Nếu không thấy mục cài đặt, trình duyệt hiện chưa đáp ứng điều kiện PWA hoặc ứng dụng đã được cài.";
+      openModal(`<div class="space-y-3"><div class="text-3xl">📲</div><h3 class="text-lg font-extrabold">Cài Couple Study Hub</h3><p class="text-sm leading-6 text-slate-600">${escapeText(instructions)}</p><p class="text-xs text-slate-400">Sau khi thêm, biểu tượng Study Hub sẽ xuất hiện trên màn hình chính hoặc danh sách ứng dụng.</p><div class="flex justify-end"><button onclick="closeModal()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">Đã hiểu</button></div></div>`);
+    };
 
     const DEVICE_AUTH_KEY = "couple_hub_saved_role_v1";
     const LOCK_BG_KEY = "couple_hub_lock_bg_v1";
@@ -1103,6 +1151,8 @@
       document.getElementById("avatar-ngoc").src = state.profile.ngocAvatar || defaultNgoc;
       document.getElementById("name-nam").textContent = state.profile.namName || "CaHeoo";
       document.getElementById("name-ngoc").textContent = state.profile.ngocName || "Tiểu•๑miêu❥";
+      const coupleTitle = document.getElementById("couple-names-title");
+      if (coupleTitle) coupleTitle.textContent = `${state.profile.namName || "CaHeoo"} ♥ ${state.profile.ngocName || "Tiểu•๑miêu❥"}`;
       document.getElementById("mood-nam-text").textContent = `“${state.profile.namMood || "Đang học bài..."}”`;
       document.getElementById("mood-ngoc-text").textContent = `“${state.profile.ngocMood || "Sẵn sàng chinh phục điểm cao!"}”`;
 
@@ -1116,6 +1166,8 @@
 
       const btnNam = document.getElementById("btn-role-nam");
       const btnNgoc = document.getElementById("btn-role-ngoc");
+      btnNam.textContent = state.profile.namName || "CaHeoo";
+      btnNgoc.textContent = state.profile.ngocName || "Tiểu•๑miêu❥";
       btnNam.className = state.activeRole === "nam"
         ? "px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-xs"
         : "px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600 hover:bg-indigo-50";
@@ -1147,18 +1199,50 @@
       }
     }
 
+    function normalizeSearchText(value) {
+      return String(value || "").toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function getGlobalSearchItems() {
+      const items = [];
+      const add = (collectionName, label, owner, item, title, extra = "", space = owner || "chung") => {
+        if (!item?.id) return;
+        items.push({ collectionName, label, owner, id: item.id, title: title || label, extra, space, haystack: normalizeSearchText(`${title || ""} ${extra || ""}`) });
+      };
+      (state.schedules || []).forEach(item => add("schedules", "Lịch học", item.owner, item, item.title, `${item.subject || ""} ${item.time || ""} ${item.note || ""} ${item.content || ""}`));
+      (state.assignments || []).forEach(item => add("assignments", item.assignmentType === "mini-game" ? "Nhiệm vụ mini-game" : "Bài tập", item.owner, item, item.title, `${item.subject || ""} ${item.content || ""} ${item.gameTitle || ""} ${item.fileName || ""}`));
+      (state.mistakes || []).forEach(item => add("mistakes", "Nhật ký câu sai", item.owner, item, item.question, `${item.subject || ""} ${item.myAnswer || ""} ${item.rightAnswer || ""} ${item.tutorNote || ""}`));
+      (state.mindmaps || []).forEach(item => add("mindmaps", "Sơ đồ tư duy", item.owner, item, item.title, `${item.subject || ""} ${item.linesText || ""}`));
+      (state.models3d || []).forEach(item => add("models3d", "Mô hình 3D", item.owner, item, item.title, item.subject || ""));
+      (state.messages || []).forEach(item => add("messages", "Tin nhắn", "", item, item.text || item.fileName || "Tệp đính kèm", `${item.sender === "nam" ? state.profile.namName : state.profile.ngocName} ${item.fileName || ""}`, "chung"));
+      (state.games || []).forEach(item => add("games", "Mini-game", "", item, item.title, `${item.category || ""} ${item.type || ""}`, "chung"));
+      return items;
+    }
+
     window.handleGlobalSearch = (val) => {
-      const q = (val || "").trim().toLowerCase();
-      const main = document.getElementById("app-main");
-      if (!main) return;
-      main.querySelectorAll("article, .p-2\\.5, .p-3\\.5").forEach(card => {
-        if (!q) {
-          card.style.display = "";
-          return;
-        }
-        const text = (card.textContent || "").toLowerCase();
-        card.style.display = text.includes(q) ? "" : "none";
-      });
+      const panel = document.getElementById("hub-search-results");
+      if (!panel) return;
+      const q = normalizeSearchText(val);
+      if (!q) { panel.classList.add("hidden"); panel.innerHTML = ""; return; }
+      const hits = getGlobalSearchItems().filter(item => item.haystack.includes(q)).slice(0, 12);
+      panel.innerHTML = hits.length ? `<div class="flex items-center justify-between border-b border-indigo-50 px-3.5 py-2"><span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">Kết quả tìm kiếm</span><span class="text-[10px] text-slate-400">${hits.length} mục hiển thị</span></div>${hits.map(item => `<button type="button" onclick="openGlobalSearchResult('${item.collectionName}','${escapeText(item.id)}','${escapeText(item.space)}')" class="block w-full border-b border-slate-50 px-3.5 py-3 text-left last:border-0 hover:bg-indigo-50/70"><span class="block text-[10px] font-bold text-indigo-500">${escapeText(item.label)}${item.owner ? ` · ${escapeText(item.owner === 'nam' ? state.profile.namName : state.profile.ngocName)}` : ""}</span><span class="mt-0.5 block break-words text-sm font-bold text-slate-800">${escapeText(item.title)}</span><span class="mt-0.5 block line-clamp-1 text-[11px] text-slate-500">${escapeText(item.extra)}</span></button>`).join("")}` : `<div class="px-4 py-5 text-center"><div class="text-xl">🔎</div><p class="mt-1 text-xs font-semibold text-slate-600">Không tìm thấy nội dung phù hợp</p><p class="mt-1 text-[10px] text-slate-400">Thử từ khóa khác hoặc tìm một phần tên.</p></div>`;
+      panel.classList.remove("hidden");
+    };
+
+    window.handleGlobalSearchKeydown = (event) => {
+      if (event.key === "Escape") { const input = document.getElementById("hub-global-search"); if (input) input.value = ""; window.handleGlobalSearch(""); }
+      if (event.key === "Enter") { event.preventDefault(); document.querySelector("#hub-search-results button[onclick]")?.click(); }
+    };
+
+    window.openGlobalSearchResult = (collectionName, id, space) => {
+      document.getElementById("hub-search-results")?.classList.add("hidden");
+      state.activeSpace = space === "nam" || space === "ngoc" ? space : "chung";
+      renderMain();
+      window.setTimeout(() => {
+        const main = document.getElementById("app-main");
+        const target = [...(main?.querySelectorAll("[data-search-item]") || [])].find(el => el.getAttribute("data-search-item") === id);
+        if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.classList.add("search-hit"); window.setTimeout(() => target.classList.remove("search-hit"), 2400); }
+      }, 100);
     };
 
     window.setActiveRole = (role) => {
@@ -1193,6 +1277,25 @@
       `);
     };
 
+    window.openEditProfileName = (who) => {
+      const field = who === "nam" ? "namName" : "ngocName";
+      const current = state.profile[field] || (who === "nam" ? "CaHeoo" : "Tiểu•๑miêu❥");
+      const label = escapeText(current);
+      openModal(`<div class="space-y-3"><h3 class="text-lg font-extrabold">Đổi tên hiển thị</h3><p class="text-xs text-slate-500">Tên mới sẽ được đồng bộ trên cả hai thiết bị.</p><form onsubmit="saveProfileName(event, '${who}')" class="space-y-3"><label class="block text-xs font-semibold text-slate-600">Tên của ${label}</label><input name="profileName" required maxlength="32" value="${escapeText(current)}" class="w-full rounded-xl border px-3.5 py-2.5 text-sm" /><div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold">Hủy</button><button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">Lưu tên</button></div></form></div>`);
+    };
+
+    window.saveProfileName = async (event, who) => {
+      event.preventDefault();
+      const nextName = String(new FormData(event.target).get("profileName") || "").trim();
+      if (!nextName) return alert("Tên không được để trống.");
+      const field = who === "nam" ? "namName" : "ngocName";
+      try {
+        await setDoc(doc(db, "couple_study", "profile"), { [field]: nextName }, { merge: true });
+        state.profile[field] = nextName;
+        renderProfile(); renderLockScreen(); window.closeModal();
+      } catch (error) { alert("Không thể đổi tên: " + (error?.message || error)); }
+    };
+
     window.saveMood = async (e, who) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -1203,12 +1306,22 @@
     };
 
     window.requestNotifPermission = async () => {
-      if (!("Notification" in window)) {
-        alert("Trình duyệt này không hỗ trợ thông báo.");
+      const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isAppleMobile && !isStandalone) {
+        alert("Trên iPhone/iPad, hãy cài Couple Study Hub ra Màn hình chính bằng Safari trước, rồi mở ứng dụng đã cài và bật thông báo tại đây.");
         return;
       }
-      const perm = await Notification.requestPermission();
-      alert(perm === "granted" ? "Đã bật thông báo thành công!" : "Thông báo chưa được cấp quyền.");
+      if (!("Notification" in window)) { alert("Trình duyệt này không hỗ trợ thông báo web. Hãy thử Chrome, Edge hoặc Safari phiên bản mới."); return; }
+      if (!window.isSecureContext && location.hostname !== "localhost") { alert("Thông báo cần trang web chạy bằng HTTPS hoặc localhost."); return; }
+      try {
+        const perm = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
+        if (perm !== "granted") { alert("Thông báo chưa được cấp quyền. Hãy mở cài đặt quyền của trang web trong trình duyệt và cho phép Thông báo."); return; }
+        const registration = "serviceWorker" in navigator ? await navigator.serviceWorker.ready.catch(() => null) : null;
+        const options = { body: "Thông báo đã sẵn sàng trên thiết bị này.", icon: "./assets/app-icon-192.png", badge: "./assets/app-icon-192.png", tag: "csh-notification-test" };
+        if (registration?.showNotification) await registration.showNotification("Couple Study Hub", options); else new Notification("Couple Study Hub", options);
+        alert("Đã bật quyền thông báo trên thiết bị này. Hãy bật riêng trên từng điện thoại/máy tính. Khi ứng dụng đang mở hoặc chạy nền, các cập nhật realtime có thể hiện thông báo. Muốn nhận thông báo kể cả khi đã đóng hoàn toàn ứng dụng, cần cấu hình thêm dịch vụ push (Firebase Cloud Messaging + khóa VAPID và máy chủ gửi thông báo).");
+      } catch (error) { alert("Không thể bật thông báo: " + (error?.message || error)); }
     };
 
     window.sendLovePing = async () => {

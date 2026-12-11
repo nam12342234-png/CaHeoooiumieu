@@ -1,11 +1,12 @@
 import {
-  db, collection, addDoc,
+  db, collection, addDoc, updateDoc, doc,
   state, GAME_CATEGORIES, escapeText, formatDateTime, fileToDataUrl, fileToText, bindDropZone, openModal, triggerRender
 } from "./store.js";
 import { renderArena } from "./arena.js";
 
 let chatExpanded = false;
 let chatLimit = 25;
+let preserveOlderChatAnchor = false;
 
 export function renderSharedSpace() {
   const filteredGames = state.selectedGameCategory === "Tất cả"
@@ -15,9 +16,18 @@ export function renderSharedSpace() {
   const visibleMessages = state.messages.slice(0, chatLimit);
   const hasMoreMessages = state.messages.length > chatLimit;
 
+  const previousFeed = document.getElementById("chat-feed");
+  const previousHeight = previousFeed?.scrollHeight || 0;
+  const previousTop = previousFeed?.scrollTop || 0;
+  const wasAtBottom = !previousFeed || previousHeight - previousTop - previousFeed.clientHeight < 64;
+  const keepOlderAnchor = preserveOlderChatAnchor;
+  preserveOlderChatAnchor = false;
   setTimeout(() => {
     const feed = document.getElementById("chat-feed");
-    if (feed) feed.scrollTop = feed.scrollHeight;
+    if (!feed) return;
+    if (wasAtBottom) feed.scrollTop = feed.scrollHeight;
+    else if (keepOlderAnchor) feed.scrollTop = Math.max(0, previousTop + (feed.scrollHeight - previousHeight));
+    else feed.scrollTop = previousTop;
   }, 0);
 
   return `
@@ -28,15 +38,15 @@ export function renderSharedSpace() {
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-extrabold tracking-wider uppercase mb-2.5">
             ⚔️ REALTIME STUDY BATTLE
           </div>
-          <h2 class="text-xl sm:text-2xl font-black tracking-tight">Đấu trường học tập 2 người</h2>
-          <p class="text-xs sm:text-sm font-bold text-indigo-100 mt-1">(Toán, Lý, Hóa, Anh, Sử, Sinh, Tin)</p>
+          <h2 class="text-xl sm:text-2xl font-black tracking-tight">Đấu trường học tập</h2>
+          <p class="text-xs sm:text-sm font-bold text-indigo-100 mt-1">(Toán, Lý, Hóa, Anh, Sử, Sinh, Tin) · Đấu 2 người hoặc tự luyện solo</p>
           <p class="text-xs text-indigo-100/90 mt-1.5 leading-relaxed">
             Thi trả lời nhanh 15s/câu hoặc ghép cặp từ vựng/công thức • Hỗ trợ nhập đề từ file JSON.
           </p>
           <div class="mt-4 flex flex-wrap items-center gap-2.5">
             <button type="button" onclick="openLearningArena()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 hover:brightness-110 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-950/30 border border-white/25 flex items-center gap-2">
               <span>⚡</span>
-              <span>Vào Đấu trường 2 người</span>
+              <span>Vào Đấu trường</span>
               <span>→</span>
             </button>
           </div>
@@ -54,10 +64,10 @@ export function renderSharedSpace() {
           <div class="border-b border-indigo-100/80 pb-3.5 mb-3.5 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-600 grid place-items-center text-sm">🕒</span>
-                <span>Góc tương tác & Gửi bài tập chung</span>
+                <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-600 grid place-items-center text-sm">💬</span>
+                <span>Tin nhắn</span>
               </h2>
-              <p class="text-xs text-slate-500 mt-1">Tự cuộn xuống tin mới nhất • Gửi ảnh, file hoặc giao bài tập.</p>
+              <p class="text-xs text-slate-500 mt-1">Trò chuyện riêng tư giữa hai bạn · gửi ảnh, file và giao nhiệm vụ.</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="toggleChatHeight()" class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">
@@ -69,7 +79,7 @@ export function renderSharedSpace() {
             </div>
           </div>
 
-          <div id="chat-feed" class="${chatExpanded ? 'h-[540px]' : 'h-[370px]'} overflow-y-auto custom-scroll space-y-2.5 pr-1 transition-all">
+          <div id="chat-feed" role="log" aria-live="polite" aria-label="Cuộc trò chuyện" class="${chatExpanded ? 'h-[68vh] max-h-[540px]' : 'h-[52vh] max-h-[370px]'} min-h-[250px] overflow-y-auto overscroll-contain custom-scroll space-y-3 rounded-2xl bg-slate-50/80 p-3 pr-2 transition-all">
             ${hasMoreMessages ? `
               <div class="text-center pb-1">
                 <button type="button" onclick="loadMoreChat()" class="px-3 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-[11px] font-bold text-indigo-600">
@@ -81,23 +91,24 @@ export function renderSharedSpace() {
               ? `<div class="h-full flex items-center justify-center text-xs text-slate-400">Chưa có tin nhắn hay file nào. Hãy bắt đầu trò chuyện!</div>`
               : [...visibleMessages].reverse().map(msg => {
                   const isNam = msg.sender === "nam";
+                  const isMine = msg.sender === state.activeRole;
                   const senderName = isNam ? state.profile.namName : state.profile.ngocName;
                   const avatarSrc = isNam ? state.profile.namAvatar : state.profile.ngocAvatar;
                   const timeLabel = formatDateTime(msg.createdAt);
                   return `
-                    <div class="p-3 rounded-2xl ${isNam ? 'bg-sky-50/85 border border-sky-100' : 'bg-pink-50/85 border border-pink-100'} flex items-start gap-2.5">
-                      <img src="${escapeText(avatarSrc || '')}" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover border border-white shadow-xs shrink-0 mt-0.5" />
-                      <div class="min-w-0 flex-1">
-                        <div class="flex items-center justify-between gap-2 text-xs mb-1">
-                          <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-extrabold ${isNam ? 'text-sky-700' : 'text-pink-700'}">${escapeText(senderName)}</span>
-                            ${timeLabel ? `<span class="text-[11px] text-slate-400">• ${timeLabel}</span>` : ""}
-                          </div>
-                          <button onclick="deleteDocItem('messages', '${msg.id}')" class="px-2 py-0.5 rounded-full bg-white/80 text-[11px] text-slate-400 hover:text-rose-600 border border-slate-100">Xóa</button>
+                    <div data-search-item="${escapeText(msg.id)}" class="w-full flex ${isMine ? 'justify-end' : 'justify-start'} items-end gap-2">
+                      ${!isMine ? (avatarSrc ? `<img src="${escapeText(avatarSrc)}" alt="" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover border border-white shadow-xs shrink-0" />` : `<div aria-hidden="true" class="w-8 h-8 rounded-full bg-gradient-to-br ${isNam ? 'from-sky-100 to-indigo-100 text-sky-700' : 'from-pink-100 to-fuchsia-100 text-pink-700'} border border-white shadow-xs shrink-0 grid place-items-center text-xs font-black">${escapeText(senderName.slice(0, 1) || '♡')}</div>`) : ""}
+                      <div class="max-w-[86%] min-w-0">
+                        ${!isMine ? `<div class="mb-1 ml-2 text-[10px] font-bold ${isNam ? 'text-sky-700' : 'text-pink-700'}">${escapeText(senderName)}</div>` : ""}
+                        <div class="rounded-[1.35rem] ${isMine ? 'rounded-br-md bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm' : 'rounded-bl-md border border-slate-100 bg-white text-slate-800 shadow-xs'} px-3.5 py-2.5">
+                          ${msg.text ? `<p class="text-sm whitespace-pre-line break-words leading-relaxed">${escapeText(msg.text)}</p>` : ""}
+                          ${msg.imageData ? `<img loading="lazy" src="${msg.imageData}" alt="Ảnh đính kèm" class="mt-1 max-h-48 max-w-full rounded-xl border border-white/30 object-contain bg-white" />` : ""}
+                          ${msg.fileData ? `<a href="${msg.fileData}" download="${escapeText(msg.fileName || 'file-gui')}" class="inline-flex mt-2 items-center gap-2 rounded-xl ${isMine ? 'bg-white/15 text-white border-white/20' : 'bg-indigo-50 text-indigo-700 border-indigo-100'} border px-3 py-2 text-xs font-bold">📎 ${escapeText(msg.fileName || 'Tệp đính kèm')} <span>↓</span></a>` : ""}
                         </div>
-                        ${msg.text ? `<p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeText(msg.text)}</p>` : ""}
-                        ${msg.imageData ? `<img src="${msg.imageData}" class="mt-2 max-h-40 rounded-xl border object-contain bg-white" />` : ""}
-                        ${msg.fileData ? `<a href="${msg.fileData}" download="${escapeText(msg.fileName || 'file-gui')}" class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-white border border-indigo-100 text-xs font-bold text-indigo-700 shadow-2xs">📎 Tải file: ${escapeText(msg.fileName || 'Tệp đính kèm')}</a>` : ""}
+                        <div class="mt-1 flex ${isMine ? 'justify-end' : 'justify-start'} items-center gap-2 px-2 text-[10px] text-slate-400">
+                          <span>${timeLabel || "Vừa gửi"}</span>
+                          <button onclick="deleteDocItem('messages', '${msg.id}')" class="hover:text-rose-600">Xóa</button>
+                        </div>
                       </div>
                     </div>
                   `;
@@ -106,7 +117,7 @@ export function renderSharedSpace() {
           </div>
 
           <form id="chat-form" onsubmit="handleSendMessage(event)" class="pt-3.5 border-t border-indigo-100/80 mt-3.5 space-y-2">
-            <div class="flex items-center gap-2 bg-slate-50/90 border border-indigo-100 rounded-full px-3 py-1.5">
+            <div class="flex items-center gap-2 bg-white border border-indigo-100 rounded-2xl px-3 py-2 shadow-sm">
               <label class="cursor-pointer w-8 h-8 rounded-full hover:bg-indigo-100/70 text-indigo-600 grid place-items-center shrink-0" title="Gửi ảnh">
                 🖼️
                 <input id="chat-img-input" type="file" accept="image/*" class="hidden" onchange="updateAttachmentLabel()" />
@@ -115,8 +126,8 @@ export function renderSharedSpace() {
                 📎
                 <input id="chat-file-input" type="file" class="hidden" onchange="updateAttachmentLabel()" />
               </label>
-              <input id="chat-input" type="text" placeholder="Nhập tin nhắn hoặc lời nhắc..." class="flex-1 bg-transparent !border-0 !shadow-none px-1.5 py-1.5 text-sm focus:outline-none" />
-              <button type="submit" class="w-9 h-9 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-sm font-bold shadow-sm hover:opacity-95 grid place-items-center shrink-0" title="Gửi">
+              <textarea id="chat-input" rows="1" maxlength="2000" onkeydown="handleChatComposerKeydown(event)" placeholder="Aa · Nhập tin nhắn..." aria-label="Nội dung tin nhắn" class="flex-1 min-h-10 max-h-28 resize-y bg-transparent !border-0 !shadow-none px-1.5 py-2 text-sm leading-5 focus:outline-none"></textarea>
+              <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-sm font-bold shadow-sm hover:opacity-95 grid place-items-center shrink-0" title="Gửi">
                 ➤
               </button>
             </div>
@@ -155,7 +166,7 @@ export function renderSharedSpace() {
               : filteredGames.map(g => {
                   const icon = g.type === "quiz" ? "🧠" : (g.category || "").includes("Hóa") ? "🧪" : (g.category || "").includes("Sử") ? "📜" : "💻";
                   return `
-                    <div class="p-3 rounded-2xl border border-indigo-100/80 bg-gradient-to-r from-white via-indigo-50/30 to-purple-50/30 flex items-center justify-between gap-3 hover:shadow-md transition">
+                    <div data-search-item="${escapeText(g.id)}" class="p-3 rounded-2xl border border-indigo-100/80 bg-gradient-to-r from-white via-indigo-50/30 to-purple-50/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:shadow-md transition">
                       <div class="flex items-center gap-3 min-w-0">
                         <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-100 to-purple-100 border border-indigo-200/60 grid place-items-center text-2xl shrink-0">
                           ${icon}
@@ -165,12 +176,13 @@ export function renderSharedSpace() {
                             <span class="text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeText(g.category || "Khác")}</span>
                             <span class="text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full ${g.type === 'quiz' ? 'bg-amber-100 text-amber-800' : 'bg-purple-100 text-purple-800'}">${g.type === 'quiz' ? '✦ ĐỐ VUI' : '⌘ HTML / JS'}</span>
                           </div>
-                          <div class="font-extrabold text-sm text-slate-900 mt-1 truncate">${escapeText(g.title)}</div>
+                          <div class="font-extrabold text-sm text-slate-900 mt-1 min-w-0 break-words whitespace-normal [overflow-wrap:anywhere] leading-snug">${escapeText(g.title)}</div>
                           <div class="text-[11px] text-slate-400 mt-0.5">${g.type === 'quiz' ? 'Trò chơi câu hỏi nhanh' : 'Có thể mở rộng toàn màn hình'}</div>
                         </div>
                       </div>
-                      <div class="flex items-center gap-1.5 shrink-0">
+                      <div class="flex w-full sm:w-auto items-center justify-end gap-1.5 shrink-0">
                         <button onclick="playGame('${g.id}')" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-extrabold shadow-xs hover:opacity-95">▶ Chơi</button>
+                        <button onclick="openEditGameModal('${g.id}')" title="Đổi tên / sửa game" aria-label="Sửa mini-game" class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 text-sm hover:bg-indigo-100">✎</button>
                         <button onclick="deleteDocItem('games', '${g.id}')" title="Xóa trò chơi" aria-label="Xóa trò chơi" class="w-8 h-8 rounded-full bg-rose-50 text-rose-500 text-sm hover:bg-rose-100">×</button>
                       </div>
                     </div>
@@ -191,7 +203,7 @@ export function renderSharedSpace() {
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <button type="button" onclick="openLearningArena()" class="p-3.5 rounded-2xl bg-indigo-50/90 hover:bg-indigo-100/80 border border-indigo-100 flex flex-col items-center justify-center gap-2 text-center">
               <span class="w-10 h-10 rounded-2xl bg-indigo-600 text-white grid place-items-center text-lg shadow-xs">🏆</span>
-              <span class="text-xs font-extrabold text-indigo-900 leading-tight">Đấu trường<br/>2 người</span>
+              <span class="text-xs font-extrabold text-indigo-900 leading-tight">Đấu trường<br/>Solo & 2 người</span>
             </button>
             <button type="button" onclick="openAddGameModal()" class="p-3.5 rounded-2xl bg-emerald-50/90 hover:bg-emerald-100/80 border border-emerald-100 flex flex-col items-center justify-center gap-2 text-center">
               <span class="w-10 h-10 rounded-2xl bg-emerald-500 text-white grid place-items-center text-lg shadow-xs">🎮</span>
@@ -235,6 +247,7 @@ window.toggleChatHeight = () => {
 };
 
 window.loadMoreChat = () => {
+  preserveOlderChatAnchor = true;
   chatLimit += 25;
   triggerRender();
 };
@@ -254,6 +267,15 @@ window.updateAttachmentLabel = () => {
   if (lbl) lbl.textContent = parts.join(" | ");
 };
 
+window.handleChatComposerKeydown = (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    const form = document.getElementById("chat-form");
+    if (form?.requestSubmit) form.requestSubmit();
+    else form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  }
+};
+
 window.handleSendMessage = async (e) => {
   e.preventDefault();
   const input = document.getElementById("chat-input");
@@ -264,6 +286,12 @@ window.handleSendMessage = async (e) => {
   const docFile = fileInput?.files?.[0];
 
   if (!text && !imgFile && !docFile) return;
+  const attachmentBytes = (imgFile?.size || 0) + (docFile?.size || 0);
+  // Firestore documents are limited to 1 MiB; base64 adds roughly one-third overhead.
+  if (attachmentBytes > 500 * 1024) {
+    alert("Tổng dung lượng ảnh và tệp đính kèm tối đa 500 KB mỗi tin nhắn để tránh lỗi lưu dữ liệu.");
+    return;
+  }
 
   try {
     const imageData = imgFile ? await fileToDataUrl(imgFile) : "";
@@ -408,6 +436,37 @@ window.submitGame = async (e) => {
   }
   await addDoc(collection(db, "games"), payload);
   window.closeModal();
+};
+
+window.openEditGameModal = (id) => {
+  const game = state.games.find((item) => item.id === id);
+  if (!game) return;
+  openModal(`
+    <div class="space-y-3">
+      <div><p class="text-[10px] font-bold tracking-widest text-indigo-500">COUPLE STUDY ARCADE</p><h3 class="mt-1 text-lg font-extrabold">Đổi tên mini-game</h3></div>
+      <form onsubmit="saveGameEdits(event, '${escapeText(id)}')" class="space-y-3">
+        <label class="block text-xs font-semibold text-slate-600">Tên hiển thị</label>
+        <input name="title" required maxlength="80" value="${escapeText(game.title || '')}" class="w-full rounded-xl border px-3 py-2.5 text-sm" />
+        <label class="block text-xs font-semibold text-slate-600">Danh mục</label>
+        <select name="category" class="w-full rounded-xl border px-3 py-2.5 text-sm">${GAME_CATEGORIES.map((cat) => `<option value="${escapeText(cat)}" ${(game.category || 'Khác') === cat ? 'selected' : ''}>${escapeText(cat)}</option>`).join('')}</select>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold">Hủy</button><button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">Lưu thay đổi</button></div>
+      </form>
+    </div>
+  `);
+};
+
+window.saveGameEdits = async (event, id) => {
+  event.preventDefault();
+  const formData = new FormData(event.target);
+  const title = String(formData.get('title') || '').trim();
+  const category = String(formData.get('category') || 'Khác');
+  if (!title) return alert('Vui lòng nhập tên mini-game.');
+  try {
+    await updateDoc(doc(db, 'games', id), { title, category, updatedAt: Date.now(), updatedBy: state.activeRole });
+    window.closeModal();
+  } catch (error) {
+    alert('Không thể cập nhật mini-game: ' + (error?.message || error));
+  }
 };
 
 window.answerQuiz = (isCorrect) => {

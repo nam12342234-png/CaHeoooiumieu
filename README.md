@@ -33,7 +33,7 @@ Tải toàn bộ nội dung thư mục này lên cùng một thư mục trên ho
 - Ghi chú tâm trạng của từng người, hiển thị đồng bộ.
 - Gửi tín hiệu nhắc học, bật thông báo trình duyệt.
 - Góc chung: chat realtime, gửi ảnh/tệp, giao bài tập, mini-game.
-- Đấu trường học tập 2 người, tạo/chọn bộ đề, thi nhanh và ghép cặp.
+- Đấu trường học tập 2 người hoặc solo, tạo/chọn bộ đề, thi nhanh, streak và ghép cặp.
 - Góc cá nhân: thời khóa biểu, lịch học, bài tập/file, nhật ký câu sai, sơ đồ tư duy, mô hình 3D.
 
 ## Lưu ý
@@ -50,4 +50,22 @@ Dữ liệu realtime tiếp tục dùng Firebase project đã cấu hình trong 
 
 **Note:** Run the site over HTTPS (or `localhost`) to enable the service worker. The first visit needs an internet connection to download the app shell and Firebase modules. Firestore realtime updates still require a connection; cached documents may be available offline, but offline writes and cross-device sync should be checked on the actual deployment/browser before relying on them.
 
-When changing the static app files in a future release, update `CACHE_NAME` in `sw.js` (for example, `couple-study-hub-static-v2`) so devices install the new cache version.
+When changing the static app files in a future release, update `CACHE_NAME` in `sw.js` (for example, `couple-study-hub-static-v3`) so devices install the new cache version.
+
+## Feature Upgrade — Arena, Chat, Tasks & PWA
+
+- **Arena solo:** mỗi bộ đề có thêm nút `Chơi solo`; hỗ trợ thi nhanh, streak và ghép cặp. Chế độ solo chạy cục bộ trên thiết bị, không tạo phòng Firestore và không ảnh hưởng điểm trận đấu 2 người.
+- **Messenger-style chat:** bong bóng tin nhắn trái/phải theo người gửi, avatar/tên, thời gian, gửi ảnh/tệp, nhập nhiều dòng (Enter để gửi, Shift+Enter xuống dòng) và giữ vị trí đọc khi tải tin cũ. Tổng dung lượng tệp đính kèm trong một tin nhắn được giới hạn 500 KB để tránh vượt giới hạn Firestore.
+- **Mini-game:** đổi tên và danh mục từ nút bút chì; tên dài tự xuống dòng đầy đủ trên màn hình nhỏ.
+- **Giao nhiệm vụ game:** trong hộp thoại giao bài cho người còn lại hoặc hộp thoại thêm bài tập cá nhân, chọn loại `Nhiệm vụ mini-game`, chọn trò chơi và lưu/gửi. Bài được lưu trong collection `assignments` cùng `gameId` và `gameTitle`; dữ liệu bài tập cũ vẫn hiển thị như trước.
+- **Đổi tên hồ sơ:** nút bút chì cạnh từng tên lưu tên mới vào tài liệu profile Firestore và đồng bộ sang thiết bị còn lại.
+- **Quick Search:** tìm cả bài tập, lịch học, nhật ký câu sai, sơ đồ tư duy, mô hình 3D, tin nhắn và mini-game; không phân biệt dấu tiếng Việt. Chọn kết quả để chuyển tới đúng khu vực và đánh dấu mục cần tìm.
+- **Cài ứng dụng:** manifest có icon Android/desktop và Apple Touch Icon; nút `Cài app` gọi hộp thoại cài đặt của trình duyệt khi có hỗ trợ hoặc hướng dẫn thêm vào màn hình chính.
+- **Thông báo:** khi được cấp quyền, app dùng Service Worker để hiện thông báo cho tin nhắn, bài tập, mini-game và tín hiệu nhắc học khi trang/PWA còn hoạt động nền. Service Worker đã có bộ xử lý sự kiện Web Push, nhưng để gửi thông báo khi ứng dụng đã đóng hoàn toàn vẫn cần thiết lập nhà cung cấp push, VAPID và máy chủ/Cloud Functions gửi thông báo.
+
+### Quyền và điều kiện trình duyệt
+
+- PWA và Service Worker cần HTTPS (localhost được chấp nhận khi phát triển). Cài trên từng thiết bị riêng; thông báo cũng cần được cấp quyền riêng trên từng thiết bị.
+- Trên iPhone/iPad, dùng Safari để thêm ứng dụng vào Màn hình chính; khả năng thông báo web phụ thuộc phiên bản iOS/iPadOS và việc chạy ứng dụng đã cài.
+- Giao diện tĩnh được cache để tải lại nhanh hơn; các module Firebase và thư viện CDN vẫn phụ thuộc mạng ở lần tải/khởi chạy, vì vậy đây chưa phải chế độ ngoại tuyến hoàn chỉnh.
+- Các kiểm tra đã chạy trong bản này: cú pháp toàn bộ JavaScript module, cú pháp Service Worker, parse JSON manifest và kiểm tra mọi đường dẫn tài nguyên được precache. Chưa thể xác nhận push khi app đóng hoặc kiểm thử đồng bộ Firestore trên hai thiết bị thật nếu chưa cấu hình dịch vụ push và môi trường Firebase đang triển khai.

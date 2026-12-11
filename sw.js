@@ -1,5 +1,5 @@
-/* Couple Study Hub: versioned static asset cache. Firestore data is cached by its own IndexedDB layer. */
-const CACHE_NAME = "couple-study-hub-static-v1";
+/* Couple Study Hub · PWA shell cache + notification display hooks. */
+const CACHE_NAME = "couple-study-hub-static-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,10 @@ const APP_SHELL = [
   "./js/shared.js",
   "./js/timegrid.js",
   "./js/arena.js",
-  "./assets/app-logo.png",
+  "./assets/app-logo.svg",
+  "./assets/app-icon-192.png",
+  "./assets/app-icon-512.png",
+  "./assets/apple-touch-icon.png",
   "./assets/cat-cloud.webp",
   "./assets/couple-portrait.webp",
   "./assets/couple-study-banner.webp",
@@ -43,8 +46,10 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(request);
-        const cache = await caches.open(CACHE_NAME);
-        cache.put("./index.html", fresh.clone());
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put("./index.html", fresh.clone());
+        }
         return fresh;
       } catch {
         return (await caches.match(request)) || (await caches.match("./index.html"));
@@ -63,4 +68,37 @@ self.addEventListener("fetch", event => {
       return cached || await network || Response.error();
     })());
   }
+});
+
+// Generic Web Push payload support. A real sender/subscription is still required.
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; }
+  catch { payload = { body: event.data ? event.data.text() : "Bạn có cập nhật mới." }; }
+  const title = payload.title || payload.notification?.title || "Couple Study Hub";
+  const options = {
+    body: payload.body || payload.notification?.body || "Bạn có cập nhật mới trong không gian học tập.",
+    icon: "./assets/app-icon-192.png",
+    badge: "./assets/app-icon-192.png",
+    tag: payload.tag || "csh-web-push",
+    data: { url: payload.url || payload.data?.url || "./index.html" }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const rawUrl = event.notification.data?.url || "./index.html";
+  event.waitUntil((async () => {
+    const targetUrl = new URL(rawUrl, self.registration.scope).href;
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.registration.scope) && "focus" in client) {
+        await client.focus();
+        if ("navigate" in client && client.url !== targetUrl) await client.navigate(targetUrl);
+        return;
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(targetUrl);
+  })());
 });

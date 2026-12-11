@@ -86,11 +86,14 @@ let isInitialSnapshot = {
   schedules: true,
   assignments: true,
   mistakes: true,
+  mindmaps: true,
+  models3d: true,
   messages: true,
   games: true
 };
 
 let onStateChangeCallback = null;
+let profileSnapshotInitialized = false;
 export function setOnStateChange(fn) {
   onStateChangeCallback = fn;
 }
@@ -189,9 +192,25 @@ window.closeModal = () => {
   backdrop.classList.remove("flex");
 };
 
-function notifyUser(title, body) {
-  if ("Notification" in window && Notification.permission === "granted") {
-    new Notification(title, { body });
+async function notifyUser(title, body, tag = "couple-study-hub") {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const options = {
+    body: String(body || "Bạn có cập nhật mới trong Couple Study Hub."),
+    icon: "./assets/app-icon-192.png",
+    badge: "./assets/app-icon-192.png",
+    tag,
+    renotify: true,
+    data: { url: "./index.html" }
+  };
+  try {
+    const registration = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : null;
+    if (registration?.showNotification) {
+      await registration.showNotification(title, options);
+    } else {
+      new Notification(title, options);
+    }
+  } catch (error) {
+    console.warn("Không thể hiển thị thông báo:", error);
   }
 }
 
@@ -205,6 +224,8 @@ export function initRealtimeListeners() {
   const txt = document.getElementById("rt-status-text");
 
   onSnapshot(doc(db, "couple_study", "profile"), (snap) => {
+    const isFirstProfileSnapshot = !profileSnapshotInitialized;
+    profileSnapshotInitialized = true;
     if (dot) dot.className = "inline-block w-2 h-2 rounded-full bg-emerald-500";
     if (txt) txt.textContent = "Realtime đã kết nối";
     if (snap.exists()) {
@@ -215,7 +236,7 @@ export function initRealtimeListeners() {
         state.auth = { ...state.auth, ...data.auth };
       }
       triggerRender();
-      if (state.profile.lastPing && state.profile.lastPing.at !== prevPing?.at && state.profile.lastPing.by !== state.activeRole) {
+      if (!isFirstProfileSnapshot && state.profile.lastPing && state.profile.lastPing.at !== prevPing?.at && state.profile.lastPing.by !== state.activeRole) {
         notifyUser("Nhắc học từ người thương ♥", state.profile.lastPing.message || "Vào học cùng nhau nhé!");
       }
     }
@@ -246,17 +267,40 @@ export function initRealtimeListeners() {
     const q = query(collection(db, colName), orderBy(orderField, "desc"));
     onSnapshot(q, (snap) => {
       const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (!isInitialSnapshot[stateKey] && list.length > state[stateKey].length) {
-        const newest = list[0];
-        if (newest && newest.owner !== state.activeRole && newest.sender !== state.activeRole) {
-          notifyUser("Cập nhật mới trên Couple Study Hub", `Có mục mới trong ${colName}`);
+      const isFirstSnapshot = isInitialSnapshot[stateKey] !== false;
+      if (!isFirstSnapshot) {
+        const added = snap.docChanges().filter(change => change.type === "added").map(change => ({ id: change.doc.id, ...change.doc.data() }));
+        const incoming = added.find(item => {
+          if (colName === "messages") return item.sender && item.sender !== state.activeRole;
+          if (colName === "assignments") return item.assignedBy ? item.assignedBy !== state.activeRole : item.owner === state.activeRole;
+          if (["schedules", "mistakes", "mindmaps", "models3d"].includes(colName)) return item.owner && item.owner !== state.activeRole;
+          if (colName === "games") return item.owner && item.owner !== state.activeRole;
+          return false;
+        });
+        if (incoming) {
+          let title = "Cập nhật mới trên Couple Study Hub";
+          let body = "Có nội dung mới trong không gian học tập.";
+          if (colName === "messages") {
+            title = "Tin nhắn mới";
+            const senderName = incoming.sender === "nam" ? state.profile.namName : state.profile.ngocName;
+            body = `${senderName}: ${(incoming.text || (incoming.imageData ? "Đã gửi một ảnh" : "Đã gửi tệp đính kèm")).slice(0, 100)}`;
+          } else if (colName === "assignments") {
+            title = "Bạn vừa được giao bài tập";
+            body = incoming.assignmentType === "mini-game" ? `Nhiệm vụ mini-game: ${incoming.gameTitle || incoming.title || "Mini-game"}` : `${incoming.subject || "Bài tập"}: ${incoming.title || "Nội dung mới"}`;
+          } else if (colName === "games") {
+            title = "Mini-game mới";
+            body = incoming.title || "Một trò chơi mới đã được thêm vào kho.";
+          } else {
+            body = incoming.title || incoming.question || incoming.subject || `Có nội dung mới trong ${colName}.`;
+          }
+          notifyUser(title, body, `csh-${colName}-${incoming.id}`);
         }
       }
       isInitialSnapshot[stateKey] = false;
       state[stateKey] = list;
-      if (!isUserEditingGrid()) {
-        triggerRender();
-      }
+      if (!isUserEditingGrid()) triggerRender();
+    }, (error) => {
+      console.warn(`Không thể đồng bộ ${colName}:`, error);
     });
   };
 

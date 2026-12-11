@@ -52,6 +52,7 @@ let matchNoticeUntil = 0;
 let matchOrderKey = "";
 let matchMeaningOrder = [];
 let progressBusy = false;
+let soloMode = false;
 const historyWriting = new Set();
 const historyWritten = new Set();
 let boundHandlers = false;
@@ -142,6 +143,7 @@ export function disposeArena() {
   selectedTerm = null;
   selectedMeaning = null;
   progressBusy = false;
+  soloMode = false;
 }
 
 /** Render the arena into the existing #app-main element. */
@@ -293,6 +295,7 @@ function renderLibrary() {
         <div class="mt-4 pt-3 border-t border-indigo-100/70">
           <div class="flex flex-wrap gap-2">
             <button data-action="choose-mode" data-set-id="${esc(set.id)}" class="flex-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-xs hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40" ${role ? "" : "disabled"}>⚔️ Tạo phòng đấu</button>
+            <button data-action="open-solo-mode" data-set-id="${esc(set.id)}" class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 disabled:opacity-40" ${role ? "" : "disabled"}>🎯 Chơi solo</button>
             <button data-action="preview" data-set-id="${esc(set.id)}" class="rounded-full border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">Xem</button>
             <button data-action="delete-set" data-set-id="${esc(set.id)}" class="rounded-full border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100" aria-label="Xóa bộ đề">Xóa</button>
           </div>
@@ -351,7 +354,7 @@ function renderLibrary() {
               </button>
               <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-[11px] font-extrabold tracking-wide">🏆 ĐỐI ĐẦU REALTIME</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Đấu trường học tập 2 người</h1>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Đấu trường học tập</h1>
             <p class="mt-1.5 text-xs sm:text-sm text-indigo-100 leading-relaxed">Hai người chơi cùng một bộ đề, cùng nhìn thấy diễn biến và cạnh tranh điểm số theo thời gian thực.</p>
             <p class="mt-2.5 text-xs text-indigo-100">Đang đăng nhập vai: <b class="text-amber-200">${role ? esc(roleName(role)) : "Chưa chọn vai"}</b></p>
           </div>
@@ -477,7 +480,8 @@ function renderModal() {
       </div>
     </div>`;
   }
-  if (modal.type === "choose-mode") {
+  if (modal.type === "choose-mode" || modal.type === "choose-solo") {
+    const isSoloPicker = modal.type === "choose-solo";
     const set = sets.find((item) => item.id === modal.setId);
     if (!set) return "";
     const speedCount = getSetSpeedQuestions(set).length;
@@ -495,22 +499,22 @@ function renderModal() {
             ${allowed ? renderQuestionCountPicker(mode, max) : `<p class="mt-2 text-xs text-rose-600">Bộ đề chưa có dữ liệu phù hợp.</p>`}
           </div>
         </div>
-        <button data-action="create-room" data-mode="${mode}" data-set-id="${esc(set.id)}" class="mt-3 w-full rounded-full bg-gradient-to-r ${accent.button} px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:opacity-95" ${allowed ? "" : "disabled"}>Tạo phòng ${title} →</button>
+        <button data-action="${isSoloPicker ? "start-solo" : "create-room"}" data-mode="${mode}" data-set-id="${esc(set.id)}" class="mt-3 w-full rounded-full bg-gradient-to-r ${accent.button} px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:opacity-95" ${allowed ? "" : "disabled"}>${isSoloPicker ? "Bắt đầu chơi solo" : `Tạo phòng ${title}`} →</button>
       </article>`;
     return `<div class="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 backdrop-blur-xs p-3" data-modal-backdrop>
       <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-indigo-100 bg-white p-5 sm:p-6 shadow-2xl custom-scroll">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Thiết lập trận đấu</p>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">${isSoloPicker ? "Chế độ chơi một mình" : "Thiết lập trận đấu"}</p>
             <h3 class="mt-1 text-lg font-black text-slate-900">${esc(set.title)}</h3>
-            <p class="mt-1 text-xs text-slate-500">Chọn chế độ và số lượng câu trước khi tạo phòng.</p>
+            <p class="mt-1 text-xs text-slate-500">${isSoloPicker ? "Tự luyện tập, xem đáp án và ghi điểm cá nhân." : "Chọn chế độ và số lượng câu trước khi tạo phòng."}</p>
           </div>
           <button data-action="close-modal" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">✕</button>
         </div>
         <div class="mt-4 grid gap-3">
-          ${modeCard("speed", speedAllowed, "Thi trả lời nhanh", "⚡", "15 giây mỗi câu · hai người cùng trả lời một câu theo nhịp chung.", speedCount, {border:"border-sky-200",bg:"bg-sky-50/70",button:"from-sky-500 to-blue-600"})}
-          ${modeCard("streak", streakAllowed, "Đua streak", "🔥", "Mỗi người làm theo tốc độ riêng · thấy điểm, streak và tiến độ đối thủ realtime.", speedCount, {border:"border-amber-200",bg:"bg-amber-50/70",button:"from-amber-500 to-orange-600"})}
-          ${modeCard("matching", matchingAllowed, "Ghép cặp từ / khái niệm", "🧩", "Hai người ghép cặp trên bảng chung · +50 điểm mỗi cặp đúng.", pairCount, {border:"border-fuchsia-200",bg:"bg-fuchsia-50/70",button:"from-fuchsia-500 to-purple-600"})}
+          ${modeCard("speed", speedAllowed, "Thi trả lời nhanh", "⚡", isSoloPicker ? "15 giây mỗi câu · tự luyện phản xạ và xem đáp án sau mỗi lượt." : "15 giây mỗi câu · hai người cùng trả lời một câu theo nhịp chung.", speedCount, {border:"border-sky-200",bg:"bg-sky-50/70",button:"from-sky-500 to-blue-600"})}
+          ${modeCard("streak", streakAllowed, "Đua streak", "🔥", isSoloPicker ? "Tự chọn đáp án, xem giải thích và xây chuỗi trả lời đúng." : "Mỗi người làm theo tốc độ riêng · thấy điểm, streak và tiến độ đối thủ realtime.", speedCount, {border:"border-amber-200",bg:"bg-amber-50/70",button:"from-amber-500 to-orange-600"})}
+          ${modeCard("matching", matchingAllowed, "Ghép cặp từ / khái niệm", "🧩", isSoloPicker ? "Tự ghép từ / khái niệm · +50 điểm cho mỗi cặp đúng." : "Hai người ghép cặp trên bảng chung · +50 điểm mỗi cặp đúng.", pairCount, {border:"border-fuchsia-200",bg:"bg-fuchsia-50/70",button:"from-fuchsia-500 to-purple-600"})}
         </div>
         <p class="mt-4 text-[11px] text-slate-400">Số câu được chốt khi tạo phòng. Nếu nhập nhiều hơn số câu có sẵn, hệ thống tự lấy tối đa số câu hiện có.</p>
       </div>
@@ -534,27 +538,28 @@ function handleClick(event) {
   } else if (action === "close-modal") {
     modal = null;
     renderLibrary();
-  } else if (action === "choose-mode") {
+  } else if (action === "choose-mode" || action === "open-solo-mode") {
     const selectedSet = sets.find((item) => item.id === target.dataset.setId);
     const speedMax = getSetSpeedQuestions(selectedSet).length;
     const pairMax = getSetPairs(selectedSet).length;
     modal = {
-      type: "choose-mode",
+      type: action === "open-solo-mode" ? "choose-solo" : "choose-mode",
       setId: target.dataset.setId,
       counts: { speed: Math.min(10, speedMax), streak: Math.min(10, speedMax), matching: Math.min(10, pairMax) }
     };
     renderLibrary();
   } else if (action === "set-question-count") {
-    if (modal?.type === "choose-mode") {
+    if (modal?.type === "choose-mode" || modal?.type === "choose-solo") {
       const mode = target.dataset.mode;
       const set = sets.find((item) => item.id === modal.setId);
       const max = mode === "matching" ? getSetPairs(set).length : getSetSpeedQuestions(set).length;
       modal.counts = { ...(modal.counts || {}), [mode]: Math.max(1, Math.min(max, Number(target.dataset.count) || 1)) };
       renderLibrary();
     }
-  } else if (action === "create-room") {
+  } else if (action === "create-room" || action === "start-solo") {
     const count = modal?.counts?.[target.dataset.mode];
-    createRoom(target.dataset.setId, target.dataset.mode, count).catch(showAsyncError);
+    if (action === "start-solo") startSoloGame(target.dataset.setId, target.dataset.mode, count).catch(showAsyncError);
+    else createRoom(target.dataset.setId, target.dataset.mode, count).catch(showAsyncError);
   } else if (action === "join-room") {
     joinWaitingRoom(target.dataset.roomId).catch(showAsyncError);
   } else if (action === "delete-set") {
@@ -572,7 +577,10 @@ function handleClick(event) {
   } else if (action === "leave-room") {
     leaveRoom().catch(showAsyncError);
   } else if (action === "replay") {
-    if (roomSet && roomData) createRoom(roomSet.id, roomData.gameMode, roomData.questionCount).catch(showAsyncError);
+    if (roomSet && roomData) {
+      if (soloMode) startSoloGame(roomSet.id, roomData.gameMode, roomData.questionCount).catch(showAsyncError);
+      else createRoom(roomSet.id, roomData.gameMode, roomData.questionCount).catch(showAsyncError);
+    }
   } else if (action === "back-library") {
     showLibrary();
   }
@@ -586,7 +594,7 @@ function handleChange(event) {
     target.value = "";
     return;
   }
-  if (target instanceof HTMLInputElement && target.dataset.countMode && modal?.type === "choose-mode") {
+  if (target instanceof HTMLInputElement && target.dataset.countMode && (modal?.type === "choose-mode" || modal?.type === "choose-solo")) {
     const mode = target.dataset.countMode;
     const set = sets.find((item) => item.id === modal.setId);
     const max = mode === "matching" ? getSetPairs(set).length : getSetSpeedQuestions(set).length;
@@ -794,6 +802,49 @@ async function createRoom(setId, gameMode, requestedCount = 10) {
   await openRoom(newRoomRef.id);
 }
 
+async function startSoloGame(setId, gameMode, requestedCount = 10) {
+  const role = currentRole();
+  const set = sets.find((item) => item.id === setId);
+  if (!role) throw new Error("Hãy chọn hồ sơ người chơi trước khi bắt đầu.");
+  if (!set) throw new Error("Không tìm thấy bộ đề. Hãy tải lại trang.");
+  if (!modeSupports(set, gameMode) || !setAllowsGameMode(set, gameMode)) throw new Error("Bộ đề không có dữ liệu phù hợp với chế độ này.");
+  const isMatching = gameMode === "matching";
+  const availableCount = isMatching ? getSetPairs(set).length : getSetSpeedQuestions(set).length;
+  const questionCount = Math.max(1, Math.min(availableCount, Number.parseInt(requestedCount, 10) || Math.min(10, availableCount)));
+  const indices = shuffledIndices(availableCount, questionCount);
+  stopSubscriptions();
+  stopTimer();
+  soloMode = true;
+  view = "room";
+  roomId = `solo-${Date.now().toString(36)}`;
+  roomSet = set;
+  const now = Date.now();
+  roomData = {
+    id: roomId, isSolo: true, status: "playing", hostRole: role, guestRole: null,
+    setId: set.id, setTitle: set.title, subject: set.subject, gameMode, questionCount,
+    ...(isMatching ? { pairIndices: indices } : { questionIndices: indices }),
+    currentIndex: 0, scores: { nam: 0, ngoc: 0 }, correctCounts: { nam: 0, ngoc: 0 },
+    streaks: { nam: 0, ngoc: 0 }, bestStreaks: { nam: 0, ngoc: 0 },
+    playerProgress: {
+      nam: { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false, answers: {} },
+      ngoc: { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false, answers: {} }
+    },
+    answers: {}, matchedPairs: [], firstCorrectRole: null, phase: gameMode === "speed" ? "question" : gameMode,
+    playerNames: { [role]: roleName(role) }, playerAvatars: { [role]: roleAvatar(role) },
+    createdAtMs: now, startedAtMs: now,
+    questionDeadlineAt: gameMode === "speed" ? now + SPEED_SECONDS * 1000 : null
+  };
+  modal = null;
+  notice = "";
+  selectedTerm = null;
+  selectedMeaning = null;
+  matchOrderKey = "";
+  matchMeaningOrder = [];
+  progressBusy = false;
+  renderRoom();
+  tickHandle = setInterval(roomTick, 1000);
+}
+
 async function joinWaitingRoom(id) {
   const role = currentRole();
   if (!role) throw new Error('Không xác định được vai người chơi.');
@@ -913,10 +964,12 @@ function renderRoom() {
   const participant = role && (role === roomData.hostRole || role === roomData.guestRole);
   const status = roomData.status;
   if (status === "finished") {
+    stopTimer();
     renderFinishedRoom();
     return;
   }
   if (status === "cancelled" || status === "closed") {
+    stopTimer();
     root.innerHTML = `<section class="glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">🚪</div><h2 class="mt-3 text-2xl font-black text-slate-900">Phòng đấu đã đóng</h2><p class="mt-2 text-sm text-slate-500">${roomData.finishReason === "missing" ? "Phòng không còn tồn tại." : "Chủ phòng đã hủy phòng chờ hoặc trận đấu đã kết thúc."}</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-6 py-3 font-extrabold text-white">Về kho bộ đề</button></section>`;
     return;
   }
@@ -925,10 +978,12 @@ function renderRoom() {
     return;
   }
 
-  const players = `<div class="grid grid-cols-2 gap-3">
-    <div class="flex items-center gap-2.5 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-3">${avatarMarkup(roomData.hostRole, "h-10 w-10")}<div class="min-w-0"><p class="truncate text-xs sm:text-sm font-extrabold text-slate-900">${esc(roomData.playerNames?.[roomData.hostRole] || roleName(roomData.hostRole))}</p><p class="text-[11px] font-semibold text-indigo-600">Chủ phòng</p></div></div>
-    <div class="flex items-center gap-2.5 rounded-2xl border border-pink-100 bg-pink-50/50 p-3">${roomData.guestRole ? avatarMarkup(roomData.guestRole, "h-10 w-10") : `<div class="grid h-10 w-10 place-items-center rounded-full bg-white text-slate-400 border border-pink-200 font-bold">?</div>`}<div class="min-w-0"><p class="truncate text-xs sm:text-sm font-extrabold text-slate-900">${roomData.guestRole ? esc(roomData.playerNames?.[roomData.guestRole] || roleName(roomData.guestRole)) : "Đang chờ..."}</p><p class="text-[11px] font-semibold text-pink-600">Đối thủ</p></div></div>
-  </div>`;
+  const players = soloMode
+    ? `<div class="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3">${avatarMarkup(role, "h-10 w-10")}<div class="min-w-0"><p class="truncate text-sm font-extrabold text-slate-900">${esc(roleName(role))}</p><p class="text-[11px] font-semibold text-emerald-700">Chế độ tự luyện tập · Không cần đối thủ</p></div></div>`
+    : `<div class="grid grid-cols-2 gap-3">
+      <div class="flex items-center gap-2.5 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-3">${avatarMarkup(roomData.hostRole, "h-10 w-10")}<div class="min-w-0"><p class="truncate text-xs sm:text-sm font-extrabold text-slate-900">${esc(roomData.playerNames?.[roomData.hostRole] || roleName(roomData.hostRole))}</p><p class="text-[11px] font-semibold text-indigo-600">Chủ phòng</p></div></div>
+      <div class="flex items-center gap-2.5 rounded-2xl border border-pink-100 bg-pink-50/50 p-3">${roomData.guestRole ? avatarMarkup(roomData.guestRole, "h-10 w-10") : `<div class="grid h-10 w-10 place-items-center rounded-full bg-white text-slate-400 border border-pink-200 font-bold">?</div>`}<div class="min-w-0"><p class="truncate text-xs sm:text-sm font-extrabold text-slate-900">${roomData.guestRole ? esc(roomData.playerNames?.[roomData.guestRole] || roleName(roomData.guestRole)) : "Đang chờ..."}</p><p class="text-[11px] font-semibold text-pink-600">Đối thủ</p></div></div>
+    </div>`;
 
   const content = status === "waiting"
     ? renderWaitingContent()
@@ -940,9 +995,9 @@ function renderRoom() {
     <header class="glass-card rounded-3xl p-4 sm:p-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p class="text-[11px] font-extrabold tracking-widest text-indigo-600">⚔️ ĐẤU TRƯỜNG REALTIME</p>
+          <p class="text-[11px] font-extrabold tracking-widest text-indigo-600">${soloMode ? "🎯 CHẾ ĐỘ LUYỆN TẬP CÁ NHÂN" : "⚔️ ĐẤU TRƯỜNG REALTIME"}</p>
           <h1 class="mt-1 text-lg sm:text-xl font-black text-slate-900">${esc(roomData.setTitle || roomSet?.title || "Trận đấu học tập")}</h1>
-          <p class="mt-0.5 text-xs text-slate-500">${esc(roomData.subject || roomSet?.subject || "")} · ${esc(modeLabel(roomData.gameMode))} · ${Number(roomData.questionCount || 0)} ${roomData.gameMode === "matching" ? "cặp" : "câu"} · Phòng ${esc(roomId.slice(0, 7).toUpperCase())}</p>
+          <p class="mt-0.5 text-xs text-slate-500">${esc(roomData.subject || roomSet?.subject || "")} · ${esc(modeLabel(roomData.gameMode))} · ${Number(roomData.questionCount || 0)} ${roomData.gameMode === "matching" ? "cặp" : "câu"}${soloMode ? " · Chơi một mình" : ` · Phòng ${esc(roomId.slice(0, 7).toUpperCase())}`}</p>
         </div>
         <button data-action="leave-room" class="rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100">Rời phòng</button>
       </div>
@@ -988,8 +1043,8 @@ function renderSpeedGame() {
     return `<button data-action="answer" data-index="${optionIndex}" data-question-index="${index}" class="flex min-h-14 items-center gap-3 rounded-2xl border-2 p-3.5 text-left text-sm transition ${style}" ${disabled ? "disabled" : ""}><span class="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">${String.fromCharCode(65 + optionIndex)}</span><span>${esc(option)}</span>${isReveal && optionIndex === q.answerIndex ? `<span class="ml-auto text-emerald-600 font-black">✓</span>` : ""}</button>`;
   }).join("");
   const statusText = roomData.phase === "reveal"
-    ? "Đáp án chính xác"
-    : myAnswer ? (myAnswer.correct ? "Bạn đã trả lời đúng! Đang chờ đối thủ..." : "Bạn đã chọn đáp án. Đang chờ đối thủ...")
+    ? (soloMode ? "Đã mở đáp án · chuẩn bị sang câu tiếp theo." : "Đáp án chính xác")
+    : myAnswer ? (soloMode ? "Bạn đã trả lời." : (myAnswer.correct ? "Bạn đã trả lời đúng! Đang chờ đối thủ..." : "Bạn đã chọn đáp án. Đang chờ đối thủ..."))
       : "Chọn một đáp án nhanh nhất trước khi hết giờ!";
   return `<section class="glass-card rounded-3xl p-4 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1008,7 +1063,7 @@ function renderSpeedGame() {
     </div>
     <div class="mt-4 grid gap-2.5 sm:grid-cols-2">${options}</div>
     <p class="mt-4 text-center text-xs font-semibold text-slate-500">${esc(statusText)}</p>
-    <div class="mt-4 grid grid-cols-2 gap-3">${["nam", "ngoc"].map((r) => `<div class="rounded-2xl border border-indigo-100 bg-white/80 p-3 text-center"><p class="truncate text-xs font-extrabold text-slate-800">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-xs font-semibold ${answers[r] ? (answers[r].correct ? "text-emerald-600" : "text-amber-600") : "text-slate-400"}">${esc(roleStatus(r, answers))}</p><p class="mt-1 text-base font-black tabular-nums text-indigo-600">${Number(roomData.scores?.[r] || 0)} điểm</p></div>`).join("")}</div>
+    <div class="mt-4 grid ${soloMode ? "grid-cols-1" : "grid-cols-2"} gap-3">${(soloMode ? [role] : ["nam", "ngoc"]).map((r) => `<div class="rounded-2xl border border-indigo-100 bg-white/80 p-3 text-center"><p class="truncate text-xs font-extrabold text-slate-800">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-xs font-semibold ${answers[r] ? (answers[r].correct ? "text-emerald-600" : "text-amber-600") : "text-slate-400"}">${esc(roleStatus(r, answers))}</p><p class="mt-1 text-base font-black tabular-nums text-indigo-600">${Number(roomData.scores?.[r] || 0)} điểm</p></div>`).join("")}</div>
     ${isReveal ? `<div class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><p class="font-extrabold text-emerald-900">✓ Đáp án: ${String.fromCharCode(65 + q.answerIndex)}. ${esc(q.options[q.answerIndex])}</p>${q.explanation ? `<p class="mt-1.5 text-xs sm:text-sm leading-6 text-emerald-800">${esc(q.explanation)}</p>` : ""}</div>` : ""}
   </section>`;
 }
@@ -1042,7 +1097,9 @@ function renderStreakGame() {
   const answer = mine.answers?.[myIndex] || null;
 
   if (mine.completed || !q) {
-    return `<section class="glass-card rounded-3xl p-4 sm:p-6"><div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 text-center"><div class="text-4xl">🏁</div><h2 class="mt-2 text-xl font-black text-emerald-800">Bạn đã hoàn thành ${total} câu!</h2><p class="mt-1 text-sm text-slate-600">Điểm của bạn: <b class="text-indigo-700">${Number(mine.score || 0)}</b> · Đúng ${Number(mine.correctCount || 0)}/${total} · Chuỗi tốt nhất: <b>${Number(mine.bestStreak || 0)}</b></p>${streakMilestoneMarkup(mine,total)}</div><div class="mt-4 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><div class="flex items-center justify-between gap-3"><b class="text-sm text-slate-800">${theirs.completed ? "Đối thủ đã hoàn thành" : `Đang chờ ${esc(otherName)}`}</b><span class="text-xs font-bold text-indigo-600">${otherPercent}%</span></div>${streakMilestoneMarkup(theirs,total)}<p class="mt-2 text-xs text-slate-500">${theirs.completed ? "Cả hai đã hoàn thành. Kết quả trận đấu đã được chốt." : "Bạn có thể ở lại màn hình này để theo dõi tiến độ realtime."}</p></div></section>`;
+    const waitingOpponent = soloMode ? "Bạn đã hoàn thành phần luyện tập cá nhân." : (theirs.completed ? "Cả hai đã hoàn thành. Kết quả trận đấu đã được chốt." : "Bạn có thể ở lại màn hình này để theo dõi tiến độ realtime.");
+    const opponentPanel = soloMode ? "" : `<div class="mt-4 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><div class="flex items-center justify-between gap-3"><b class="text-sm text-slate-800">${theirs.completed ? "Đối thủ đã hoàn thành" : `Đang chờ ${esc(otherName)}`}</b><span class="text-xs font-bold text-indigo-600">${otherPercent}%</span></div>${streakMilestoneMarkup(theirs,total)}<p class="mt-2 text-xs text-slate-500">${waitingOpponent}</p></div>`;
+    return `<section class="glass-card rounded-3xl p-4 sm:p-6"><div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 text-center"><div class="text-4xl">🏁</div><h2 class="mt-2 text-xl font-black text-emerald-800">Bạn đã hoàn thành ${total} câu!</h2><p class="mt-1 text-sm text-slate-600">Điểm của bạn: <b class="text-indigo-700">${Number(mine.score || 0)}</b> · Đúng ${Number(mine.correctCount || 0)}/${total} · Chuỗi tốt nhất: <b>${Number(mine.bestStreak || 0)}</b></p>${streakMilestoneMarkup(mine,total)}<p class="mt-2 text-xs text-slate-500">${waitingOpponent}</p></div>${opponentPanel}</section>`;
   }
 
   const options = q.options.map((option, optionIndex) => {
@@ -1057,12 +1114,12 @@ function renderStreakGame() {
 
   return `<section class="glass-card rounded-3xl p-4 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-3"><div><span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">🔥 ĐƯỜNG ĐUA STREAK</span><p class="mt-2 text-xs font-bold text-slate-500">Câu ${myIndex+1} / ${total} · Làm theo tốc độ riêng</p></div><div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2 text-center"><p class="text-[10px] font-bold uppercase text-amber-600">Chuỗi hiện tại</p><p class="text-2xl font-black tabular-nums text-orange-600">🔥 ${Number(mine.streak||0)}</p></div></div>
-    <div class="mt-4 grid grid-cols-2 gap-3"><div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3"><p class="text-[10px] font-bold uppercase text-indigo-500">Điểm của bạn</p><p class="mt-1 text-2xl font-black tabular-nums text-indigo-700">${Number(mine.score||0)}</p><p class="text-[11px] text-slate-500">Đúng ${Number(mine.correctCount||0)} · Kỷ lục streak ${Number(mine.bestStreak||0)}</p></div><div class="rounded-2xl border border-pink-100 bg-pink-50/70 p-3"><p class="text-[10px] font-bold uppercase text-pink-500">Đối thủ · ${esc(otherName)}</p><p class="mt-1 text-2xl font-black tabular-nums text-pink-700">${Number(theirs.score||0)}</p><p class="text-[11px] text-slate-500">${otherIndex}/${total} câu · ${otherPercent}% · 🔥 ${Number(theirs.streak||0)}</p></div></div>
+    <div class="mt-4 grid ${soloMode ? "grid-cols-1" : "grid-cols-2"} gap-3"><div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3"><p class="text-[10px] font-bold uppercase text-indigo-500">Điểm của bạn</p><p class="mt-1 text-2xl font-black tabular-nums text-indigo-700">${Number(mine.score||0)}</p><p class="text-[11px] text-slate-500">Đúng ${Number(mine.correctCount||0)} · Kỷ lục streak ${Number(mine.bestStreak||0)}</p></div>${soloMode ? "" : `<div class="rounded-2xl border border-pink-100 bg-pink-50/70 p-3"><p class="text-[10px] font-bold uppercase text-pink-500">Đối thủ · ${esc(otherName)}</p><p class="mt-1 text-2xl font-black tabular-nums text-pink-700">${Number(theirs.score||0)}</p><p class="text-[11px] text-slate-500">${otherIndex}/${total} câu · ${otherPercent}% · 🔥 ${Number(theirs.streak||0)}</p></div>`}</div>
     ${streakMilestoneMarkup(mine,total)}
     <div class="mt-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-purple-50/70 to-pink-50/70 p-4 sm:p-5"><p class="text-[10px] font-extrabold tracking-widest text-indigo-600">CÂU HỎI ${myIndex+1}</p><h2 class="mt-1.5 whitespace-pre-wrap text-base font-extrabold leading-relaxed text-slate-900 sm:text-lg">${esc(q.question)}</h2></div>
     <div class="mt-4 grid gap-2.5 sm:grid-cols-2">${options}</div>
     ${answer ? `<div class="mt-4 rounded-2xl border ${answer.correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"} p-4" role="status" aria-live="polite"><div class="text-base font-black ${answer.correct ? "text-emerald-800" : "text-rose-800"}">${answer.correct ? "✓ Chính xác!" : "✕ Chưa chính xác!"}</div><p class="mt-1.5 text-sm font-semibold text-slate-800">Đáp án đúng: <b>${String.fromCharCode(65+q.answerIndex)}. ${esc(q.options[q.answerIndex])}</b></p>${q.explanation ? `<p class="mt-2 text-sm leading-6 text-slate-700"><b>Giải thích:</b> ${esc(q.explanation)}</p>` : `<p class="mt-2 text-xs text-slate-600">Hãy ghi nhớ đáp án đúng trước khi sang câu tiếp theo nhé.</p>`}<p class="mt-2 text-xs font-bold ${answer.correct ? "text-emerald-700" : "text-rose-700"}">${answer.correct ? `+${Number(answer.points||0)} điểm${Number(answer.bonus||0) ? ` (gồm ${Number(answer.bonus)} điểm thưởng streak)` : ""}` : "Không bị trừ điểm · Chuỗi streak đã trở về 0"}</p><button data-action="streak-next" data-question-index="${myIndex}" class="mt-3 w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-extrabold text-white shadow-md hover:brightness-105">${myIndex+1>=total ? "Hoàn thành lượt chơi" : "Đã hiểu – Câu tiếp theo →"}</button></div>` : `<p class="mt-3 text-center text-xs font-semibold text-slate-500">Chọn một đáp án để xem kết quả và lời giải ngay.</p>`}
-    <div class="mt-4 rounded-2xl border border-slate-100 bg-white/80 p-3"><div class="flex items-center justify-between gap-2 text-xs"><b class="text-slate-700">Tiến độ của ${esc(otherName)}</b><b class="text-pink-600">${otherIndex}/${total}</b></div>${streakMilestoneMarkup(theirs,total)}</div>
+    ${soloMode ? "" : `<div class="mt-4 rounded-2xl border border-slate-100 bg-white/80 p-3"><div class="flex items-center justify-between gap-2 text-xs"><b class="text-slate-700">Tiến độ của ${esc(otherName)}</b><b class="text-pink-600">${otherIndex}/${total}</b></div>${streakMilestoneMarkup(theirs,total)}</div>`}
     <div class="mt-3 rounded-2xl border border-amber-100 bg-amber-50/60 p-3 text-xs leading-relaxed text-amber-900"><b>Cách tính điểm:</b> Trả lời đúng +100 điểm. Từ streak thứ 3 được thưởng thêm +2, +4, +6... Trả lời sai không trừ điểm, chỉ đặt lại streak về 0. Bạn sẽ xem đáp án và giải thích trước khi sang câu mới.</div>
   </section>`;
 }
@@ -1119,7 +1176,7 @@ function renderMatchingGame() {
       <div><p class="mb-2 text-center text-xs font-extrabold uppercase tracking-wider text-indigo-600">Từ / Công thức</p><div class="grid gap-2">${termButtons}</div></div>
       <div><p class="mb-2 text-center text-xs font-extrabold uppercase tracking-wider text-pink-600">Nghĩa / Tên gọi</p><div class="grid gap-2">${meaningButtons}</div></div>
     </div>
-    <div class="mt-5 grid grid-cols-2 gap-3">${["nam", "ngoc"].map((r) => `<div class="rounded-2xl border border-indigo-100 bg-white/80 p-3 text-center"><p class="truncate text-xs font-extrabold text-slate-800">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-lg font-black tabular-nums text-indigo-600">${Number(roomData.scores?.[r] || 0)} điểm</p><p class="text-[11px] font-semibold text-slate-500">${Number(roomData.correctCounts?.[r] || 0)} cặp đúng</p></div>`).join("")}</div>
+    <div class="mt-5 grid ${soloMode ? "grid-cols-1" : "grid-cols-2"} gap-3">${(soloMode ? [currentRole()] : ["nam", "ngoc"]).map((r) => `<div class="rounded-2xl border border-indigo-100 bg-white/80 p-3 text-center"><p class="truncate text-xs font-extrabold text-slate-800">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-lg font-black tabular-nums text-indigo-600">${Number(roomData.scores?.[r] || 0)} điểm</p><p class="text-[11px] font-semibold text-slate-500">${Number(roomData.correctCounts?.[r] || 0)} cặp đúng</p></div>`).join("")}</div>
     ${matchNotice && Date.now() < matchNoticeUntil ? `<p class="mt-3 text-center text-xs font-bold text-amber-700">${esc(matchNotice)}</p>` : ""}
     ${roundComplete ? `<p class="mt-4 text-center text-sm font-extrabold text-emerald-600">Hoàn thành lượt! Đang chuyển lượt tiếp theo...</p>` : ""}
   </section>`;
@@ -1132,6 +1189,13 @@ function formatClock(seconds) {
 }
 
 function renderFinishedRoom() {
+  if (soloMode) {
+    const role = currentRole();
+    const progress = roomData.playerProgress?.[role] || {};
+    const duration = formatClock(Math.max(0, Math.floor((Number(roomData.finishedAtMs || Date.now()) - Number(roomData.startedAtMs || Date.now())) / 1000)));
+    root.innerHTML = `<section class="mx-auto w-full max-w-2xl space-y-5"><div class="battle-banner sparkle-bg rounded-3xl p-6 sm:p-8 text-center text-white"><div class="text-5xl">🏁</div><p class="mt-3 text-xs font-extrabold tracking-[0.25em] text-amber-200">HOÀN THÀNH LUYỆN TẬP</p><h1 class="mt-2 text-2xl sm:text-3xl font-black">Bạn đã hoàn thành!</h1><p class="mt-2 text-xs sm:text-sm text-indigo-100">${esc(roomData.setTitle || "Bộ đề")} · ${esc(modeLabel(roomData.gameMode))} · ${duration}</p></div><div class="glass-card rounded-3xl p-5 text-center"><div class="mx-auto w-fit">${avatarMarkup(role, "h-16 w-16")}</div><h2 class="mt-3 text-lg font-extrabold text-slate-900">${esc(roleName(role))}</h2><p class="mt-2 text-4xl font-black text-indigo-700 tabular-nums">${Number(roomData.scores?.[role] || progress.score || 0)} điểm</p><p class="mt-1 text-sm text-slate-500">Đúng ${Number(roomData.correctCounts?.[role] || progress.correctCount || 0)} / ${Number(roomData.questionCount || 0)} ${roomData.gameMode === "matching" ? "cặp" : "câu"}</p>${roomData.gameMode === "streak" ? `<p class="mt-1 text-xs font-bold text-amber-600">🔥 Streak tốt nhất: ${Number(progress.bestStreak || 0)}</p>` : ""}</div><div class="flex flex-col gap-2 sm:flex-row"><button data-action="replay" class="flex-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-sm font-extrabold text-white">↻ Chơi lại</button><button data-action="leave-room" class="rounded-full border border-indigo-200 bg-white px-6 py-3 text-sm font-bold text-slate-700">Về kho bộ đề</button></div></section>`;
+    return;
+  }
   const winner = roomData.winnerRole;
   const draw = !winner;
   const left = roleNameFromHistory(roomData, "nam");
@@ -1206,6 +1270,31 @@ function finishPatch(data, now, reason = "completed", leavingRole = null) {
 
 async function progressSpeedRoom() {
   if (progressBusy || !roomId || !roomSet || view !== "room") return;
+  if (soloMode) {
+    const now = Date.now();
+    if (roomData?.phase === "question" && now >= Number(roomData.questionDeadlineAt || 0)) {
+      const role = currentRole();
+      roomData.answers = { [role]: { choice: -1, correct: false, points: 0, answeredAtMs: now } };
+      roomData.phase = "reveal";
+      roomData.revealUntil = now + 1800;
+      renderRoom();
+    } else if (roomData?.phase === "reveal" && now >= Number(roomData.revealUntil || 0)) {
+      const nextIndex = Number(roomData.currentIndex || 0) + 1;
+      if (nextIndex >= speedQuestions().length) {
+        roomData.status = "finished";
+        roomData.phase = "finished";
+        roomData.finishedAtMs = now;
+      } else {
+        roomData.currentIndex = nextIndex;
+        roomData.phase = "question";
+        roomData.answers = {};
+        roomData.questionDeadlineAt = now + SPEED_SECONDS * 1000;
+        roomData.revealUntil = null;
+      }
+      renderRoom();
+    }
+    return;
+  }
   progressBusy = true;
   try {
     const ref = doc(db, "arena_rooms", roomId);
@@ -1254,8 +1343,20 @@ async function submitSpeedAnswer(choiceIndex, questionIndex) {
   const questions = speedQuestions();
   const question = questions[questionIndex];
   if (!question || !Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= question.options.length) return;
-  const ref = doc(db, "arena_rooms", roomId);
   const now = Date.now();
+  if (soloMode) {
+    if (roomData.phase !== "question" || Number(roomData.currentIndex) !== questionIndex || roomData.answers?.[role]) return;
+    const correct = choiceIndex === question.answerIndex;
+    const points = correct ? 100 : 0;
+    roomData.answers = { [role]: { choice: choiceIndex, correct, points, answeredAtMs: now } };
+    roomData.scores[role] = Number(roomData.scores?.[role] || 0) + points;
+    if (correct) roomData.correctCounts[role] = Number(roomData.correctCounts?.[role] || 0) + 1;
+    roomData.phase = "reveal";
+    roomData.revealUntil = now + 1800;
+    renderRoom();
+    return;
+  }
+  const ref = doc(db, "arena_rooms", roomId);
   let submitted = false;
   await runTransaction(db, async (transaction) => {
     submitted = false;
@@ -1306,8 +1407,24 @@ async function submitStreakAnswer(choiceIndex, questionIndex) {
   const questions = speedQuestions();
   const question = questions[questionIndex];
   if (!question || !Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= question.options.length) return;
-  const ref = doc(db, "arena_rooms", roomId);
   const now = Date.now();
+  if (soloMode) {
+    const mine = roomData.playerProgress?.[role];
+    if (!mine || mine.completed || Number(mine.currentIndex || 0) !== questionIndex || mine.answers?.[questionIndex]) return;
+    const correct = choiceIndex === question.answerIndex;
+    const nextStreak = correct ? Number(mine.streak || 0) + 1 : 0;
+    const bonus = correct && nextStreak >= 3 ? (nextStreak - 2) * 2 : 0;
+    const points = correct ? 100 + bonus : 0;
+    const answers = { ...(mine.answers || {}), [questionIndex]: { choice: choiceIndex, correct, points, bonus, answeredAtMs: now } };
+    roomData.playerProgress[role] = { ...mine, score: Number(mine.score || 0) + points, correctCount: Number(mine.correctCount || 0) + (correct ? 1 : 0), streak: nextStreak, bestStreak: Math.max(Number(mine.bestStreak || 0), nextStreak), answers };
+    roomData.scores[role] = roomData.playerProgress[role].score;
+    roomData.correctCounts[role] = roomData.playerProgress[role].correctCount;
+    roomData.streaks[role] = nextStreak;
+    roomData.bestStreaks[role] = roomData.playerProgress[role].bestStreak;
+    renderRoom();
+    return;
+  }
+  const ref = doc(db, "arena_rooms", roomId);
   let submitted = false;
   await runTransaction(db, async (transaction) => {
     submitted = false;
@@ -1342,8 +1459,21 @@ async function submitStreakAnswer(choiceIndex, questionIndex) {
 async function advanceStreakQuestion(questionIndex) {
   const role = currentRole();
   if (!role || !roomId || !roomData || roomData.gameMode !== "streak") return;
-  const ref = doc(db, "arena_rooms", roomId);
   const now = Date.now();
+  if (soloMode) {
+    const mine = roomData.playerProgress?.[role];
+    if (!mine || mine.completed || Number(mine.currentIndex || 0) !== questionIndex || !mine.answers?.[questionIndex]) return;
+    const nextIndex = questionIndex + 1;
+    roomData.playerProgress[role] = { ...mine, currentIndex: nextIndex, completed: nextIndex >= Number(roomData.questionCount || speedQuestions().length) };
+    if (roomData.playerProgress[role].completed) {
+      roomData.status = "finished";
+      roomData.phase = "finished";
+      roomData.finishedAtMs = now;
+    }
+    renderRoom();
+    return;
+  }
+  const ref = doc(db, "arena_rooms", roomId);
   let advanced = false;
   await runTransaction(db, async (transaction) => {
     advanced = false;
@@ -1398,8 +1528,29 @@ async function submitMatchingPair(termIndex, meaningIndex) {
   const roundIndex = Number(roomData.currentIndex || 0);
   const roundItems = matchingRound(roundIndex);
   if (!roundItems.some((item) => item.pairIndex === termIndex)) return;
-  const ref = doc(db, "arena_rooms", roomId);
   const now = Date.now();
+  if (soloMode) {
+    const existing = (roomData.matchedPairs || []).map(Number);
+    if (existing.includes(termIndex)) return;
+    const roundItems = matchingRound(Number(roomData.currentIndex || 0));
+    if (!roundItems.some((item) => item.pairIndex === termIndex)) return;
+    roomData.matchedPairs = [...existing, termIndex];
+    roomData.scores[role] = Number(roomData.scores?.[role] || 0) + 50;
+    roomData.correctCounts[role] = Number(roomData.correctCounts?.[role] || 0) + 1;
+    const allPairs = getRoomPairs();
+    if (roomData.matchedPairs.length >= allPairs.length) {
+      roomData.status = "finished";
+      roomData.phase = "finished";
+      roomData.finishedAtMs = now;
+    } else if (roundItems.every((item) => roomData.matchedPairs.includes(item.pairIndex))) {
+      roomData.currentIndex = Number(roomData.currentIndex || 0) + 1;
+    }
+    matchNotice = "Ghép đúng! +50 điểm.";
+    matchNoticeUntil = Date.now() + 1200;
+    renderRoom();
+    return;
+  }
+  const ref = doc(db, "arena_rooms", roomId);
   let matched = false;
   await runTransaction(db, async (transaction) => {
     matched = false;
@@ -1440,6 +1591,7 @@ async function submitMatchingPair(termIndex, meaningIndex) {
 async function leaveRoom() {
   const role = currentRole();
   if (!roomId) return showLibrary();
+  if (soloMode) return showLibrary();
   const id = roomId;
   const ref = doc(db, "arena_rooms", id);
   const now = Date.now();
@@ -1497,6 +1649,7 @@ async function saveHistory(data) {
 
 function showLibrary() {
   if (!root) return;
+  soloMode = false;
   stopSubscriptions();
   stopTimer();
   view = "library";

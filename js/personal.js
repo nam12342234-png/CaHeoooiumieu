@@ -9,7 +9,7 @@ function renderMindmapCard(mm) {
   const root = rawLines[0] || mm.title;
   const branches = rawLines.slice(1);
   return `
-    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+    <div data-search-item="${escapeText(mm.id)}" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <span class="font-semibold text-sm">${escapeText(mm.title)} <span class="text-xs text-slate-400 font-normal">(${escapeText(mm.subject || "")})</span></span>
         <div class="flex items-center gap-2">
@@ -61,7 +61,7 @@ export function renderPersonalSpace(owner) {
             ? `<p class="text-xs text-slate-400 py-6 text-center border border-dashed rounded-xl">Chưa có lịch học nào. Bấm "+ Thêm lịch" để tạo.</p>`
             : `<div class="space-y-2 max-h-72 overflow-y-auto custom-scroll">
                 ${schedules.map(s => `
-                  <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex items-start justify-between gap-2">
+                  <div data-search-item="${escapeText(s.id)}" class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex items-start justify-between gap-2">
                     <div>
                       <div class="text-xs font-semibold text-${accent}-600">${escapeText(s.subject || "")} • ${escapeText(s.time || "")}</div>
                       <div class="font-semibold text-sm ${s.done ? 'line-through text-slate-400' : ''}">${escapeText(s.title)}</div>
@@ -88,18 +88,21 @@ export function renderPersonalSpace(owner) {
                 ${assignments.map(a => {
                   const cleanLink = sanitizeUrl(a.linkUrl || "");
                   return `
-                    <div onclick="handleAssignmentCardClick('${a.id}')" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-${accent}-50/50 transition cursor-pointer flex items-start justify-between gap-2">
+                    <div data-search-item="${escapeText(a.id)}" onclick="handleAssignmentCardClick('${a.id}')" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-${accent}-50/50 transition cursor-pointer flex items-start justify-between gap-2">
                       <div class="min-w-0 flex-1 space-y-1">
                         <div class="flex items-center gap-2 flex-wrap">
                           <span class="text-xs font-bold text-${accent}-700">${escapeText(a.subject || "Môn học")}</span>
+                          ${a.assignmentType === "mini-game" ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🎮 Nhiệm vụ mini-game</span>` : ""}
                           ${cleanLink ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold">Có link ↗</span>` : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-semibold">Bấm xem chi tiết</span>`}
                         </div>
                         <div class="font-bold text-sm text-slate-900 break-words">${escapeText(a.title)}</div>
                         ${cleanLink ? `<div class="text-xs text-sky-600 underline break-all">${escapeText(cleanLink)}</div>` : ""}
                         ${a.content ? `<p class="text-xs text-slate-600 line-clamp-2 whitespace-pre-line">${escapeText(a.content)}</p>` : ""}
                         ${a.fileName ? `<div class="text-[11px] text-indigo-600 font-medium">File: ${escapeText(a.fileName)}</div>` : ""}
+                        ${a.assignmentType === "mini-game" ? `<div class="text-[11px] text-emerald-700 font-semibold">Trò chơi: ${escapeText(a.gameTitle || "Mini-game đã giao")}</div>` : ""}
                       </div>
                       <div class="flex flex-col items-end gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                        ${a.assignmentType === "mini-game" ? `<button onclick="event.stopPropagation(); playAssignedGame('${escapeText(a.gameId || "")}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">▶ Chơi game</button>` : ""}
                         ${cleanLink ? `<a href="${escapeText(cleanLink)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700">Mở link</a>` : ""}
                         <button onclick="openAssignmentDetailModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100">Chi tiết</button>
                         <button onclick="deleteDocItem('assignments', '${a.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs hover:bg-rose-100">Xóa</button>
@@ -123,7 +126,7 @@ export function renderPersonalSpace(owner) {
             ? `<p class="text-xs text-slate-400 py-6 text-center border border-dashed rounded-xl">Chưa có câu sai nào được ghi lại.</p>`
             : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 ${mistakes.map(m => `
-                  <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 space-y-1.5">
+                  <div data-search-item="${escapeText(m.id)}" class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 space-y-1.5">
                     <div class="flex items-center justify-between">
                       <span class="text-xs font-bold text-amber-700">${escapeText(m.subject || "Môn học")}</span>
                       <button onclick="deleteDocItem('mistakes', '${m.id}')" class="text-xs text-rose-600 hover:underline">Xóa</button>
@@ -171,7 +174,7 @@ export function renderPersonalSpace(owner) {
             ? `<p class="text-xs text-slate-400 py-6 text-center border border-dashed rounded-xl">Chưa có mô hình 3D nào. Thêm link hoặc chọn file .glb.</p>`
             : `<div class="space-y-3 max-h-80 overflow-y-auto custom-scroll">
                 ${models3d.map(item => `
-                  <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                  <div data-search-item="${escapeText(item.id)}" class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
                     <div class="flex items-center justify-between">
                       <div>
                         <span class="text-xs font-semibold text-${accent}-600">${escapeText(item.subject || "")}</span>
@@ -211,6 +214,7 @@ window.openAssignmentDetailModal = (id) => {
         <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">${escapeText(a.subject || "Môn học")}</span>
         <h3 class="font-extrabold text-xl mt-2 break-words">${escapeText(a.title)}</h3>
       </div>
+      ${a.assignmentType === "mini-game" ? `<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3"><p class="text-xs font-bold text-emerald-800">🎮 Nhiệm vụ mini-game</p><p class="mt-1 text-sm text-emerald-900">${escapeText(a.gameTitle || "Mini-game")}</p><button onclick="playAssignedGame('${escapeText(a.gameId || "")}')" class="mt-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">▶ Bắt đầu trò chơi</button></div>` : ""}
       ${cleanLink ? `
         <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-2">
           <a href="${escapeText(cleanLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-700 underline break-all">${escapeText(cleanLink)}</a>
@@ -277,6 +281,9 @@ window.openAddAssignmentModal = (owner) => {
     <form id="assignment-form" onsubmit="submitAssignment(event, '${owner}')" class="space-y-3">
       <input name="subject" required placeholder="Môn học" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <input name="title" required placeholder="Tiêu đề bài tập / tài liệu" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <label class="block text-xs font-semibold text-slate-600">Loại nhiệm vụ</label>
+      <select name="assignmentType" onchange="toggleAssignmentGameField(this.value)" class="w-full px-3 py-2 rounded-xl border text-sm"><option value="study">📚 Bài tập / tài liệu</option><option value="mini-game">🎮 Nhiệm vụ mini-game</option></select>
+      <div id="assignment-game-field" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-2"><label class="block text-xs font-bold text-emerald-800">Chọn mini-game cần hoàn thành</label><select name="gameId" class="w-full px-3 py-2 rounded-xl border text-sm">${state.games.map((g) => `<option value="${escapeText(g.id)}">${escapeText(g.title || "Mini-game")}</option>`).join("")}</select>${state.games.length ? "" : `<p class="text-[11px] text-rose-600">Kho mini-game chưa có trò chơi nào. Hãy thêm game trước khi giao.</p>`}</div>
       <input name="linkUrl" placeholder="Đường link bài tập / tài liệu (tùy chọn — có link sẽ mở link khi bấm)" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <textarea name="content" rows="3" placeholder="Đề bài, lời giải hoặc ghi chú..." class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
       <div id="assignment-drop-zone" class="drop-zone text-xs text-slate-600 space-y-2">
@@ -323,10 +330,18 @@ window.submitAssignment = async (e, owner) => {
   const file = (pickedFile && pickedFile.size > 0) ? pickedFile : droppedAssignmentFile;
   try {
     const fileData = (file && file.size > 0) ? await fileToDataUrl(file) : "";
+    const assignmentType = String(fd.get("assignmentType") || "study");
+    const gameId = assignmentType === "mini-game" ? String(fd.get("gameId") || "") : "";
+    const assignedGame = gameId ? state.games.find((game) => game.id === gameId) : null;
+    if (assignmentType === "mini-game" && !assignedGame) throw new Error("Bạn cần thêm ít nhất một mini-game trước khi giao nhiệm vụ.");
     await addDoc(collection(db, "assignments"), {
       owner,
       subject: fd.get("subject"),
       title: fd.get("title"),
+      assignmentType,
+      gameId,
+      gameTitle: assignedGame?.title || "",
+      assignedBy: state.activeRole,
       linkUrl: (fd.get("linkUrl") || "").trim(),
       content: fd.get("content") || "",
       fileName: (file && file.size > 0) ? file.name : "",
@@ -340,6 +355,19 @@ window.submitAssignment = async (e, owner) => {
   }
 };
 
+window.toggleAssignmentGameField = (value) => {
+  document.getElementById("assignment-game-field")?.classList.toggle("hidden", value !== "mini-game");
+};
+
+window.playAssignedGame = (gameId) => {
+  const game = state.games.find((item) => item.id === gameId);
+  if (!game) {
+    alert("Mini-game này không còn trong kho. Hãy kiểm tra xem trò chơi đã bị xóa chưa.");
+    return;
+  }
+  if (typeof window.playGame === "function") window.playGame(gameId);
+};
+
 window.openSendAssignmentToPartnerModal = () => {
   droppedAssignmentFile = null;
   const targetOwner = state.activeRole === "nam" ? "ngoc" : "nam";
@@ -349,6 +377,9 @@ window.openSendAssignmentToPartnerModal = () => {
     <form id="assignment-form" onsubmit="submitAssignment(event, '${targetOwner}')" class="space-y-3">
       <input name="subject" required placeholder="Môn học" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <input name="title" required placeholder="Tên bài tập giao" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <label class="block text-xs font-semibold text-slate-600">Loại nhiệm vụ</label>
+      <select name="assignmentType" onchange="toggleAssignmentGameField(this.value)" class="w-full px-3 py-2 rounded-xl border text-sm"><option value="study">📚 Bài tập / tài liệu</option><option value="mini-game">🎮 Giao nhiệm vụ mini-game</option></select>
+      <div id="assignment-game-field" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-2"><label class="block text-xs font-bold text-emerald-800">Chọn mini-game cần hoàn thành</label><select name="gameId" class="w-full px-3 py-2 rounded-xl border text-sm">${state.games.map((g) => `<option value="${escapeText(g.id)}">${escapeText(g.title || "Mini-game")}</option>`).join("")}</select>${state.games.length ? "" : `<p class="text-[11px] text-rose-600">Kho mini-game chưa có trò chơi nào. Hãy thêm game trước khi giao.</p>`}</div>
       <input name="linkUrl" placeholder="Đường link bài tập / tài liệu (tùy chọn)" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <textarea name="content" rows="3" placeholder="Nội dung đề bài hoặc dặn dò..." class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
       <div id="assignment-drop-zone" class="drop-zone text-xs text-slate-600 space-y-2">
