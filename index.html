@@ -782,6 +782,24 @@
       body[data-mobile-view="arena"] #arena-screen-root > .battle-banner { padding:16px !important; }
       body[data-mobile-view="arena"] #arena-screen-root .grid { min-width:0; }
       body[data-mobile-view="arena"] #arena-screen-root article { min-width:0; }
+      body[data-mobile-view="arena"] .arena-room-card { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+      body[data-mobile-view="arena"] .arena-room-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:100%; }
+      body[data-mobile-view="arena"] .arena-room-actions button,
+      body[data-mobile-view="arena"] .arena-room-join { min-height:44px; width:100%; border-radius:14px; padding:10px 12px; font-size:13px; font-weight:900; }
+      body[data-mobile-view="arena"] .arena-room-open { color:#fff; background:linear-gradient(110deg,#6759d7,#9362de); }
+      body[data-mobile-view="arena"] .arena-room-delete { color:#be3654; background:#fff1f2; border:1px solid #fecdd3; }
+      body[data-mobile-view="arena"] .arena-room-join { color:#fff; background:linear-gradient(110deg,#f59e0b,#f97316); }
+      body[data-mobile-view="arena"] .arena-room-join.is-disabled { color:#64748b; background:#e2e8f0; }
+      body[data-mobile-view="arena"] #arena-screen-root button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    }
+    @media (min-width:640px) {
+      .arena-room-card { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+      .arena-room-actions { display:flex; flex-shrink:0; gap:8px; }
+      .arena-room-actions button, .arena-room-join { min-height:40px; border-radius:999px; padding:9px 16px; font-size:12px; font-weight:900; white-space:nowrap; }
+      .arena-room-open { color:#fff; background:linear-gradient(110deg,#6759d7,#9362de); }
+      .arena-room-delete { color:#be3654; background:#fff1f2; border:1px solid #fecdd3; }
+      .arena-room-join { color:#fff; background:linear-gradient(110deg,#f59e0b,#f97316); }
+      .arena-room-join.is-disabled { color:#64748b; background:#e2e8f0; }
     }
 
   

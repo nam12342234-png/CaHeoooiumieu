@@ -308,7 +308,7 @@ function renderLibrary() {
             <button data-action="choose-mode" data-set-id="${esc(set.id)}" class="flex-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-xs hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40" ${role ? "" : "disabled"}>⚔️ Tạo phòng đấu</button>
             <button data-action="open-solo-mode" data-set-id="${esc(set.id)}" class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 disabled:opacity-40" ${role ? "" : "disabled"}>🎯 Chơi solo</button>
             <button data-action="preview" data-set-id="${esc(set.id)}" class="rounded-full border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">Xem</button>
-            <button data-action="delete-set" data-set-id="${esc(set.id)}" class="rounded-full border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100" aria-label="Xóa bộ đề">Xóa</button>
+            <button data-action="request-delete-set" data-set-id="${esc(set.id)}" class="rounded-full border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100" aria-label="Xóa bộ đề">Xóa</button>
           </div>
           <p class="mt-2.5 text-[11px] text-slate-400">Người nhập: ${esc(createdBy)}</p>
         </div>
@@ -317,9 +317,13 @@ function renderLibrary() {
 
   const roomCards = waitingRooms.map((room) => {
     const host = room.hostRole;
-    const canJoin = role && role !== host && room.status === "waiting";
+    const canManage = !!role && role === host && room.status === "waiting";
+    const canJoin = !!role && role !== host && room.status === "waiting";
+    const controls = canManage
+      ? `<div class="arena-room-actions"><button type="button" data-action="open-room" data-room-id="${esc(room.id)}" class="arena-room-open">Mở phòng</button><button type="button" data-action="request-delete-room" data-room-id="${esc(room.id)}" class="arena-room-delete">Xóa phòng</button></div>`
+      : `<button type="button" data-action="join-room" data-room-id="${esc(room.id)}" class="arena-room-join ${canJoin ? "" : "is-disabled"}" ${canJoin ? "" : "disabled"}>Vào thi đấu →</button>`;
     return `
-      <article class="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50/90 to-orange-50/70 p-3.5 sm:flex-row sm:items-center sm:justify-between shadow-xs">
+      <article class="arena-room-card rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50/90 to-orange-50/70 p-3.5 shadow-xs">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800">● ĐANG CHỜ</span>
@@ -329,7 +333,7 @@ function renderLibrary() {
           <p class="mt-1 truncate font-extrabold text-slate-900">${esc(room.setTitle || "Phòng đấu học tập")}</p>
           <p class="text-xs text-slate-600">${esc(roleName(host))} đang chờ đối thủ · ${esc(modeLabel(room.gameMode))} · ${Number(room.questionCount || 0)} ${room.gameMode === "matching" ? "cặp" : "câu"}</p>
         </div>
-        <button data-action="join-room" data-room-id="${esc(room.id)}" class="rounded-full px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-xs ${canJoin ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:opacity-95" : "bg-slate-200 text-slate-500"}" ${canJoin ? "" : "disabled"}>Vào thi đấu →</button>
+        ${controls}
       </article>`;
   }).join("");
 
@@ -491,6 +495,21 @@ function renderModal() {
       </div>
     </div>`;
   }
+  if (modal.type === "confirm-delete-set" || modal.type === "confirm-delete-room") {
+    const isRoom = modal.type === "confirm-delete-room";
+    const title = modal.roomTitle || modal.setTitle || (isRoom ? "phòng đấu" : "bộ đề");
+    return `<div class="fixed inset-0 z-[60] grid place-items-center bg-slate-950/55 p-4" data-modal-backdrop>
+      <section class="w-full max-w-sm rounded-3xl border border-rose-100 bg-white p-5 shadow-2xl">
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-rose-50 text-2xl">🗑️</div>
+        <h3 class="mt-3 text-center text-lg font-black text-slate-900">${isRoom ? "Xóa phòng chờ?" : "Xóa bộ đề?"}</h3>
+        <p class="mt-2 break-words text-center text-sm leading-6 text-slate-600">Bạn đang xóa <b>${esc(title)}</b>. Thao tác này không thể hoàn tác.</p>
+        <div class="mt-5 grid grid-cols-2 gap-2">
+          <button type="button" data-action="close-modal" class="min-h-11 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-600">Giữ lại</button>
+          <button type="button" data-action="${isRoom ? "confirm-delete-room" : "confirm-delete-set"}" class="min-h-11 rounded-xl bg-rose-600 px-3 py-2.5 text-sm font-extrabold text-white">Xóa</button>
+        </div>
+      </section>
+    </div>`;
+  }
   if (modal.type === "choose-mode" || modal.type === "choose-solo") {
     const isSoloPicker = modal.type === "choose-solo";
     const set = sets.find((item) => item.id === modal.setId);
@@ -573,8 +592,24 @@ function handleClick(event) {
     else createRoom(target.dataset.setId, target.dataset.mode, count).catch(showAsyncError);
   } else if (action === "join-room") {
     joinWaitingRoom(target.dataset.roomId).catch(showAsyncError);
-  } else if (action === "delete-set") {
-    deleteQuestionSet(target.dataset.setId).catch(showAsyncError);
+  } else if (action === "open-room") {
+    openRoom(target.dataset.roomId).catch(showAsyncError);
+  } else if (action === "request-delete-room") {
+    const room = waitingRooms.find((item) => item.id === target.dataset.roomId);
+    if (room) {
+      modal = { type: "confirm-delete-room", roomId: room.id, roomTitle: room.setTitle || "Phòng đấu" };
+      renderLibrary();
+    }
+  } else if (action === "confirm-delete-room") {
+    deleteWaitingRoom(modal?.roomId).catch(showAsyncError);
+  } else if (action === "request-delete-set" || action === "delete-set") {
+    const set = sets.find((item) => item.id === target.dataset.setId);
+    if (set) {
+      modal = { type: "confirm-delete-set", setId: set.id, setTitle: set.title };
+      renderLibrary();
+    }
+  } else if (action === "confirm-delete-set") {
+    deleteQuestionSet(modal?.setId).catch(showAsyncError);
   } else if (action === "answer") {
     submitSpeedAnswer(Number(target.dataset.index), Number(target.dataset.questionIndex)).catch(showAsyncError);
   } else if (action === "streak-answer") {
@@ -636,7 +671,7 @@ function showAsyncError(error) {
     matchNotice = message;
     matchNoticeUntil = Date.now() + 4000;
     if (!roomData && root) {
-      root.innerHTML = `<section class="glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">⚠️</div><h2 class="mt-3 text-xl font-black text-slate-900">Không thể mở phòng đấu</h2><p class="mt-2 text-sm text-rose-600">${esc(message)}</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-5 py-3 font-bold text-white">Về kho bộ đề</button></section>`;
+      root.innerHTML = `<section id="arena-screen-root" class="mobile-arena-screen w-full min-w-0 glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">⚠️</div><h2 class="mt-3 text-xl font-black text-slate-900">Không thể mở phòng đấu</h2><p class="mt-2 text-sm text-rose-600">${esc(message)}</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-5 py-3 font-bold text-white">Về kho bộ đề</button></section>`;
     } else renderRoom();
   }
 }
@@ -730,12 +765,28 @@ async function importQuestionSet(file) {
 async function deleteQuestionSet(setId) {
   const set = sets.find((item) => item.id === setId);
   if (!set) return;
-  if (!window.confirm(`Xóa bộ đề “${set.title}”? Thao tác này không thể hoàn tác.`)) return;
   const linkedRooms = await getDocs(query(collection(db, "arena_rooms"), where("setId", "==", setId)));
   const activeRoom = linkedRooms.docs.find((item) => ["waiting", "playing"].includes(item.data().status));
   if (activeRoom) throw new Error("Không thể xóa bộ đề đang được một phòng chờ hoặc phòng thi sử dụng.");
   await deleteDoc(doc(db, "question_sets", setId));
+  modal = null;
   setNotice(`Đã xóa bộ đề “${set.title}”.`, "success");
+}
+
+async function deleteWaitingRoom(id) {
+  const role = currentRole();
+  if (!id || !role) throw new Error("Không xác định được phòng hoặc vai người chơi.");
+  const roomRef = doc(db, "arena_rooms", id);
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(roomRef);
+    if (!snapshot.exists()) throw new Error("Phòng đã được xóa hoặc không còn tồn tại.");
+    const data = snapshot.data();
+    if (data.hostRole !== role) throw new Error("Chỉ chủ phòng mới có thể xóa phòng này.");
+    if (data.status !== "waiting") throw new Error("Chỉ có thể xóa phòng đang chờ. Phòng đã bắt đầu sẽ không bị xóa.");
+    transaction.delete(roomRef);
+  });
+  modal = null;
+  setNotice("Đã xóa phòng chờ.", "success");
 }
 
 function getSetSpeedQuestions(set) {
@@ -904,7 +955,7 @@ async function openRoom(id) {
   selectedMeaning = null;
   matchOrderKey = "";
   matchMeaningOrder = [];
-  root.innerHTML = `<div class="glass-card mx-auto max-w-4xl rounded-3xl px-4 py-12 text-center text-slate-600"><div class="text-3xl">⏳</div><p class="mt-3 font-semibold">Đang kết nối phòng đấu...</p></div>`;
+  root.innerHTML = `<section id="arena-screen-root" class="mobile-arena-screen w-full min-w-0"><div class="glass-card mx-auto max-w-4xl rounded-3xl px-4 py-12 text-center text-slate-600"><div class="text-3xl">⏳</div><p class="mt-3 font-semibold">Đang kết nối phòng đấu...</p></div></section>`;
 
   const roomSnapshot = await getDoc(doc(db, "arena_rooms", id));
   if (!roomSnapshot.exists()) throw new Error("Phòng đấu không còn tồn tại.");
@@ -968,7 +1019,7 @@ function playerSummaryCard(role, data) {
 function renderRoom() {
   if (!root || view !== "room") return;
   if (!roomData) {
-    root.innerHTML = `<div class="glass-card mx-auto max-w-4xl rounded-3xl px-4 py-10 text-center text-slate-600">Đang tải dữ liệu phòng...</div>`;
+    root.innerHTML = `<section id="arena-screen-root" class="mobile-arena-screen w-full min-w-0"><div class="glass-card mx-auto max-w-4xl rounded-3xl px-4 py-10 text-center text-slate-600">Đang tải dữ liệu phòng...</div></section>`;
     return;
   }
   const role = currentRole();
@@ -981,11 +1032,11 @@ function renderRoom() {
   }
   if (status === "cancelled" || status === "closed") {
     stopTimer();
-    root.innerHTML = `<section class="glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">🚪</div><h2 class="mt-3 text-2xl font-black text-slate-900">Phòng đấu đã đóng</h2><p class="mt-2 text-sm text-slate-500">${roomData.finishReason === "missing" ? "Phòng không còn tồn tại." : "Chủ phòng đã hủy phòng chờ hoặc trận đấu đã kết thúc."}</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-6 py-3 font-extrabold text-white">Về kho bộ đề</button></section>`;
+    root.innerHTML = `<section id="arena-screen-root" class="mobile-arena-screen w-full min-w-0 glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">🚪</div><h2 class="mt-3 text-2xl font-black text-slate-900">Phòng đấu đã đóng</h2><p class="mt-2 text-sm text-slate-500">${roomData.finishReason === "missing" ? "Phòng không còn tồn tại." : "Chủ phòng đã hủy phòng chờ hoặc trận đấu đã kết thúc."}</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-6 py-3 font-extrabold text-white">Về kho bộ đề</button></section>`;
     return;
   }
   if (!participant) {
-    root.innerHTML = `<section class="glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">🔒</div><h2 class="mt-3 text-2xl font-black text-slate-900">Bạn không thuộc phòng này</h2><p class="mt-2 text-sm text-slate-500">Phòng chỉ dành cho hai vai nam và ngoc đã tham gia.</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-6 py-3 font-extrabold text-white">Về kho bộ đề</button></section>`;
+    root.innerHTML = `<section id="arena-screen-root" class="mobile-arena-screen w-full min-w-0 glass-card mx-auto max-w-xl rounded-3xl px-4 py-12 text-center"><div class="text-4xl">🔒</div><h2 class="mt-3 text-2xl font-black text-slate-900">Bạn không thuộc phòng này</h2><p class="mt-2 text-sm text-slate-500">Phòng chỉ dành cho hai vai nam và ngoc đã tham gia.</p><button data-action="back-library" class="mt-6 rounded-full bg-indigo-600 px-6 py-3 font-extrabold text-white">Về kho bộ đề</button></section>`;
     return;
   }
 
@@ -1002,7 +1053,7 @@ function renderRoom() {
       : roomData.gameMode === "streak" ? renderStreakGame()
         : renderMatchingGame();
 
-  root.innerHTML = `<section class="mx-auto w-full max-w-4xl space-y-4">
+  root.innerHTML = `<section id="arena-screen-root" class="mobile-arena-screen mx-auto w-full min-w-0 max-w-4xl space-y-4">
     <header class="glass-card rounded-3xl p-4 sm:p-5">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -1204,7 +1255,7 @@ function renderFinishedRoom() {
     const role = currentRole();
     const progress = roomData.playerProgress?.[role] || {};
     const duration = formatClock(Math.max(0, Math.floor((Number(roomData.finishedAtMs || Date.now()) - Number(roomData.startedAtMs || Date.now())) / 1000)));
-    root.innerHTML = `<section class="mx-auto w-full max-w-2xl space-y-5"><div class="battle-banner sparkle-bg rounded-3xl p-6 sm:p-8 text-center text-white"><div class="text-5xl">🏁</div><p class="mt-3 text-xs font-extrabold tracking-[0.25em] text-amber-200">HOÀN THÀNH LUYỆN TẬP</p><h1 class="mt-2 text-2xl sm:text-3xl font-black">Bạn đã hoàn thành!</h1><p class="mt-2 text-xs sm:text-sm text-indigo-100">${esc(roomData.setTitle || "Bộ đề")} · ${esc(modeLabel(roomData.gameMode))} · ${duration}</p></div><div class="glass-card rounded-3xl p-5 text-center"><div class="mx-auto w-fit">${avatarMarkup(role, "h-16 w-16")}</div><h2 class="mt-3 text-lg font-extrabold text-slate-900">${esc(roleName(role))}</h2><p class="mt-2 text-4xl font-black text-indigo-700 tabular-nums">${Number(roomData.scores?.[role] || progress.score || 0)} điểm</p><p class="mt-1 text-sm text-slate-500">Đúng ${Number(roomData.correctCounts?.[role] || progress.correctCount || 0)} / ${Number(roomData.questionCount || 0)} ${roomData.gameMode === "matching" ? "cặp" : "câu"}</p>${roomData.gameMode === "streak" ? `<p class="mt-1 text-xs font-bold text-amber-600">🔥 Streak tốt nhất: ${Number(progress.bestStreak || 0)}</p>` : ""}</div><div class="flex flex-col gap-2 sm:flex-row"><button data-action="replay" class="flex-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-sm font-extrabold text-white">↻ Chơi lại</button><button data-action="leave-room" class="rounded-full border border-indigo-200 bg-white px-6 py-3 text-sm font-bold text-slate-700">Về kho bộ đề</button></div></section>`;
+    root.innerHTML = `<section id="arena-screen-root" class="mobile-arena-screen mx-auto w-full min-w-0 max-w-2xl space-y-5"><div class="battle-banner sparkle-bg rounded-3xl p-6 sm:p-8 text-center text-white"><div class="text-5xl">🏁</div><p class="mt-3 text-xs font-extrabold tracking-[0.25em] text-amber-200">HOÀN THÀNH LUYỆN TẬP</p><h1 class="mt-2 text-2xl sm:text-3xl font-black">Bạn đã hoàn thành!</h1><p class="mt-2 text-xs sm:text-sm text-indigo-100">${esc(roomData.setTitle || "Bộ đề")} · ${esc(modeLabel(roomData.gameMode))} · ${duration}</p></div><div class="glass-card rounded-3xl p-5 text-center"><div class="mx-auto w-fit">${avatarMarkup(role, "h-16 w-16")}</div><h2 class="mt-3 text-lg font-extrabold text-slate-900">${esc(roleName(role))}</h2><p class="mt-2 text-4xl font-black text-indigo-700 tabular-nums">${Number(roomData.scores?.[role] || progress.score || 0)} điểm</p><p class="mt-1 text-sm text-slate-500">Đúng ${Number(roomData.correctCounts?.[role] || progress.correctCount || 0)} / ${Number(roomData.questionCount || 0)} ${roomData.gameMode === "matching" ? "cặp" : "câu"}</p>${roomData.gameMode === "streak" ? `<p class="mt-1 text-xs font-bold text-amber-600">🔥 Streak tốt nhất: ${Number(progress.bestStreak || 0)}</p>` : ""}</div><div class="flex flex-col gap-2 sm:flex-row"><button data-action="replay" class="flex-1 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-sm font-extrabold text-white">↻ Chơi lại</button><button data-action="leave-room" class="rounded-full border border-indigo-200 bg-white px-6 py-3 text-sm font-bold text-slate-700">Về kho bộ đề</button></div></section>`;
     return;
   }
   const winner = roomData.winnerRole;
@@ -1217,7 +1268,7 @@ function renderFinishedRoom() {
   const duration = roomData.startedAtMs && roomData.finishedAtMs
     ? formatClock(Math.max(0, Math.floor((roomData.finishedAtMs - roomData.startedAtMs) / 1000)))
     : "--:--";
-  root.innerHTML = `<section class="mx-auto w-full max-w-3xl space-y-5">
+  root.innerHTML = `<section id="arena-screen-root" class="mobile-arena-screen mx-auto w-full min-w-0 max-w-3xl space-y-5">
     <div class="battle-banner sparkle-bg rounded-3xl p-6 sm:p-8 text-center text-white">
       <div class="text-5xl">${draw ? "🤝" : "🏆"}</div>
       <p class="mt-3 text-xs font-extrabold tracking-[0.25em] text-amber-200">TRẬN ĐẤU KẾT THÚC</p>
