@@ -552,7 +552,7 @@
       .mobile-nav-item.active { color:#6156cb; background:linear-gradient(180deg,#f0edff,#f8f5ff); }
       .mobile-nav-item.active .mobile-nav-icon { transform:translateY(-1px); }
       /* Every mobile tab is a dedicated screen: never show sibling modules in the selected view. */
-      body[data-mobile-view="home"] .mobile-shared-root > :not(#mobile-home-panel) { display:none !important; }
+      body[data-mobile-view="home"] .mobile-shared-root > :not(#mobile-home-panel):not(#shared-assignment-overview) { display:none !important; }
       body[data-mobile-view="chat"] #mobile-app-header,
       body[data-mobile-view="chat"] #hub-topbar,
       body[data-mobile-view="games"] #mobile-app-header,
@@ -784,7 +784,45 @@
       body[data-mobile-view="arena"] #arena-screen-root article { min-width:0; }
     }
 
-  </style>
+  
+
+    /* Assigned tasks overview: readable desktop rows and touch-friendly mobile cards. */
+    .assignment-overview { background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(250,247,255,.96)); }
+    .assignment-pending-count { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; padding:0 7px; border-radius:999px; color:#fff; font-size:11px; font-weight:900; line-height:1; box-shadow:0 3px 9px rgba(244,63,94,.18); }
+    .assignment-pending-count.is-pending { background:#f43f5e; }
+    .assignment-pending-count.is-clear { background:#a78bfa; }
+    .assignment-task-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:1px 3px 3px 1px; }
+    .assignment-task-card { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 13px; border:1px solid #e9e3fa; border-radius:17px; background:rgba(255,255,255,.94); box-shadow:0 4px 13px rgba(75,60,130,.045); }
+    .assignment-task-card.is-done { background:#fbfefc; border-color:#d8f1e2; }
+    .assignment-task-type,.assignment-task-status { display:inline-flex; align-items:center; min-height:22px; border-radius:999px; padding:3px 8px; font-size:10px; font-weight:800; line-height:1.2; }
+    .assignment-task-type.study { color:#5b50a4; background:#f0edff; }
+    .assignment-task-type.game { color:#087b58; background:#dff8ec; }
+    .assignment-task-status.pending { color:#a34b0b; background:#fff1d8; }
+    .assignment-task-status.done { color:#087b58; background:#dcfce9; }
+    .assignment-task-actions { display:flex; flex-shrink:0; align-items:center; gap:6px; }
+    .assignment-task-actions button { min-height:36px; border-radius:10px; padding:7px 10px; font-size:11px; font-weight:800; white-space:nowrap; transition:background .15s ease,transform .15s ease; }
+    .assignment-task-open { color:#5746a5; background:#f0edff; }
+    .assignment-task-open.game { color:#087b58; background:#dcfce9; }
+    .assignment-task-toggle.complete { color:#fff; background:#7c5ce0; }
+    .assignment-task-toggle.undo { color:#9a5a08; background:#fff4dc; }
+    .assignment-task-actions button:active { transform:scale(.97); }
+    .mobile-nav-badge.hidden,.mobile-launch-pill.hidden { display:none !important; }
+    .csh-assignment-toast { position:fixed; right:22px; bottom:22px; z-index:80; display:flex; align-items:center; gap:12px; width:min(440px,calc(100vw - 32px)); padding:13px; border:1px solid rgba(214,203,246,.95); border-radius:18px; background:rgba(255,255,255,.98); box-shadow:0 16px 45px rgba(53,43,105,.2); animation:csh-toast-in .2s ease-out; }
+    @keyframes csh-toast-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    @media (max-width:900px) { .assignment-task-grid { grid-template-columns:1fr; } }
+    @media (max-width:639px) {
+      .assignment-overview { padding:13px !important; border-radius:21px !important; }
+      .assignment-overview > div:first-child { align-items:stretch; }
+      .assignment-overview > div:first-child > button { width:100%; min-height:44px; }
+      .assignment-task-grid { grid-template-columns:minmax(0,1fr); gap:8px; }
+      .assignment-task-card { display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:12px; border-radius:15px; }
+      .assignment-task-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+      .assignment-task-actions button { min-width:0; min-height:42px; padding:9px 7px; font-size:11px; }
+      .csh-assignment-toast { left:10px; right:10px; bottom:calc(91px + env(safe-area-inset-bottom)); width:auto; padding:11px; }
+      .csh-assignment-toast button { min-height:40px; }
+    }
+    @media (prefers-reduced-motion:reduce) { .csh-assignment-toast { animation:none; } .assignment-task-actions button { transition:none; } }
+</style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
 
@@ -896,6 +934,7 @@
         <button id="tab-chung" onclick="setActiveSpace('chung')" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-indigo-100 hover:bg-white/10">
           <span class="w-7 h-7 rounded-xl bg-indigo-400/20 grid place-items-center text-base shrink-0">🏠</span>
           <span class="sb-hide truncate">Góc Chung</span>
+          <span id="desktop-nav-assignment-count" class="ml-auto hidden h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black leading-none text-white shadow-sm">0</span>
         </button>
         <button id="tab-nam" onclick="setActiveSpace('nam')" class="sb-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-indigo-100 hover:bg-white/10">
           <span class="w-7 h-7 rounded-xl bg-sky-400/20 grid place-items-center text-base shrink-0">🐬</span>
@@ -1121,7 +1160,7 @@
   <!-- App-style mobile navigation. Counts are updated from local unread state and Firestore room listener. -->
   <nav id="mobile-bottom-nav" aria-label="Điều hướng chính" class="mobile-bottom-nav">
     <button type="button" data-mobile-tab="home" onclick="setMobileHubView('home')" class="mobile-nav-item">
-      <span class="mobile-nav-icon">⌂</span><span>Trang chủ</span>
+      <span class="mobile-nav-icon">⌂</span><span>Trang chủ</span><b id="mobile-nav-assignment-count" class="mobile-nav-badge hidden">0</b>
     </button>
     <button type="button" data-mobile-tab="chat" onclick="setMobileHubView('chat')" class="mobile-nav-item">
       <span class="mobile-nav-icon">💬</span><span>Tin nhắn</span><b id="mobile-nav-message-count" class="mobile-nav-badge hidden">0</b>
@@ -1276,6 +1315,11 @@
       updateBadge("mobile-home-message-count", unread);
       updateBadge("mobile-nav-room-count", waitingRoomBadgeCount);
       updateBadge("mobile-home-room-count", waitingRoomBadgeCount);
+      const activeRole = state.activeRole === "ngoc" ? "ngoc" : "nam";
+      const pendingAssignments = (state.assignments || []).filter(item => item.owner === activeRole && !item.done).length;
+      updateBadge("mobile-nav-assignment-count", pendingAssignments);
+      updateBadge("mobile-home-assignment-count", pendingAssignments);
+      updateBadge("desktop-nav-assignment-count", pendingAssignments);
       document.querySelectorAll("[data-mobile-tab]").forEach(button => {
         button.classList.toggle("active", button.dataset.mobileTab === mobileHubView || (mobileHubView === "personal" && button.dataset.mobileTab === "home"));
       });
@@ -1287,7 +1331,11 @@
       refreshMobileBadges();
     }
 
-    window.getMobileHubBadgeCounts = () => ({ unreadMessages: getUnreadMessageCount(), waitingRooms: waitingRoomBadgeCount });
+    window.getMobileHubBadgeCounts = () => ({
+      unreadMessages: getUnreadMessageCount(),
+      waitingRooms: waitingRoomBadgeCount,
+      pendingAssignments: (state.assignments || []).filter(item => item.owner === (state.activeRole === "ngoc" ? "ngoc" : "nam") && !item.done).length
+    });
 
     window.setMobileHubView = (viewName) => {
       const nextView = mobileViews.has(viewName) ? viewName : "home";
@@ -1810,6 +1858,46 @@
       if (!confirm("Xóa mục này?")) return;
       await deleteDoc(doc(db, colName, id));
     };
+
+    let assignmentToastTimer = null;
+    window.addEventListener("csh:assignment-received", (event) => {
+      const detail = event.detail || {};
+      document.getElementById("csh-assignment-toast")?.remove();
+      const toast = document.createElement("div");
+      toast.id = "csh-assignment-toast";
+      toast.className = "csh-assignment-toast";
+      const content = document.createElement("div");
+      content.className = "min-w-0 flex-1";
+      const heading = document.createElement("p");
+      heading.className = "text-sm font-extrabold text-slate-900";
+      heading.textContent = detail.title || "Bạn vừa được giao nhiệm vụ";
+      const body = document.createElement("p");
+      body.className = "mt-0.5 break-words text-xs text-slate-600";
+      body.textContent = detail.body || "Có nhiệm vụ mới dành cho bạn.";
+      content.append(heading, body);
+      const actions = document.createElement("div");
+      actions.className = "flex shrink-0 items-center gap-2";
+      const viewButton = document.createElement("button");
+      viewButton.type = "button";
+      viewButton.className = "rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white";
+      viewButton.textContent = "Xem";
+      viewButton.addEventListener("click", () => {
+        window.setActiveSpace("chung");
+        window.setTimeout(() => document.getElementById("shared-assignment-overview")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+        toast.remove();
+      });
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "rounded-lg px-2 py-2 text-slate-400 hover:bg-slate-100";
+      closeButton.textContent = "×";
+      closeButton.setAttribute("aria-label", "Đóng thông báo");
+      closeButton.addEventListener("click", () => toast.remove());
+      actions.append(viewButton, closeButton);
+      toast.append(content, actions);
+      document.body.appendChild(toast);
+      window.clearTimeout(assignmentToastTimer);
+      assignmentToastTimer = window.setTimeout(() => toast.remove(), 9000);
+    });
 
     setOnStateChange(renderMain);
     document.body.dataset.mobileView = mobileHubView;

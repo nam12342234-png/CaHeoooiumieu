@@ -272,7 +272,7 @@ export function initRealtimeListeners() {
         const added = snap.docChanges().filter(change => change.type === "added").map(change => ({ id: change.doc.id, ...change.doc.data() }));
         const incoming = added.find(item => {
           if (colName === "messages") return item.sender && item.sender !== state.activeRole;
-          if (colName === "assignments") return item.assignedBy ? item.assignedBy !== state.activeRole : item.owner === state.activeRole;
+          if (colName === "assignments") return item.owner === state.activeRole && (!item.assignedBy || item.assignedBy !== state.activeRole);
           if (["schedules", "mistakes", "mindmaps", "models3d"].includes(colName)) return item.owner && item.owner !== state.activeRole;
           if (colName === "games") return item.owner && item.owner !== state.activeRole;
           return false;
@@ -285,8 +285,13 @@ export function initRealtimeListeners() {
             const senderName = incoming.sender === "nam" ? state.profile.namName : state.profile.ngocName;
             body = `${senderName}: ${(incoming.text || (incoming.imageData ? "Đã gửi một ảnh" : "Đã gửi tệp đính kèm")).slice(0, 100)}`;
           } else if (colName === "assignments") {
-            title = "Bạn vừa được giao bài tập";
-            body = incoming.assignmentType === "mini-game" ? `Nhiệm vụ mini-game: ${incoming.gameTitle || incoming.title || "Mini-game"}` : `${incoming.subject || "Bài tập"}: ${incoming.title || "Nội dung mới"}`;
+            title = "Bạn vừa được giao nhiệm vụ";
+            body = incoming.assignmentType === "mini-game"
+              ? `🎮 ${incoming.gameTitle || incoming.title || "Nhiệm vụ mini-game"}`
+              : `${incoming.subject || "Bài tập"}: ${incoming.title || "Nội dung mới"}`;
+            window.dispatchEvent(new CustomEvent("csh:assignment-received", {
+              detail: { title, body, id: incoming.id, owner: incoming.owner }
+            }));
           } else if (colName === "games") {
             title = "Mini-game mới";
             body = incoming.title || "Một trò chơi mới đã được thêm vào kho.";

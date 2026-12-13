@@ -8,6 +8,98 @@ let chatExpanded = false;
 let chatLimit = 25;
 let preserveOlderChatAnchor = false;
 
+function getAssignedTasksForActiveRole() {
+  const role = state.activeRole === "ngoc" ? "ngoc" : "nam";
+  const toTimestamp = (value) => {
+    if (typeof value === "number") return value;
+    if (value && typeof value.toMillis === "function") return value.toMillis();
+    if (value instanceof Date) return value.getTime();
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
+  return (state.assignments || [])
+    .filter((item) => item.owner === role)
+    .sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)) || toTimestamp(b.createdAt) - toTimestamp(a.createdAt));
+}
+
+function renderAssignedTaskOverview() {
+  const role = state.activeRole === "ngoc" ? "ngoc" : "nam";
+  const recipientName = role === "nam" ? (state.profile.namName || "Nam") : (state.profile.ngocName || "Ngọc");
+  const tasks = getAssignedTasksForActiveRole();
+  const pendingCount = tasks.filter((task) => !task.done).length;
+  const countLabel = pendingCount > 99 ? "99+" : String(pendingCount);
+
+  return `
+    <section id="shared-assignment-overview" class="assignment-overview rounded-3xl border border-violet-100 bg-white/95 p-4 sm:p-5 shadow-sm scroll-mt-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-pink-100 text-xl">📝</span>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">Được giao nhiệm vụ</h2>
+            <span class="assignment-pending-count ${pendingCount ? "is-pending" : "is-clear"}" aria-label="${pendingCount} nhiệm vụ chưa hoàn thành">${countLabel}</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">Nhiệm vụ dành cho <b class="text-violet-700">${escapeText(recipientName)}</b> · cập nhật realtime với Góc Cá nhân.</p>
+        </div>
+        <button type="button" onclick="openSendAssignmentToPartnerModal()" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-violet-300">
+          <span aria-hidden="true">＋</span> Giao bài nhanh cho đối phương
+        </button>
+      </div>
+      ${tasks.length === 0 ? `
+        <div class="rounded-2xl border border-dashed border-violet-200 bg-violet-50/50 px-4 py-7 text-center">
+          <div class="text-2xl">🌷</div>
+          <p class="mt-2 text-sm font-bold text-slate-700">Chưa có nhiệm vụ nào được giao cho ${escapeText(recipientName)}.</p>
+          <p class="mt-1 text-xs text-slate-500">Khi đối phương giao bài, nhiệm vụ sẽ tự xuất hiện tại đây.</p>
+        </div>
+      ` : `
+        <div class="assignment-task-grid" aria-label="Danh sách nhiệm vụ được giao">
+          ${tasks.map((task) => {
+            const done = Boolean(task.done);
+            const isGame = task.assignmentType === "mini-game";
+            const assignerName = task.assignedBy === "nam" ? (state.profile.namName || "Nam") : task.assignedBy === "ngoc" ? (state.profile.ngocName || "Ngọc") : "Chưa xác định";
+            const taskType = isGame ? "🎮 Mini-game" : `📚 ${task.subject || "Bài tập"}`;
+            const actionLabel = isGame ? "Chơi ngay" : "Mở bài";
+            return `
+              <article data-search-item="${escapeText(task.id)}" class="assignment-task-card ${done ? "is-done" : ""}">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="assignment-task-type ${isGame ? "game" : "study"}">${escapeText(taskType)}</span>
+                    <span class="assignment-task-status ${done ? "done" : "pending"}">${done ? "✓ Đã hoàn thành" : "● Chưa hoàn thành"}</span>
+                  </div>
+                  <h3 class="mt-1.5 break-words text-sm font-extrabold ${done ? "text-slate-500 line-through" : "text-slate-900"}">${escapeText(task.title || (isGame ? task.gameTitle : "Nhiệm vụ mới"))}</h3>
+                  ${isGame && task.gameTitle ? `<p class="mt-0.5 text-[11px] text-emerald-700">Trò chơi: ${escapeText(task.gameTitle)}</p>` : ""}
+                  <p class="mt-1 text-[11px] text-slate-500">Người giao: <b class="font-bold text-slate-700">${escapeText(assignerName)}</b></p>
+                </div>
+                <div class="assignment-task-actions" onclick="event.stopPropagation()">
+                  <button type="button" onclick="openAssignedTaskQuick('${escapeText(task.id)}')" class="assignment-task-open ${isGame ? "game" : ""}">${actionLabel}</button>
+                  <button type="button" onclick="toggleAssignmentDone('${escapeText(task.id)}', ${!done})" class="assignment-task-toggle ${done ? "undo" : "complete"}">${done ? "Đánh dấu lại" : "✓ Hoàn thành"}</button>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+          <span>${tasks.length} nhiệm vụ · ${tasks.length - pendingCount} đã xong · ${pendingCount} còn lại</span>
+          <button type="button" onclick="setActiveSpace('${role}')" class="font-bold text-violet-600 hover:text-violet-800">Mở Góc Cá nhân →</button>
+        </div>
+      `}
+    </section>
+  `;
+}
+
+window.openAssignedTaskQuick = (id) => {
+  const task = (state.assignments || []).find((item) => item.id === id);
+  if (!task) return;
+  if (task.assignmentType === "mini-game") {
+    if (typeof window.playAssignedGame === "function") window.playAssignedGame(task.gameId || "");
+    return;
+  }
+  if (typeof window.handleAssignmentCardClick === "function") {
+    window.handleAssignmentCardClick(id);
+  } else if (typeof window.openAssignmentDetailModal === "function") {
+    window.openAssignmentDetailModal(id);
+  }
+};
+
 export function renderSharedSpace() {
   const filteredGames = state.selectedGameCategory === "Tất cả"
     ? state.games
@@ -15,7 +107,7 @@ export function renderSharedSpace() {
 
   const visibleMessages = state.messages.slice(0, chatLimit);
   const hasMoreMessages = state.messages.length > chatLimit;
-  const mobileCounts = window.getMobileHubBadgeCounts?.() || { unreadMessages: 0, waitingRooms: 0 };
+  const mobileCounts = window.getMobileHubBadgeCounts?.() || { unreadMessages: 0, waitingRooms: 0, pendingAssignments: 0 };
 
   const previousFeed = document.getElementById("chat-feed");
   const previousHeight = previousFeed?.scrollHeight || 0;
@@ -49,6 +141,7 @@ export function renderSharedSpace() {
 
   return `
     <div class="space-y-6 mobile-shared-root">
+      ${renderAssignedTaskOverview()}
       <section id="mobile-home-panel" class="mobile-home-panel space-y-4">
         <div class="mobile-home-title">
           <div class="min-w-0">
@@ -59,6 +152,11 @@ export function renderSharedSpace() {
           <span class="shrink-0 rounded-full border border-indigo-100 bg-white px-3 py-1.5 text-[10px] font-extrabold text-indigo-600">Realtime ♡</span>
         </div>
         <div class="mobile-launch-grid">
+          <button type="button" onclick="document.getElementById('shared-assignment-overview')?.scrollIntoView({behavior:'smooth',block:'start'})" class="mobile-launch-card">
+            <span class="mobile-launch-icon bg-pink-100 text-pink-600">📝</span>
+            <strong>Nhiệm vụ của tôi</strong><small>Xem bài được giao và tích hoàn thành</small>
+            <b id="mobile-home-assignment-count" class="mobile-launch-pill ${mobileCounts.pendingAssignments > 0 ? '' : 'hidden'}">${mobileCounts.pendingAssignments > 99 ? '99+' : mobileCounts.pendingAssignments}</b>
+          </button>
           <button type="button" onclick="setMobileHubView('chat')" class="mobile-launch-card">
             <span class="mobile-launch-icon bg-indigo-100 text-indigo-600">💬</span>
             <strong>Tin nhắn</strong><small>Trò chuyện và gửi bài cho nhau</small>

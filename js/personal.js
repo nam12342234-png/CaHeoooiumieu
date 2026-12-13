@@ -87,6 +87,7 @@ export function renderPersonalSpace(owner) {
             : `<div class="space-y-2.5 max-h-80 overflow-y-auto custom-scroll">
                 ${assignments.map(a => {
                   const cleanLink = sanitizeUrl(a.linkUrl || "");
+                  const assignerName = a.assignedBy === "nam" ? (state.profile.namName || "Nam") : a.assignedBy === "ngoc" ? (state.profile.ngocName || "Ngọc") : "Chưa xác định";
                   return `
                     <div data-search-item="${escapeText(a.id)}" onclick="handleAssignmentCardClick('${a.id}')" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-${accent}-50/50 transition cursor-pointer flex items-start justify-between gap-2">
                       <div class="min-w-0 flex-1 space-y-1">
@@ -95,14 +96,17 @@ export function renderPersonalSpace(owner) {
                           ${a.assignmentType === "mini-game" ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🎮 Nhiệm vụ mini-game</span>` : ""}
                           ${cleanLink ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold">Có link ↗</span>` : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-semibold">Bấm xem chi tiết</span>`}
                         </div>
-                        <div class="font-bold text-sm text-slate-900 break-words">${escapeText(a.title)}</div>
+                        <div class="font-bold text-sm break-words ${a.done ? "text-slate-400 line-through" : "text-slate-900"}">${escapeText(a.title)}</div>
+                        <div class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${a.done ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">${a.done ? "✓ Đã hoàn thành" : "● Chưa hoàn thành"}</div>
+                        <div class="text-[11px] text-slate-500">Người giao: <b class="text-slate-700">${escapeText(assignerName)}</b></div>
                         ${cleanLink ? `<div class="text-xs text-sky-600 underline break-all">${escapeText(cleanLink)}</div>` : ""}
                         ${a.content ? `<p class="text-xs text-slate-600 line-clamp-2 whitespace-pre-line">${escapeText(a.content)}</p>` : ""}
                         ${a.fileName ? `<div class="text-[11px] text-indigo-600 font-medium">File: ${escapeText(a.fileName)}</div>` : ""}
                         ${a.assignmentType === "mini-game" ? `<div class="text-[11px] text-emerald-700 font-semibold">Trò chơi: ${escapeText(a.gameTitle || "Mini-game đã giao")}</div>` : ""}
                       </div>
                       <div class="flex flex-col items-end gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                        ${a.assignmentType === "mini-game" ? `<button onclick="event.stopPropagation(); playAssignedGame('${escapeText(a.gameId || "")}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">▶ Chơi game</button>` : ""}
+                        <button type="button" onclick="event.stopPropagation(); toggleAssignmentDone('${escapeText(a.id)}', ${!Boolean(a.done)})" class="min-h-9 px-2.5 py-1 rounded-lg ${a.done ? "bg-amber-50 text-amber-700" : "bg-emerald-600 text-white"} text-xs font-bold">${a.done ? "Làm lại" : "✓ Hoàn thành"}</button>
+                        ${a.assignmentType === "mini-game" ? `<button onclick="event.stopPropagation(); playAssignedGame('${escapeText(a.gameId || "")}')" class="min-h-9 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">▶ Chơi game</button>` : ""}
                         ${cleanLink ? `<a href="${escapeText(cleanLink)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700">Mở link</a>` : ""}
                         <button onclick="openAssignmentDetailModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100">Chi tiết</button>
                         <button onclick="deleteDocItem('assignments', '${a.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs hover:bg-rose-100">Xóa</button>
@@ -193,6 +197,22 @@ export function renderPersonalSpace(owner) {
   `;
 }
 
+window.toggleAssignmentDone = async (id, done) => {
+  const assignment = (state.assignments || []).find((item) => item.id === id);
+  if (!assignment) return;
+  const nextDone = Boolean(done);
+  try {
+    await updateDoc(doc(db, "assignments", id), {
+      done: nextDone,
+      completedAt: nextDone ? Date.now() : null,
+      completedBy: nextDone ? assignment.owner : ""
+    });
+  } catch (error) {
+    console.error("Không thể cập nhật trạng thái nhiệm vụ:", error);
+    alert("Chưa thể cập nhật trạng thái nhiệm vụ. Hãy kiểm tra kết nối rồi thử lại.");
+  }
+};
+
 window.handleAssignmentCardClick = (id) => {
   const a = state.assignments.find(x => x.id === id);
   if (!a) return;
@@ -211,7 +231,10 @@ window.openAssignmentDetailModal = (id) => {
   openModal(`
     <div class="space-y-4">
       <div>
-        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">${escapeText(a.subject || "Môn học")}</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">${escapeText(a.subject || (a.assignmentType === "mini-game" ? "Mini-game" : "Môn học"))}</span>
+          <span class="text-[10px] font-bold rounded-full px-2.5 py-1 ${a.done ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">${a.done ? "✓ Đã hoàn thành" : "● Chưa hoàn thành"}</span>
+        </div>
         <h3 class="font-extrabold text-xl mt-2 break-words">${escapeText(a.title)}</h3>
       </div>
       ${a.assignmentType === "mini-game" ? `<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3"><p class="text-xs font-bold text-emerald-800">🎮 Nhiệm vụ mini-game</p><p class="mt-1 text-sm text-emerald-900">${escapeText(a.gameTitle || "Mini-game")}</p><button onclick="playAssignedGame('${escapeText(a.gameId || "")}')" class="mt-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">▶ Bắt đầu trò chơi</button></div>` : ""}
@@ -342,6 +365,9 @@ window.submitAssignment = async (e, owner) => {
       gameId,
       gameTitle: assignedGame?.title || "",
       assignedBy: state.activeRole,
+      done: false,
+      completedAt: null,
+      completedBy: "",
       linkUrl: (fd.get("linkUrl") || "").trim(),
       content: fd.get("content") || "",
       fileName: (file && file.size > 0) ? file.name : "",
