@@ -31,6 +31,9 @@ const PAIRS_PER_ROUND = 6;
 const MAX_JSON_BYTES = 800 * 1024;
 
 let root = null;
+let arenaScreenElement = null;
+let fullscreenFallback = false;
+let answerDrafts = Object.create(null);
 let view = "idle";
 let filterSubject = "Tất cả";
 let sets = [];
@@ -119,7 +122,29 @@ function stopTimer() {
  */
 function renderArenaScreen(content, className = "space-y-4") {
   if (!root) return;
-  root.innerHTML = `<section id="arena-screen-root" class="mobile-arena-screen ${className}">${content}</section>`;
+  // Reuse the same screen element. Replacing the element itself would exit the
+  // browser Fullscreen API whenever Firestore emits a realtime render.
+  let screen = arenaScreenElement;
+  if (!screen || !screen.isConnected || screen.parentElement !== root) {
+    screen = root.querySelector("#arena-screen-root");
+  }
+  if (!screen) {
+    root.innerHTML = '<section id="arena-screen-root" class="mobile-arena-screen"></section>';
+    screen = root.querySelector("#arena-screen-root");
+  }
+  arenaScreenElement = screen;
+  const isFallback = fullscreenFallback || screen.classList.contains("arena-fullscreen-fallback");
+  screen.className = `mobile-arena-screen ${className}${isFallback ? " arena-fullscreen-fallback" : ""}`;
+  const toolbar = view === "room" ? `<div class="arena-fullscreen-toolbar" data-arena-fullscreen-toolbar>
+    <div class="min-w-0"><span class="text-xs font-extrabold text-indigo-800">⚔️ ĐẤU TRƯỜNG</span><span class="ml-2 hidden text-[11px] font-semibold text-slate-500 sm:inline">Tập trung toàn màn hình</span></div>
+    <div class="flex shrink-0 items-center gap-2">
+      <button data-action="arena-fullscreen" type="button" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm">⛶ Toàn màn hình</button>
+      <button data-action="arena-minimize" type="button" class="hidden rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-extrabold text-indigo-700">↙ Thu nhỏ</button>
+      <button data-action="arena-exit" type="button" class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700">✕ Thoát</button>
+    </div>
+  </div>` : "";
+  screen.innerHTML = `${toolbar}${content}`;
+  updateArenaFullscreenButtons();
 }
 
 function bindRootEvents() {
@@ -128,6 +153,9 @@ function bindRootEvents() {
   root.addEventListener("change", handleChange);
   root.addEventListener("dragover", handleDragOver);
   root.addEventListener("drop", handleDrop);
+  root.addEventListener("input", handleInput);
+  document.addEventListener("fullscreenchange", updateArenaFullscreenButtons);
+  document.addEventListener("keydown", handleArenaKeydown);
   boundHandlers = true;
 }
 
@@ -137,6 +165,9 @@ function unbindRootEvents() {
   root.removeEventListener("change", handleChange);
   root.removeEventListener("dragover", handleDragOver);
   root.removeEventListener("drop", handleDrop);
+  root.removeEventListener("input", handleInput);
+  document.removeEventListener("fullscreenchange", updateArenaFullscreenButtons);
+  document.removeEventListener("keydown", handleArenaKeydown);
   boundHandlers = false;
 }
 
@@ -145,6 +176,9 @@ export function disposeArena() {
   stopSubscriptions();
   stopTimer();
   unbindRootEvents();
+  exitArenaFullscreen(false);
+  arenaScreenElement = null;
+  answerDrafts = Object.create(null);
   root = null;
   view = "idle";
   roomId = null;
@@ -239,9 +273,9 @@ function modeLabel(mode) {
 }
 
 function modeSupports(set, mode) {
-  const questions = Array.isArray(set?.questions) ? set.questions : [];
-  if (mode === "speed" || mode === "streak") return questions.some((q) => q.question && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answerIndex));
-  if (mode === "matching") return questions.filter((q) => q.term && q.meaning).length >= 2;
+  const questions = mode === "matching" ? getSetPairs(set) : getSetSpeedQuestions(set);
+  if (mode === "speed" || mode === "streak") return questions.length > 0;
+  if (mode === "matching") return questions.length >= 2;
   return false;
 }
 
@@ -289,11 +323,15 @@ function noticeMarkup() {
 
 function renderLibrary() {
   if (!root || view !== "library") return;
+  arenaScreenElement = null;
   const role = currentRole();
   const cards = filteredSets().map((set) => {
     const questions = Array.isArray(set.questions) ? set.questions : [];
-    const speedCount = questions.filter((q) => Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answerIndex)).length;
-    const pairCount = questions.filter((q) => q.term && q.meaning).length;
+    const speedCount = getSetSpeedQuestions(set).length;
+    const multipleChoiceCount = getSetSpeedQuestions(set).filter((q) => getQuestionType(q) === "multiple_choice").length;
+    const trueFalseCount = getSetSpeedQuestions(set).filter((q) => getQuestionType(q) === "true_false").length;
+    const shortAnswerCount = getSetSpeedQuestions(set).filter((q) => getQuestionType(q) === "short_answer").length;
+    const pairCount = getSetPairs({ questions }).length;
     const createdBy = set.createdBy ? roleName(set.createdBy) : "Thành viên";
     return `
       <article class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between hover:shadow-lg transition">
@@ -302,7 +340,7 @@ function renderLibrary() {
             <div class="min-w-0">
               <div class="mb-2 flex flex-wrap items-center gap-1.5">
                 <span class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold text-indigo-700">${esc(set.subject || "Chưa phân môn")}</span>
-                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">${questions.length} câu / mục</span>
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">${speedCount} câu thi đấu</span>
               </div>
               <h3 class="break-words text-base sm:text-lg font-extrabold text-slate-900">${esc(set.title || "Bộ đề chưa có tên")}</h3>
               <p class="mt-1 line-clamp-2 text-xs text-slate-500">${esc(set.description || "Chưa có mô tả.")}</p>
@@ -310,7 +348,9 @@ function renderLibrary() {
             <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-100 to-pink-100 grid place-items-center text-xl shrink-0">📚</div>
           </div>
           <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
-            <span class="rounded-xl bg-sky-50 text-sky-700 border border-sky-100 px-2.5 py-1">⚡ ${speedCount} trắc nghiệm</span>
+            <span class="rounded-xl bg-sky-50 text-sky-700 border border-sky-100 px-2.5 py-1">⚡ ${multipleChoiceCount} ABCD</span>
+            <span class="rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-1">☑️ ${trueFalseCount} Đúng/Sai</span>
+            <span class="rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-100 px-2.5 py-1">✍️ ${shortAnswerCount} trả lời ngắn</span>
             <span class="rounded-xl bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-100 px-2.5 py-1">🧩 ${pairCount} cặp ghép</span>
           </div>
         </div>
@@ -463,14 +503,21 @@ function sampleJsonDataUri() {
     title: "Bộ đề mẫu - Tiếng Anh",
     subject: "Anh",
     mode: "both",
-    description: "Ví dụ gồm câu hỏi trắc nghiệm và cặp từ vựng để thử cả hai chế độ.",
+    description: "Ví dụ đủ 3 dạng câu: ABCD, một câu Đúng/Sai gồm các nhận định a–d và trả lời ngắn; kèm cặp ghép từ.",
     questions: [
       { id: 1, question: "Choose the correct meaning of 'abundant'.", options: ["Khan hiếm", "Dồi dào", "Nguy hiểm", "Chậm chạp"], answerIndex: 1, term: "abundant", meaning: "dồi dào", explanation: "Abundant có nghĩa là có số lượng lớn, phong phú." },
       { id: 2, question: "Choose the opposite of 'ancient'.", options: ["Modern", "Old", "Historic", "Traditional"], answerIndex: 0, term: "ancient", meaning: "cổ xưa", explanation: "Ancient là cổ xưa; modern là hiện đại." },
-      { id: 3, question: "Choose the correct meaning of 'accurate'.", options: ["Chính xác", "Ồn ào", "Rộng rãi", "Bất thường"], answerIndex: 0, term: "accurate", meaning: "chính xác", explanation: "Accurate mô tả điều gì đó đúng và chính xác." },
-      { id: 4, question: "Choose the correct meaning of 'improve'.", options: ["Cải thiện", "Từ chối", "Biến mất", "So sánh"], answerIndex: 0, term: "improve", meaning: "cải thiện", explanation: "Improve có nghĩa là làm cho tốt hơn." },
-      { id: 5, question: "Choose the correct meaning of 'benefit'.", options: ["Lợi ích", "Thách thức", "Thiệt hại", "Ký ức"], answerIndex: 0, term: "benefit", meaning: "lợi ích", explanation: "Benefit là lợi ích hoặc điều có ích." },
-      { id: 6, question: "Choose the correct meaning of 'require'.", options: ["Yêu cầu", "Bảo vệ", "Đề xuất", "Phát triển"], answerIndex: 0, term: "require", meaning: "yêu cầu", explanation: "Require có nghĩa là cần hoặc yêu cầu điều gì đó." }
+      { id: 3, type: "true_false", question: "Đánh giá các nhận định về HTML.", statements: [
+        { label: "a", text: "HTML là ngôn ngữ đánh dấu siêu văn bản.", answer: true },
+        { label: "b", text: "HTML dùng để định nghĩa cấu trúc nội dung trang web.", answer: true },
+        { label: "c", text: "HTML là ngôn ngữ lập trình hướng đối tượng.", answer: false },
+        { label: "d", text: "Tệp HTML thường có phần mở rộng .html.", answer: true }
+      ], explanation: "HTML là ngôn ngữ đánh dấu, không phải ngôn ngữ lập trình." },
+      { id: 4, type: "short_answer", question: "HTML là viết tắt của cụm từ tiếng Anh nào?", acceptedAnswers: ["Hyper Text Markup Language", "Hypertext Markup Language"], explanation: "HTML là Hyper Text Markup Language." },
+      { id: 5, question: "Choose the correct meaning of 'accurate'.", options: ["Chính xác", "Ồn ào", "Rộng rãi", "Bất thường"], answerIndex: 0, term: "accurate", meaning: "chính xác", explanation: "Accurate mô tả điều gì đó đúng và chính xác." },
+      { id: 6, question: "Choose the correct meaning of 'improve'.", options: ["Cải thiện", "Từ chối", "Biến mất", "So sánh"], answerIndex: 0, term: "improve", meaning: "cải thiện", explanation: "Improve có nghĩa là làm cho tốt hơn." },
+      { id: 7, question: "Choose the correct meaning of 'benefit'.", options: ["Lợi ích", "Thách thức", "Thiệt hại", "Ký ức"], answerIndex: 0, term: "benefit", meaning: "lợi ích", explanation: "Benefit là lợi ích hoặc điều có ích." },
+      { id: 8, question: "Choose the correct meaning of 'require'.", options: ["Yêu cầu", "Bảo vệ", "Đề xuất", "Phát triển"], answerIndex: 0, term: "require", meaning: "yêu cầu", explanation: "Require có nghĩa là cần hoặc yêu cầu điều gì đó." }
     ]
   };
   return `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(sample, null, 2))}`;
@@ -486,7 +533,10 @@ function renderModal() {
         <p class="text-[11px] font-extrabold text-indigo-600">MỤC ${index + 1}</p>
         ${q.question ? `<p class="mt-1 whitespace-pre-wrap text-sm font-bold text-slate-900">${esc(q.question)}</p>` : ""}
         ${Array.isArray(q.options) && q.options.length ? `<ol class="mt-2 grid gap-1.5 text-xs text-slate-700 sm:grid-cols-2">${q.options.map((option, i) => `<li class="px-2.5 py-1.5 rounded-xl bg-white border ${i === q.answerIndex ? 'border-emerald-300 bg-emerald-50 text-emerald-900 font-bold' : 'border-slate-100'}">${String.fromCharCode(65 + i)}. ${esc(option)} ${i === q.answerIndex ? `✓` : ""}</li>`).join("")}</ol>` : ""}
+        ${Array.isArray(q.statements) && q.statements.length ? `<div class="mt-2 space-y-1.5">${q.statements.map((statement) => `<p class="rounded-xl border border-indigo-100 bg-white px-3 py-2 text-xs text-slate-700"><b>${esc(statement.label || "")})</b> ${esc(statement.text)} <strong class="text-emerald-700">· ${statement.answer ? "Đúng" : "Sai"}</strong></p>`).join("")}</div>` : ""}
+        ${Array.isArray(q.acceptedAnswers) && q.acceptedAnswers.length ? `<p class="mt-2 text-xs font-bold text-emerald-700">Đáp án: ${esc(q.acceptedAnswers.join(" / "))}</p>` : ""}
         ${q.term || q.meaning ? `<p class="mt-2 text-xs font-semibold text-slate-700"><span class="text-indigo-700">${esc(q.term || "")}</span> <span class="text-slate-400">↔</span> ${esc(q.meaning || "")}</p>` : ""}
+        ${Array.isArray(q.pairs) && q.pairs.length ? `<div class="mt-2 space-y-1">${q.pairs.map((pair) => `<p class="text-[11px] text-slate-600"><span class="font-semibold text-indigo-700">${esc(pair.term)}</span> ↔ ${esc(pair.meaning)}</p>`).join("")}</div>` : ""}
         ${q.explanation ? `<p class="mt-1.5 text-xs text-slate-500">Giải thích: ${esc(q.explanation)}</p>` : ""}
       </div>`).join("");
     return `<div class="arena-modal-overlay fixed inset-0 z-50 grid place-items-center bg-slate-950/50 backdrop-blur-xs p-3" style="margin-top:0" data-modal-backdrop>
@@ -590,6 +640,31 @@ function handleClick(event) {
     submitSpeedAnswer(Number(target.dataset.index), Number(target.dataset.questionIndex)).catch(showAsyncError);
   } else if (action === "streak-answer") {
     submitStreakAnswer(Number(target.dataset.index), Number(target.dataset.questionIndex)).catch(showAsyncError);
+  } else if (action === "select-truefalse") {
+    const questionIndex = Number(target.dataset.questionIndex);
+    const statementIndex = Number(target.dataset.statementIndex);
+    const value = target.dataset.value === "true";
+    const draft = readAnswerDraft(questionIndex);
+    const choices = Array.isArray(draft.choices) ? [...draft.choices] : [];
+    choices[statementIndex] = value;
+    writeAnswerDraft(questionIndex, { ...draft, choices });
+    renderRoom();
+  } else if (action === "submit-structured-answer") {
+    const questionIndex = Number(target.dataset.questionIndex);
+    const question = speedQuestions()[questionIndex];
+    if (!question) return;
+    try {
+      const response = collectStructuredResponse(question, questionIndex);
+      const submit = roomData?.gameMode === "streak" ? submitStreakResponse : submitSpeedResponse;
+      submit(response, questionIndex).catch(showAsyncError);
+    } catch (error) { showAsyncError(error); }
+  } else if (action === "arena-fullscreen") {
+    enterArenaFullscreen().catch(showAsyncError);
+  } else if (action === "arena-minimize") {
+    exitArenaFullscreen();
+  } else if (action === "arena-exit") {
+    exitArenaFullscreen();
+    leaveRoom().catch(showAsyncError);
   } else if (action === "streak-next") {
     advanceStreakQuestion(Number(target.dataset.questionIndex)).catch(showAsyncError);
   } else if (action === "pick-term") {
@@ -624,6 +699,14 @@ function handleChange(event) {
     modal.counts = { ...(modal.counts || {}), [mode]: selected };
     target.value = String(selected);
   }
+}
+
+function handleInput(event) {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || !target.matches("[data-arena-short-answer]")) return;
+  const questionIndex = Number(target.dataset.questionIndex);
+  const draft = readAnswerDraft(questionIndex);
+  writeAnswerDraft(questionIndex, { ...draft, responseText: target.value });
 }
 
 function handleDragOver(event) {
@@ -662,6 +745,104 @@ function readFileText(file) {
   });
 }
 
+function normalizeQuestionTypeToken(value) {
+  return String(value || "").toLocaleLowerCase("vi")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d")
+    .replace(/[\s-]+/g, "_").trim();
+}
+
+function normalizeQuestionItem(item, index) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const question = String(item.question ?? item.prompt ?? item.text ?? "").trim();
+  const options = Array.isArray(item.options)
+    ? item.options.filter((option) => typeof option === "string").map((option) => option.trim()).filter(Boolean).slice(0, 8)
+    : [];
+  const rawType = normalizeQuestionTypeToken(item.type || item.questionType || item.kind || "");
+  const rawStatements = item.statements ?? item.assertions ?? item.claims ?? item.subQuestions ?? item.subquestions ?? item.trueFalseItems ?? item.true_false_items;
+  const statementEntries = Array.isArray(rawStatements)
+    ? rawStatements
+    : (rawStatements && typeof rawStatements === "object" ? Object.entries(rawStatements).map(([label, value]) => ({ label, ...(typeof value === "string" ? { text: value } : value) })) : []);
+
+  const booleanOptionPair = options.length === 2
+    && options.some((value) => parseTruthValue(value) === true)
+    && options.some((value) => parseTruthValue(value) === false);
+  const explicitTrueFalse = ["true_false", "truefalse", "tf", "true/false", "dung_sai", "dung/sai", "boolean_group", "true_false_group"].includes(rawType);
+  if (statementEntries.length || explicitTrueFalse || booleanOptionPair) {
+    const answerPool = item.answers ?? item.correctAnswers ?? item.correct_answers ?? item.expectedAnswers ?? item.expected_answers
+      ?? item.answerKey ?? item.answer_key
+      ?? (Array.isArray(item.answer) || (item.answer && typeof item.answer === "object") ? item.answer : undefined)
+      ?? (Array.isArray(item.correct) || (item.correct && typeof item.correct === "object") ? item.correct : undefined);
+    let statements = statementEntries.map((entry, statementIndex) => {
+      const obj = typeof entry === "string" ? { text: entry } : (entry && typeof entry === "object" ? entry : {});
+      const label = String(obj.label || obj.letter || String.fromCharCode(97 + statementIndex)).trim().replace(/[.)]$/g, "").toLowerCase();
+      const text = String(obj.text ?? obj.statement ?? obj.question ?? obj.content ?? obj.prompt ?? "").trim();
+      let answerValue = obj.answer ?? obj.correctAnswer ?? obj.correct_answer ?? obj.expected ?? obj.value ?? obj.isTrue ?? obj.is_true ?? obj.isCorrect ?? obj.is_correct ?? obj.correctValue ?? obj.correct_value ?? obj.correct;
+      if (answerValue === undefined && answerPool != null) {
+        if (Array.isArray(answerPool)) answerValue = answerPool[statementIndex];
+        else if (typeof answerPool === "object") answerValue = answerPool[label] ?? answerPool[label.toUpperCase()] ?? answerPool[statementIndex];
+      }
+      return { label: /^[a-d]$/.test(label) ? label : String.fromCharCode(97 + statementIndex), text, answer: parseTruthValue(answerValue) };
+    }).filter((entry) => entry.text);
+    if (!statements.length && booleanOptionPair) {
+      const answerIndex = Number.parseInt(item.answerIndex, 10);
+      const statementText = String(item.statement ?? item.claim ?? item.assertion ?? question).trim();
+      if (statementText && Number.isInteger(answerIndex) && answerIndex >= 0 && answerIndex < 2) {
+        statements = [{ label: "a", text: statementText, answer: parseTruthValue(options[answerIndex]) }];
+      }
+    }
+    const displayQuestion = statementEntries.length ? question : (String(item.context ?? item.title ?? "Nhận định sau đây:").trim() || "Nhận định sau đây:");
+    if (!displayQuestion || !statements.length || statements.some((entry) => typeof entry.answer !== "boolean")) return null;
+    const pairs = [
+      ...(Array.isArray(item.pairs) ? item.pairs : []),
+      ...(item.term && item.meaning ? [{ term: item.term, meaning: item.meaning }] : [])
+    ].map((pair) => ({
+      term: String(pair?.term ?? "").trim(),
+      meaning: String(pair?.meaning ?? "").trim()
+    })).filter((pair) => pair.term && pair.meaning).slice(0, 200);
+    return {
+      id: typeof item.id === "string" || typeof item.id === "number" ? item.id : index + 1,
+      type: "true_false", question: displayQuestion, statements, options: [], answerIndex: -1,
+      term: "", meaning: "", pairs,
+      explanation: String(item.explanation || item.explain || "").trim()
+    };
+  }
+
+  const shortSource = item.acceptedAnswers ?? item.acceptableAnswers ?? item.answerVariants ?? item.answer_variants ?? item.correctAnswers ?? item.expectedAnswers ?? item.answer ?? item.correctAnswer ?? item.correct_answer ?? item.expectedAnswer ?? item.expected_answer ?? item.answerText ?? item.answer_text ?? item.shortAnswer ?? item.short_answer ?? item.answers ?? item.correct;
+  const explicitShort = ["short_answer", "shortanswer", "short", "short_text", "fill_blank", "text_answer", "numeric", "tra_loi_ngan", "short_response", "free_response", "constructed_response", "free_text", "fill_in", "tu_luan"].includes(rawType);
+  const acceptedAnswers = (Array.isArray(shortSource) ? shortSource : shortSource == null ? [] : [shortSource])
+    .flatMap((value) => value && typeof value === "object" ? [value.text ?? value.value ?? value.answer ?? ""] : [value])
+    .map((value) => String(value ?? "").trim())
+    .filter(Boolean)
+    .slice(0, 20);
+  const answerIndex = Number.isInteger(item.answerIndex) ? item.answerIndex : Number.parseInt(item.answerIndex, 10);
+  const speedValid = question.length > 0 && options.length >= 2 && Number.isInteger(answerIndex) && answerIndex >= 0 && answerIndex < options.length;
+  if (explicitShort || (!options.length && question && acceptedAnswers.length)) {
+    if (!question || !acceptedAnswers.length) return null;
+    return {
+      id: typeof item.id === "string" || typeof item.id === "number" ? item.id : index + 1,
+      type: "short_answer", question, options: [], answerIndex: -1,
+      acceptedAnswers, term: "", meaning: "",
+      explanation: String(item.explanation || item.explain || "").trim()
+    };
+  }
+  const term = typeof item.term === "string" ? item.term.trim() : "";
+  const meaning = typeof item.meaning === "string" ? item.meaning.trim() : "";
+  const pairValid = term.length > 0 && meaning.length > 0;
+  if (!speedValid && !pairValid) return null;
+  return {
+    id: typeof item.id === "string" || typeof item.id === "number" ? item.id : index + 1,
+    type: speedValid ? "multiple_choice" : "matching",
+    question: speedValid ? question : "",
+    options: speedValid ? options : [],
+    answerIndex: speedValid ? answerIndex : -1,
+    acceptedAnswers: [],
+    statements: [],
+    term: pairValid ? term : "",
+    meaning: pairValid ? meaning : "",
+    explanation: String(item.explanation || item.explain || "").trim()
+  };
+}
+
 function normalizeQuestionSet(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("JSON phải là một đối tượng bộ đề.");
   const title = typeof raw.title === "string" ? raw.title.trim() : "";
@@ -670,37 +851,18 @@ function normalizeQuestionSet(raw) {
   if (!title) throw new Error('Thiếu trường "title".');
   if (!SUBJECTS.includes(subject)) throw new Error(`Trường "subject" phải là một trong: ${SUBJECTS.join(", ")}.`);
   if (!Array.isArray(raw.questions) || raw.questions.length === 0) throw new Error('Trường "questions" phải là mảng có ít nhất một phần tử.');
-  if (raw.questions.length > 200) throw new Error("Mỗi bộ đề tối đa 200 mục để tránh vượt giới hạn dung lượng và làm chậm thiết bị.");
 
-  const questions = raw.questions.map((item, index) => {
-    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
-    const question = typeof item.question === "string" ? item.question.trim() : "";
-    const options = Array.isArray(item.options)
-      ? item.options.filter((option) => typeof option === "string").map((option) => option.trim()).filter(Boolean).slice(0, 8)
-      : [];
-    const answerIndex = Number.isInteger(item.answerIndex) ? item.answerIndex : -1;
-    const term = typeof item.term === "string" ? item.term.trim() : "";
-    const meaning = typeof item.meaning === "string" ? item.meaning.trim() : "";
-    const explanation = typeof item.explanation === "string" ? item.explanation.trim() : "";
-    const speedValid = question.length > 0 && options.length >= 2 && answerIndex >= 0 && answerIndex < options.length;
-    const pairValid = term.length > 0 && meaning.length > 0;
-    if (!speedValid && !pairValid) return null;
-    return {
-      id: typeof item.id === "string" || typeof item.id === "number" ? item.id : index + 1,
-      question: speedValid ? question : "",
-      options: speedValid ? options : [],
-      answerIndex: speedValid ? answerIndex : -1,
-      term: pairValid ? term : "",
-      meaning: pairValid ? meaning : "",
-      explanation
-    };
-  }).filter(Boolean);
-
-  const speedCount = questions.filter((q) => q.question && q.options.length >= 2 && q.answerIndex >= 0).length;
+  // Old files often store statements a/b/c/d as four separate Đúng/Sai rows.
+  // Merge them into one question before enforcing the 200-question limit.
+  const groupedSource = groupLegacyTrueFalseQuestions(raw.questions);
+  const questions = groupedSource.map((item, index) => normalizeQuestionItem(item, index)).filter(Boolean);
+  if (questions.length > 200) throw new Error("Mỗi bộ đề tối đa 200 mục/câu hỏi sau khi nhóm các nhận định Đúng/Sai.");
+  const speedCount = questions.filter(isPlayableArenaQuestion).length;
   const pairCount = questions.filter((q) => q.term && q.meaning).length;
-  if (!questions.length) throw new Error("Không tìm thấy câu trắc nghiệm hợp lệ hoặc cặp term/meaning hợp lệ.");
-  if ((mode === "speed" || mode === "both") && speedCount < 1) throw new Error('Chế độ thi nhanh cần ít nhất một câu có "question", "options" và "answerIndex" hợp lệ.');
-  if ((mode === "matching" || mode === "both") && pairCount < 2) throw new Error('Chế độ ghép cặp cần ít nhất hai mục có đủ "term" và "meaning".');
+  if (!questions.length) throw new Error("Không tìm thấy câu hỏi hợp lệ, câu trả lời ngắn, nhóm Đúng/Sai hoặc cặp term/meaning hợp lệ.");
+  if ((mode === "speed" || mode === "both") && speedCount < 1) throw new Error('Chế độ thi nhanh cần ít nhất một câu trắc nghiệm, nhóm Đúng/Sai hoặc câu trả lời ngắn hợp lệ.');
+  if ((mode === "matching" || mode === "both") && pairCount < 2 && mode === "matching") throw new Error('Chế độ ghép cặp cần ít nhất hai mục có đủ "term" và "meaning".');
+  if (mode === "both" && speedCount < 1 && pairCount < 2) throw new Error("Bộ đề cần câu hỏi thi nhanh hoặc ít nhất hai cặp ghép.");
 
   const normalized = {
     title: title.slice(0, 120),
@@ -749,12 +911,114 @@ async function deleteQuestionSet(setId) {
   setNotice(`Đã xóa bộ đề “${set.title}”.`, "success");
 }
 
+function getQuestionType(question) {
+  const explicit = normalizeQuestionTypeToken(question?.type || question?.questionType || question?.kind || "");
+  if (["true_false", "truefalse", "tf", "true/false", "dung_sai", "dung/sai", "boolean_group", "true_false_group"].includes(explicit) || (Array.isArray(question?.statements) && question.statements.length > 0)) return "true_false";
+  if (["short_answer", "shortanswer", "short", "short_text", "fill_blank", "text_answer", "numeric", "tra_loi_ngan", "short_response", "free_response", "constructed_response", "free_text", "fill_in", "tu_luan"].includes(explicit) || (Array.isArray(question?.acceptedAnswers) && question.acceptedAnswers.length > 0)) return "short_answer";
+  return "multiple_choice";
+}
+
+function parseTruthValue(value) {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value === 1 ? true : value === 0 ? false : null;
+  const normalized = String(value ?? "").trim().toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+  if (["dung", "d", "true", "1", "yes", "y", "t", "correct"].includes(normalized)) return true;
+  if (["sai", "s", "false", "0", "no", "n", "f", "incorrect"].includes(normalized)) return false;
+  return null;
+}
+
+function extractFlatTrueFalse(item) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const options = Array.isArray(item.options) ? item.options.map((value) => String(value).trim()) : [];
+  if (options.length !== 2 || !options.some((value) => parseTruthValue(value) === true) || !options.some((value) => parseTruthValue(value) === false)) return null;
+  const answerIndex = Number(item.answerIndex);
+  if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex > 1) return null;
+  const questionText = String(item.question || item.prompt || "").trim();
+  const patterns = [
+    /(?:[—–-]\s*)?(?:Nhận định|Mệnh đề|Phát biểu|Ý)\s*\(?([a-d])\)?\s*[:：]\s*(.+)$/i,
+    /\(?([a-d])\)\s*[:：]\s*(.+)$/i,
+    /(?:^|\s)([a-d])\s*[).:：-]\s*(.+)$/i
+  ];
+  for (const pattern of patterns) {
+    const match = questionText.match(pattern);
+    if (!match) continue;
+    const suffix = match[0];
+    const base = questionText.slice(0, questionText.length - suffix.length).replace(/[\s—–:;,-]+$/g, "").trim();
+    const statementText = String(match[2] || item.term || "").trim();
+    if (!base || !statementText) continue;
+    return {
+      base,
+      key: base.toLocaleLowerCase("vi").replace(/\s+/g, " "),
+      label: String(match[1]).toLowerCase(),
+      text: statementText,
+      answer: parseTruthValue(options[answerIndex]),
+      id: item.id,
+      term: typeof item.term === "string" ? item.term.trim() : "",
+      meaning: typeof item.meaning === "string" ? item.meaning.trim() : "",
+      explanation: item.explanation || ""
+    };
+  }
+  return null;
+}
+
+function groupLegacyTrueFalseQuestions(rawQuestions) {
+  const source = Array.isArray(rawQuestions) ? rawQuestions : [];
+  const grouped = [];
+  let index = 0;
+  while (index < source.length) {
+    const first = extractFlatTrueFalse(source[index]);
+    if (!first) {
+      grouped.push(source[index]);
+      index++;
+      continue;
+    }
+    const candidates = [first];
+    let cursor = index + 1;
+    while (cursor < source.length) {
+      const next = extractFlatTrueFalse(source[cursor]);
+      if (!next || next.key !== first.key || candidates.some((item) => item.label === next.label)) break;
+      candidates.push(next);
+      cursor++;
+      if (candidates.length >= 4) break;
+    }
+    candidates.sort((a, b) => a.label.localeCompare(b.label));
+    grouped.push({
+      id: first.id,
+      type: "true_false",
+      question: first.base,
+      statements: candidates.map((item) => ({ label: item.label, text: item.text, answer: item.answer })),
+      pairs: candidates.filter((item) => item.term && item.meaning).map((item) => ({ term: item.term, meaning: item.meaning })),
+      explanation: [...new Set(candidates.map((item) => String(item.explanation || "").trim()).filter(Boolean))].join(" ")
+    });
+    index += candidates.length;
+  }
+  return grouped;
+}
+
+function isPlayableArenaQuestion(question) {
+  const type = getQuestionType(question);
+  if (type === "true_false") return Array.isArray(question.statements) && question.statements.length > 0 && question.statements.every((item) => item?.text && typeof item.answer === "boolean");
+  if (type === "short_answer") return !!String(question.question || "").trim() && Array.isArray(question.acceptedAnswers) && question.acceptedAnswers.length > 0;
+  return !!question.question && Array.isArray(question.options) && question.options.length >= 2 && Number.isInteger(question.answerIndex) && question.answerIndex >= 0 && question.answerIndex < question.options.length;
+}
+
 function getSetSpeedQuestions(set) {
-  return (set?.questions || []).filter((q) => q.question && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answerIndex) && q.answerIndex >= 0 && q.answerIndex < q.options.length);
+  return groupLegacyTrueFalseQuestions(set?.questions || []).filter(isPlayableArenaQuestion);
 }
 
 function getSetPairs(set) {
-  return (set?.questions || []).filter((q) => q.term && q.meaning);
+  // Keep the original top-level pair order for version-1 rooms that already
+  // saved pairIndices. New grouped True/False records add their nested pairs
+  // after the direct pair at that question's original position.
+  return (set?.questions || []).flatMap((question) => {
+    const direct = question?.term && question?.meaning
+      ? [{ term: question.term, meaning: question.meaning }]
+      : [];
+    const nested = Array.isArray(question?.pairs)
+      ? question.pairs.filter((pair) => pair?.term && pair?.meaning).map((pair) => ({ term: pair.term, meaning: pair.meaning }))
+      : [];
+    return [...direct, ...nested];
+  });
 }
 
 function getRoomPairs() {
@@ -793,6 +1057,7 @@ async function createRoom(setId, gameMode, requestedCount = 10) {
   const now = Date.now();
   await setDoc(newRoomRef, {
     status: "waiting",
+    questionFormatVersion: 2,
     hostRole: role,
     guestRole: null,
     setId: set.id,
@@ -842,7 +1107,7 @@ async function startSoloGame(setId, gameMode, requestedCount = 10) {
   roomSet = set;
   const now = Date.now();
   roomData = {
-    id: roomId, isSolo: true, status: "playing", hostRole: role, guestRole: null,
+    id: roomId, isSolo: true, questionFormatVersion: 2, status: "playing", hostRole: role, guestRole: null,
     setId: set.id, setTitle: set.title, subject: set.subject, gameMode, questionCount,
     ...(isMatching ? { pairIndices: indices } : { questionIndices: indices }),
     currentIndex: 0, scores: { nam: 0, ngoc: 0 }, correctCounts: { nam: 0, ngoc: 0 },
@@ -945,7 +1210,11 @@ async function openRoom(id) {
 }
 
 function speedQuestions() {
-  const available = getSetSpeedQuestions(roomSet);
+  // Existing rooms keep their original indices; newly created rooms use grouped
+  // True/False questions and the expanded short-answer capable question list.
+  const available = Number(roomData?.questionFormatVersion || 1) >= 2
+    ? getSetSpeedQuestions(roomSet)
+    : (roomSet?.questions || []).filter((q) => q.question && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answerIndex) && q.answerIndex >= 0 && q.answerIndex < q.options.length);
   const indices = roomData?.questionIndices;
   return Array.isArray(indices) ? indices.map((index) => available[index]).filter(Boolean) : available;
 }
@@ -1021,7 +1290,7 @@ function renderRoom() {
           <h1 class="mt-1 text-lg sm:text-xl font-black text-slate-900">${esc(roomData.setTitle || roomSet?.title || "Trận đấu học tập")}</h1>
           <p class="mt-0.5 text-xs text-slate-500">${esc(roomData.subject || roomSet?.subject || "")} · ${esc(modeLabel(roomData.gameMode))} · ${Number(roomData.questionCount || 0)} ${roomData.gameMode === "matching" ? "cặp" : "câu"}${soloMode ? " · Chơi một mình" : ` · Phòng ${esc(roomId.slice(0, 7).toUpperCase())}`}</p>
         </div>
-        <button data-action="leave-room" class="rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100">Rời phòng</button>
+
       </div>
       <div class="mt-4">${players}</div>
     </header>
@@ -1045,48 +1314,212 @@ function renderWaitingContent() {
   </section>`;
 }
 
+function answerDraftKey(questionIndex) {
+  return `${roomId || ""}:${currentRole() || ""}:${roomData?.gameMode || ""}:${questionIndex}`;
+}
+
+function readAnswerDraft(questionIndex) {
+  return answerDrafts[answerDraftKey(questionIndex)] || {};
+}
+
+function writeAnswerDraft(questionIndex, value) {
+  answerDrafts[answerDraftKey(questionIndex)] = value;
+}
+
+function normalizeShortAnswer(value) {
+  return String(value ?? "").trim().toLocaleLowerCase("vi")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d")
+    .replace(/[“”‘’]/g, "'").replace(/[.,;:!?()[\]{}]+/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+
+function evaluateArenaResponse(question, response) {
+  const type = getQuestionType(question);
+  if (type === "true_false") {
+    const expected = question.statements || [];
+    const choices = Array.isArray(response?.choices) ? response.choices : [];
+    const results = expected.map((statement, index) => ({
+      label: statement.label || String.fromCharCode(97 + index),
+      text: statement.text,
+      expected: statement.answer,
+      chosen: typeof choices[index] === "boolean" ? choices[index] : null,
+      correct: typeof choices[index] === "boolean" && choices[index] === statement.answer
+    }));
+    const correctCount = results.filter((item) => item.correct).length;
+    const answeredCount = results.filter((item) => item.chosen !== null).length;
+    return {
+      type, choices: results.map((item) => item.chosen), results,
+      correct: results.length > 0 && correctCount === results.length,
+      correctCount, totalStatements: results.length,
+      answeredCount, points: results.length ? Math.round(correctCount / results.length * 100) : 0
+    };
+  }
+  if (type === "short_answer") {
+    const responseText = String(response?.responseText ?? "").trim();
+    const accepted = Array.isArray(question.acceptedAnswers) ? question.acceptedAnswers : [];
+    const correct = !!responseText && accepted.some((answer) => normalizeShortAnswer(answer) === normalizeShortAnswer(responseText));
+    return { type, responseText, correct, points: correct ? 100 : 0, acceptedAnswers: accepted };
+  }
+  const choice = Number(response?.choice);
+  const correct = Number.isInteger(choice) && choice === question.answerIndex;
+  return { type: "multiple_choice", choice: Number.isInteger(choice) ? choice : -1, correct, points: correct ? 100 : 0 };
+}
+
+function renderArenaQuestionInput(question, questionIndex, actionName, savedAnswer = null, reveal = false) {
+  const type = getQuestionType(question);
+  const locked = !!savedAnswer || reveal || (roomData?.gameMode === "speed" && roomData?.phase !== "question");
+  if (type === "true_false") {
+    const draft = readAnswerDraft(questionIndex);
+    const chosen = savedAnswer?.choices || [];
+    const rows = question.statements.map((statement, index) => {
+      const value = typeof chosen[index] === "boolean" ? chosen[index] : draft.choices?.[index];
+      const correctValue = statement.answer;
+      const stateClass = reveal && savedAnswer
+        ? (value === correctValue ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-rose-300 bg-rose-50 text-rose-800")
+        : "border-slate-200 bg-white text-slate-800";
+      return `<div class="arena-tf-row rounded-2xl border border-indigo-100 bg-white/80 p-3">
+        <div class="flex items-start gap-2"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-indigo-100 text-xs font-black uppercase text-indigo-700">${esc(statement.label || String.fromCharCode(97 + index))}</span><p class="min-w-0 flex-1 whitespace-pre-wrap text-sm font-semibold leading-6 text-slate-800">${esc(statement.text)}</p></div>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <button type="button" data-action="select-truefalse" data-question-index="${questionIndex}" data-statement-index="${index}" data-value="true" class="min-h-11 rounded-xl border-2 px-3 py-2 text-sm font-extrabold transition ${value === true ? (reveal && savedAnswer ? stateClass : "border-emerald-400 bg-emerald-50 text-emerald-800") : "border-slate-200 bg-slate-50 text-slate-600"}" ${locked ? "disabled" : ""}>✓ Đúng</button>
+          <button type="button" data-action="select-truefalse" data-question-index="${questionIndex}" data-statement-index="${index}" data-value="false" class="min-h-11 rounded-xl border-2 px-3 py-2 text-sm font-extrabold transition ${value === false ? (reveal && savedAnswer ? stateClass : "border-rose-400 bg-rose-50 text-rose-800") : "border-slate-200 bg-slate-50 text-slate-600"}" ${locked ? "disabled" : ""}>✕ Sai</button>
+        </div>
+        ${reveal && savedAnswer ? `<p class="mt-2 text-xs font-bold ${value === correctValue ? "text-emerald-700" : "text-rose-700"}">Đáp án: ${correctValue ? "Đúng" : "Sai"}${value === null || value === undefined ? " · Bạn chưa chọn" : ` · Bạn chọn ${value ? "Đúng" : "Sai"}`}</p>` : ""}
+      </div>`;
+    }).join("");
+    const selectedCount = question.statements.filter((_, index) => typeof (chosen[index] ?? draft.choices?.[index]) === "boolean").length;
+    return `<div class="mt-4 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-indigo-800">Chọn Đúng / Sai cho từng nhận định trong nhóm</b><span class="text-xs font-bold text-slate-500">${selectedCount}/${question.statements.length} đã chọn</span></div>${rows}${!savedAnswer ? `<button data-action="submit-structured-answer" data-question-index="${questionIndex}" class="mt-1 min-h-12 w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm disabled:opacity-40" ${selectedCount !== question.statements.length || locked ? "disabled" : ""}>Nộp cả câu Đúng / Sai →</button>` : ""}</div>`;
+  }
+  if (type === "short_answer") {
+    const draft = readAnswerDraft(questionIndex);
+    const value = savedAnswer?.responseText ?? draft.responseText ?? "";
+    return `<div class="mt-4 rounded-2xl border border-sky-100 bg-sky-50/50 p-4">
+      <label class="block text-sm font-extrabold text-slate-800" for="arena-short-answer-${questionIndex}">✍️ Nhập câu trả lời ngắn</label>
+      <input id="arena-short-answer-${questionIndex}" data-arena-short-answer data-question-index="${questionIndex}" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(value)}" placeholder="Nhập đáp án của bạn..." class="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base font-semibold text-slate-800 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" ${locked ? "disabled" : ""}>
+      ${!savedAnswer ? `<button data-action="submit-structured-answer" data-question-index="${questionIndex}" class="mt-3 min-h-12 w-full rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm" ${locked ? "disabled" : ""}>Nộp câu trả lời →</button>` : ""}
+      <p class="mt-2 text-[11px] text-slate-500">Hệ thống không phân biệt chữ hoa/chữ thường, dấu tiếng Việt và khoảng trắng thừa.</p>
+    </div>`;
+  }
+  const chosen = savedAnswer ? Number(savedAnswer.choice) : -1;
+  return `<div class="mt-4 grid gap-2.5 sm:grid-cols-2">${question.options.map((option, optionIndex) => {
+    const isSelected = chosen === optionIndex;
+    const isCorrect = optionIndex === question.answerIndex;
+    let style = "border-indigo-100 bg-white text-slate-800 hover:bg-indigo-50/80 hover:border-indigo-300";
+    if (savedAnswer && reveal && isCorrect) style = "border-emerald-400 bg-emerald-50 text-emerald-950 font-bold";
+    else if (savedAnswer && isSelected && !savedAnswer.correct) style = "border-rose-300 bg-rose-50 text-rose-900";
+    else if (savedAnswer) style = "border-slate-100 bg-slate-50 text-slate-400";
+    return `<button data-action="${actionName}" data-index="${optionIndex}" data-question-index="${questionIndex}" class="flex min-h-14 items-center gap-3 rounded-2xl border-2 p-3.5 text-left text-sm transition ${style}" ${locked ? "disabled" : ""}><span class="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">${String.fromCharCode(65 + optionIndex)}</span><span class="flex-1">${esc(option)}</span>${savedAnswer && reveal && isCorrect ? `<span class="ml-auto text-emerald-600 font-black">✓</span>` : ""}</button>`;
+  }).join("")}</div>`;
+}
+
+function renderArenaAnswerFeedback(question, answer) {
+  if (!answer) return "";
+  const type = getQuestionType(question);
+  const correct = !!answer.correct;
+  const shell = correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50";
+  let details = "";
+  if (type === "true_false") {
+    details = `<div class="mt-2 space-y-1.5">${(question.statements || []).map((statement, index) => {
+      const expected = statement.answer;
+      const selected = answer.choices?.[index];
+      return `<p class="text-sm ${selected === expected ? "text-emerald-800" : "text-rose-800"}"><b>${esc(statement.label || String.fromCharCode(97 + index))}.</b> ${expected ? "Đúng" : "Sai"} ${selected === expected ? "✓" : `· Bạn chọn ${selected === true ? "Đúng" : selected === false ? "Sai" : "Chưa chọn"}`}</p>`;
+    }).join("")}</div>${Number.isFinite(Number(answer.correctCount)) ? `<p class="mt-2 text-xs font-bold text-indigo-700">Đúng ${Number(answer.correctCount)}/${Number(answer.totalStatements || question.statements.length)} nhận định · ${Number(answer.points || 0)} điểm</p>` : ""}`;
+  } else if (type === "short_answer") {
+    details = `<p class="mt-2 text-sm text-slate-700">Bạn trả lời: <b>${esc(answer.responseText || "Chưa trả lời")}</b></p><p class="mt-1 text-sm text-emerald-800">Đáp án được chấp nhận: <b>${esc((question.acceptedAnswers || []).join(" / "))}</b></p>`;
+  } else {
+    details = `<p class="mt-2 text-sm text-slate-800">Đáp án đúng: <b>${String.fromCharCode(65 + question.answerIndex)}. ${esc(question.options[question.answerIndex])}</b></p>`;
+  }
+  return `<div class="mt-4 rounded-2xl border ${shell} p-4" role="status" aria-live="polite"><div class="text-base font-black ${correct ? "text-emerald-800" : "text-rose-800"}">${correct ? "✓ Chính xác!" : "✕ Chưa chính xác!"}</div>${details}${question.explanation ? `<p class="mt-2 text-sm leading-6 text-slate-700"><b>Giải thích:</b> ${esc(question.explanation)}</p>` : ""}</div>`;
+}
+
+function collectStructuredResponse(question, questionIndex) {
+  const type = getQuestionType(question);
+  const draft = readAnswerDraft(questionIndex);
+  if (type === "true_false") {
+    const choices = question.statements.map((_, index) => draft.choices?.[index]);
+    if (choices.some((value) => typeof value !== "boolean")) throw new Error("Hãy chọn Đúng hoặc Sai cho tất cả nhận định a, b, c, d trước khi nộp.");
+    return { choices };
+  }
+  if (type === "short_answer") {
+    const input = root?.querySelector(`[data-arena-short-answer][data-question-index="${questionIndex}"]`);
+    const responseText = String(input?.value ?? draft.responseText ?? "").trim();
+    if (!responseText) throw new Error("Bạn chưa nhập câu trả lời ngắn.");
+    return { responseText };
+  }
+  return null;
+}
+
+function handleArenaKeydown(event) {
+  if (event.key === "Escape" && fullscreenFallback) exitArenaFullscreen();
+}
+
+function updateArenaFullscreenButtons() {
+  if (!root) return;
+  const screen = arenaScreenElement || root.querySelector("#arena-screen-root");
+  const active = !!screen && (document.fullscreenElement === screen || screen.classList.contains("arena-fullscreen-fallback"));
+  root.querySelectorAll('[data-action="arena-fullscreen"]').forEach((button) => button.classList.toggle("hidden", active));
+  root.querySelectorAll('[data-action="arena-minimize"]').forEach((button) => button.classList.toggle("hidden", !active));
+}
+
+async function enterArenaFullscreen() {
+  const screen = arenaScreenElement || root?.querySelector("#arena-screen-root");
+  if (!screen) return;
+  try {
+    if (screen.requestFullscreen) {
+      await screen.requestFullscreen({ navigationUI: "hide" });
+    } else {
+      throw new Error("Fullscreen API không hỗ trợ trên trình duyệt này.");
+    }
+  } catch (error) {
+    // iOS/Safari and some embedded browsers do not expose Fullscreen API for HTML.
+    fullscreenFallback = true;
+    screen.classList.add("arena-fullscreen-fallback");
+    document.body.classList.add("arena-fullscreen-active");
+    console.info("Arena dùng chế độ toàn màn hình tương thích:", error?.message || error);
+  }
+  updateArenaFullscreenButtons();
+}
+
+function exitArenaFullscreen(update = true) {
+  const screen = arenaScreenElement || root?.querySelector("#arena-screen-root");
+  if (screen?.classList) screen.classList.remove("arena-fullscreen-fallback");
+  document.body.classList.remove("arena-fullscreen-active");
+  fullscreenFallback = false;
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch((error) => console.warn("Không thể thu nhỏ Arena:", error));
+  }
+  if (update) updateArenaFullscreenButtons();
+}
+
 function renderSpeedGame() {
   const questions = speedQuestions();
   const index = Number(roomData.currentIndex || 0);
   const q = questions[index];
-  if (!q) return `<div class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">Bộ đề không còn câu trắc nghiệm hợp lệ. Hãy rời phòng và chọn bộ đề khác.</div>`;
+  if (!q) return `<div class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">Bộ đề không còn câu hỏi thi đấu hợp lệ. Hãy rời phòng và chọn bộ đề khác.</div>`;
   const role = currentRole();
   const answers = roomData.answers || {};
   const myAnswer = answers[role];
   const isReveal = roomData.phase === "reveal";
   const deadline = Number(roomData.questionDeadlineAt || 0);
   const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-  const options = q.options.map((option, optionIndex) => {
-    let style = "border-indigo-100 bg-white text-slate-800 hover:bg-indigo-50/80 hover:border-indigo-300";
-    if (myAnswer && !isReveal) style = optionIndex === myAnswer.choice ? "border-indigo-500 bg-indigo-50 text-indigo-950 font-bold" : "border-slate-100 bg-slate-50 text-slate-400";
-    if (isReveal && optionIndex === q.answerIndex) style = "border-emerald-400 bg-emerald-50 text-emerald-950 font-bold";
-    else if (isReveal && myAnswer?.choice === optionIndex && !myAnswer.correct) style = "border-rose-300 bg-rose-50 text-rose-900";
-    const disabled = !!myAnswer || isReveal || roomData.phase !== "question";
-    return `<button data-action="answer" data-index="${optionIndex}" data-question-index="${index}" class="flex min-h-14 items-center gap-3 rounded-2xl border-2 p-3.5 text-left text-sm transition ${style}" ${disabled ? "disabled" : ""}><span class="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">${String.fromCharCode(65 + optionIndex)}</span><span>${esc(option)}</span>${isReveal && optionIndex === q.answerIndex ? `<span class="ml-auto text-emerald-600 font-black">✓</span>` : ""}</button>`;
-  }).join("");
-  const statusText = roomData.phase === "reveal"
-    ? (soloMode ? "Đã mở đáp án · chuẩn bị sang câu tiếp theo." : "Đáp án chính xác")
-    : myAnswer ? (soloMode ? "Bạn đã trả lời." : (myAnswer.correct ? "Bạn đã trả lời đúng! Đang chờ đối thủ..." : "Bạn đã chọn đáp án. Đang chờ đối thủ..."))
-      : "Chọn một đáp án nhanh nhất trước khi hết giờ!";
+  const type = getQuestionType(q);
+  const instruction = type === "true_false"
+    ? "Chọn Đúng hoặc Sai cho từng nhận định a–d, sau đó nộp cả câu một lần."
+    : type === "short_answer" ? "Nhập câu trả lời ngắn rồi bấm Nộp câu trả lời." : "Chọn một đáp án A, B, C hoặc D.";
+  const responseInput = renderArenaQuestionInput(q, index, "answer", myAnswer, isReveal);
+  const statusText = isReveal
+    ? (soloMode ? "Đã mở đáp án · chuẩn bị sang câu tiếp theo." : "Đáp án đã được mở.")
+    : myAnswer ? (soloMode ? "Bạn đã trả lời. Đang hiển thị kết quả..." : (myAnswer.correct ? "Bạn đã trả lời đúng! Đang chờ đối thủ..." : "Đã nhận câu trả lời của bạn. Đang chờ đối thủ..."))
+      : instruction;
+  const scoreCards = (soloMode ? [role] : ["nam", "ngoc"]).map((r) => `<div class="rounded-2xl border border-indigo-100 bg-white/80 p-3 text-center"><p class="truncate text-xs font-extrabold text-slate-800">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-xs font-semibold ${answers[r] ? (answers[r].correct ? "text-emerald-600" : "text-amber-600") : "text-slate-400"}">${esc(roleStatus(r, answers))}</p><p class="mt-1 text-base font-black tabular-nums text-indigo-600">${Number(roomData.scores?.[r] || 0)} điểm</p></div>`).join("");
   return `<section class="glass-card rounded-3xl p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-extrabold text-sky-700">⚡ THI TRẢ LỜI NHANH</span>
-        <p class="mt-2 text-xs font-bold text-slate-500">Câu ${index + 1} / ${questions.length}</p>
-      </div>
-      <div class="min-w-24 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-center">
-        <p class="text-[10px] font-bold uppercase text-indigo-500">${isReveal ? "Chuyển câu" : "Thời gian"}</p>
-        <p data-arena-timer class="text-2xl font-black tabular-nums text-indigo-700">${isReveal ? Math.max(0, Math.ceil((Number(roomData.revealUntil || 0) - Date.now()) / 1000)) : `00:${String(seconds).padStart(2, "0")}`}</p>
-      </div>
+    <div class="flex flex-wrap items-center justify-between gap-3"><div><span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-extrabold text-sky-700">⚡ THI TRẢ LỜI NHANH</span><p class="mt-2 text-xs font-bold text-slate-500">Câu ${index + 1} / ${questions.length}</p></div>
+      <div class="min-w-24 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-center"><p class="text-[10px] font-bold uppercase text-indigo-500">${isReveal ? "Chuyển câu" : "Thời gian"}</p><p data-arena-timer class="text-2xl font-black tabular-nums text-indigo-700">${isReveal ? Math.max(0, Math.ceil((Number(roomData.revealUntil || 0) - Date.now()) / 1000)) : `00:${String(seconds).padStart(2, "0")}`}</p></div>
     </div>
-    <div class="mt-5 rounded-2xl bg-gradient-to-br from-indigo-50 via-purple-50/70 to-pink-50/70 border border-indigo-100 p-4 sm:p-5">
-      <p class="text-[10px] font-extrabold tracking-widest text-indigo-600">CÂU HỎI</p>
-      <h2 class="mt-1.5 whitespace-pre-wrap text-base sm:text-lg font-extrabold leading-relaxed text-slate-900">${esc(q.question)}</h2>
-    </div>
-    <div class="mt-4 grid gap-2.5 sm:grid-cols-2">${options}</div>
+    <div class="mt-5 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-purple-50/70 to-pink-50/70 p-4 sm:p-5"><div class="flex flex-wrap items-center justify-between gap-2"><p class="text-[10px] font-extrabold tracking-widest text-indigo-600">CÂU HỎI</p><span class="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-extrabold text-indigo-700">${type === "true_false" ? "ĐÚNG / SAI · NHÓM A–D" : type === "short_answer" ? "TRẢ LỜI NGẮN" : "TRẮC NGHIỆM"}</span></div><h2 class="mt-1.5 whitespace-pre-wrap text-base font-extrabold leading-relaxed text-slate-900 sm:text-lg">${esc(q.question)}</h2></div>
+    ${responseInput}
     <p class="mt-4 text-center text-xs font-semibold text-slate-500">${esc(statusText)}</p>
-    <div class="mt-4 grid ${soloMode ? "grid-cols-1" : "grid-cols-2"} gap-3">${(soloMode ? [role] : ["nam", "ngoc"]).map((r) => `<div class="rounded-2xl border border-indigo-100 bg-white/80 p-3 text-center"><p class="truncate text-xs font-extrabold text-slate-800">${esc(roomData.playerNames?.[r] || roleName(r))}</p><p class="mt-1 text-xs font-semibold ${answers[r] ? (answers[r].correct ? "text-emerald-600" : "text-amber-600") : "text-slate-400"}">${esc(roleStatus(r, answers))}</p><p class="mt-1 text-base font-black tabular-nums text-indigo-600">${Number(roomData.scores?.[r] || 0)} điểm</p></div>`).join("")}</div>
-    ${isReveal ? `<div class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><p class="font-extrabold text-emerald-900">✓ Đáp án: ${String.fromCharCode(65 + q.answerIndex)}. ${esc(q.options[q.answerIndex])}</p>${q.explanation ? `<p class="mt-1.5 text-xs sm:text-sm leading-6 text-emerald-800">${esc(q.explanation)}</p>` : ""}</div>` : ""}
+    ${isReveal ? renderArenaAnswerFeedback(q, myAnswer || {}) : ""}
+    <div class="mt-4 grid ${soloMode ? "grid-cols-1" : "grid-cols-2"} gap-3">${scoreCards}</div>
   </section>`;
 }
 
@@ -1117,32 +1550,23 @@ function renderStreakGame() {
   const otherName = roomData.playerNames?.[otherRole] || roleName(otherRole);
   const otherPercent = total ? Math.round(otherIndex / total * 100) : 0;
   const answer = mine.answers?.[myIndex] || null;
-
   if (mine.completed || !q) {
     const waitingOpponent = soloMode ? "Bạn đã hoàn thành phần luyện tập cá nhân." : (theirs.completed ? "Cả hai đã hoàn thành. Kết quả trận đấu đã được chốt." : "Bạn có thể ở lại màn hình này để theo dõi tiến độ realtime.");
     const opponentPanel = soloMode ? "" : `<div class="mt-4 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><div class="flex items-center justify-between gap-3"><b class="text-sm text-slate-800">${theirs.completed ? "Đối thủ đã hoàn thành" : `Đang chờ ${esc(otherName)}`}</b><span class="text-xs font-bold text-indigo-600">${otherPercent}%</span></div>${streakMilestoneMarkup(theirs,total)}<p class="mt-2 text-xs text-slate-500">${waitingOpponent}</p></div>`;
     return `<section class="glass-card rounded-3xl p-4 sm:p-6"><div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 text-center"><div class="text-4xl">🏁</div><h2 class="mt-2 text-xl font-black text-emerald-800">Bạn đã hoàn thành ${total} câu!</h2><p class="mt-1 text-sm text-slate-600">Điểm của bạn: <b class="text-indigo-700">${Number(mine.score || 0)}</b> · Đúng ${Number(mine.correctCount || 0)}/${total} · Chuỗi tốt nhất: <b>${Number(mine.bestStreak || 0)}</b></p>${streakMilestoneMarkup(mine,total)}<p class="mt-2 text-xs text-slate-500">${waitingOpponent}</p></div>${opponentPanel}</section>`;
   }
-
-  const options = q.options.map((option, optionIndex) => {
-    const selected = answer && Number(answer.choice) === optionIndex;
-    const correct = answer && optionIndex === q.answerIndex;
-    let style = "border-indigo-100 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/80";
-    if (answer && correct) style = "border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-100";
-    else if (answer && selected) style = "border-rose-400 bg-rose-50 text-rose-900 ring-2 ring-rose-100";
-    else if (answer) style = "border-slate-100 bg-slate-50 text-slate-400 opacity-75";
-    return `<button data-action="streak-answer" data-index="${optionIndex}" data-question-index="${myIndex}" class="flex min-h-14 items-center gap-3 rounded-2xl border-2 p-3.5 text-left text-sm transition ${style}" ${answer ? "disabled" : ""}><span class="grid h-7 w-7 shrink-0 place-items-center rounded-xl ${answer && correct ? "bg-emerald-200 text-emerald-800" : answer && selected ? "bg-rose-200 text-rose-800" : "bg-indigo-100 text-indigo-700"} text-xs font-black">${String.fromCharCode(65+optionIndex)}</span><span class="flex-1">${esc(option)}</span>${answer && correct ? `<b class="text-emerald-700">✓ Đáp án đúng</b>` : answer && selected ? `<b class="text-rose-600">✕ Bạn chọn</b>` : ""}</button>`;
-  }).join("");
-
+  const type = getQuestionType(q);
+  const responseInput = renderArenaQuestionInput(q, myIndex, "streak-answer", answer, !!answer);
+  const helper = type === "true_false" ? "Chọn Đúng/Sai cho cả nhóm nhận định rồi nộp một lần." : type === "short_answer" ? "Nhập câu trả lời ngắn, hệ thống sẽ tự đối chiếu đáp án." : "Chọn một đáp án để xem kết quả và lời giải ngay.";
   return `<section class="glass-card rounded-3xl p-4 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-3"><div><span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">🔥 ĐƯỜNG ĐUA STREAK</span><p class="mt-2 text-xs font-bold text-slate-500">Câu ${myIndex+1} / ${total} · Làm theo tốc độ riêng</p></div><div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2 text-center"><p class="text-[10px] font-bold uppercase text-amber-600">Chuỗi hiện tại</p><p class="text-2xl font-black tabular-nums text-orange-600">🔥 ${Number(mine.streak||0)}</p></div></div>
     <div class="mt-4 grid ${soloMode ? "grid-cols-1" : "grid-cols-2"} gap-3"><div class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3"><p class="text-[10px] font-bold uppercase text-indigo-500">Điểm của bạn</p><p class="mt-1 text-2xl font-black tabular-nums text-indigo-700">${Number(mine.score||0)}</p><p class="text-[11px] text-slate-500">Đúng ${Number(mine.correctCount||0)} · Kỷ lục streak ${Number(mine.bestStreak||0)}</p></div>${soloMode ? "" : `<div class="rounded-2xl border border-pink-100 bg-pink-50/70 p-3"><p class="text-[10px] font-bold uppercase text-pink-500">Đối thủ · ${esc(otherName)}</p><p class="mt-1 text-2xl font-black tabular-nums text-pink-700">${Number(theirs.score||0)}</p><p class="text-[11px] text-slate-500">${otherIndex}/${total} câu · ${otherPercent}% · 🔥 ${Number(theirs.streak||0)}</p></div>`}</div>
     ${streakMilestoneMarkup(mine,total)}
-    <div class="mt-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-purple-50/70 to-pink-50/70 p-4 sm:p-5"><p class="text-[10px] font-extrabold tracking-widest text-indigo-600">CÂU HỎI ${myIndex+1}</p><h2 class="mt-1.5 whitespace-pre-wrap text-base font-extrabold leading-relaxed text-slate-900 sm:text-lg">${esc(q.question)}</h2></div>
-    <div class="mt-4 grid gap-2.5 sm:grid-cols-2">${options}</div>
-    ${answer ? `<div class="mt-4 rounded-2xl border ${answer.correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"} p-4" role="status" aria-live="polite"><div class="text-base font-black ${answer.correct ? "text-emerald-800" : "text-rose-800"}">${answer.correct ? "✓ Chính xác!" : "✕ Chưa chính xác!"}</div><p class="mt-1.5 text-sm font-semibold text-slate-800">Đáp án đúng: <b>${String.fromCharCode(65+q.answerIndex)}. ${esc(q.options[q.answerIndex])}</b></p>${q.explanation ? `<p class="mt-2 text-sm leading-6 text-slate-700"><b>Giải thích:</b> ${esc(q.explanation)}</p>` : `<p class="mt-2 text-xs text-slate-600">Hãy ghi nhớ đáp án đúng trước khi sang câu tiếp theo nhé.</p>`}<p class="mt-2 text-xs font-bold ${answer.correct ? "text-emerald-700" : "text-rose-700"}">${answer.correct ? `+${Number(answer.points||0)} điểm${Number(answer.bonus||0) ? ` (gồm ${Number(answer.bonus)} điểm thưởng streak)` : ""}` : "Không bị trừ điểm · Chuỗi streak đã trở về 0"}</p><button data-action="streak-next" data-question-index="${myIndex}" class="mt-3 w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-extrabold text-white shadow-md hover:brightness-105">${myIndex+1>=total ? "Hoàn thành lượt chơi" : "Đã hiểu – Câu tiếp theo →"}</button></div>` : `<p class="mt-3 text-center text-xs font-semibold text-slate-500">Chọn một đáp án để xem kết quả và lời giải ngay.</p>`}
+    <div class="mt-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-purple-50/70 to-pink-50/70 p-4 sm:p-5"><div class="flex flex-wrap items-center justify-between gap-2"><p class="text-[10px] font-extrabold tracking-widest text-indigo-600">CÂU HỎI ${myIndex+1}</p><span class="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-extrabold text-indigo-700">${type === "true_false" ? "ĐÚNG / SAI · A–D" : type === "short_answer" ? "TRẢ LỜI NGẮN" : "TRẮC NGHIỆM"}</span></div><h2 class="mt-1.5 whitespace-pre-wrap text-base font-extrabold leading-relaxed text-slate-900 sm:text-lg">${esc(q.question)}</h2></div>
+    ${responseInput}
+    ${answer ? `${renderArenaAnswerFeedback(q,answer)}<p class="mt-2 text-xs font-bold ${answer.correct ? "text-emerald-700" : "text-rose-700"}">${answer.correct ? `+${Number(answer.points||0)} điểm${Number(answer.bonus||0) ? ` (thưởng streak +${Number(answer.bonus)})` : ""}` : "Không bị trừ điểm · Chuỗi streak đã trở về 0"}</p><button data-action="streak-next" data-question-index="${myIndex}" class="mt-3 w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-extrabold text-white shadow-md hover:brightness-105">${myIndex+1>=total ? "Hoàn thành lượt chơi" : "Đã hiểu – Câu tiếp theo →"}</button>` : `<p class="mt-3 text-center text-xs font-semibold text-slate-500">${esc(helper)}</p>`}
     ${soloMode ? "" : `<div class="mt-4 rounded-2xl border border-slate-100 bg-white/80 p-3"><div class="flex items-center justify-between gap-2 text-xs"><b class="text-slate-700">Tiến độ của ${esc(otherName)}</b><b class="text-pink-600">${otherIndex}/${total}</b></div>${streakMilestoneMarkup(theirs,total)}</div>`}
-    <div class="mt-3 rounded-2xl border border-amber-100 bg-amber-50/60 p-3 text-xs leading-relaxed text-amber-900"><b>Cách tính điểm:</b> Trả lời đúng +100 điểm. Từ streak thứ 3 được thưởng thêm +2, +4, +6... Trả lời sai không trừ điểm, chỉ đặt lại streak về 0. Bạn sẽ xem đáp án và giải thích trước khi sang câu mới.</div>
+    <div class="mt-3 rounded-2xl border border-amber-100 bg-amber-50/60 p-3 text-xs leading-relaxed text-amber-900"><b>Cách tính điểm:</b> Câu đúng +100 điểm. Từ streak thứ 3 được thưởng thêm +2, +4, +6... Câu sai không trừ điểm, chỉ đặt lại streak về 0. Nhóm Đúng/Sai được chấm theo cả nhóm nhận định.</div>
   </section>`;
 }
 
@@ -1360,21 +1784,30 @@ async function progressSpeedRoom() {
 }
 
 async function submitSpeedAnswer(choiceIndex, questionIndex) {
+  return submitSpeedResponse({ choice: choiceIndex }, questionIndex);
+}
+
+async function submitSpeedResponse(response, questionIndex) {
   const role = currentRole();
   if (!role || !roomId || !roomData || roomData.gameMode !== "speed") return;
   const questions = speedQuestions();
   const question = questions[questionIndex];
-  if (!question || !Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= question.options.length) return;
+  if (!question) return;
+  const evaluation = evaluateArenaResponse(question, response);
+  if (evaluation.type === "true_false" && evaluation.answeredCount !== evaluation.totalStatements) throw new Error("Hãy chọn Đúng/Sai cho đủ các nhận định trước khi nộp.");
+  if (evaluation.type === "short_answer" && !evaluation.responseText) throw new Error("Bạn chưa nhập câu trả lời ngắn.");
   const now = Date.now();
+  const draftKey = answerDraftKey(questionIndex);
   if (soloMode) {
     if (roomData.phase !== "question" || Number(roomData.currentIndex) !== questionIndex || roomData.answers?.[role]) return;
-    const correct = choiceIndex === question.answerIndex;
-    const points = correct ? 100 : 0;
-    roomData.answers = { [role]: { choice: choiceIndex, correct, points, answeredAtMs: now } };
+    const points = Number(evaluation.points || 0);
+    const answer = { ...evaluation, correct: !!evaluation.correct, points, answeredAtMs: now };
+    roomData.answers = { [role]: answer };
     roomData.scores[role] = Number(roomData.scores?.[role] || 0) + points;
-    if (correct) roomData.correctCounts[role] = Number(roomData.correctCounts?.[role] || 0) + 1;
+    if (evaluation.correct) roomData.correctCounts[role] = Number(roomData.correctCounts?.[role] || 0) + 1;
     roomData.phase = "reveal";
-    roomData.revealUntil = now + 1800;
+    roomData.revealUntil = now + 2200;
+    delete answerDrafts[draftKey];
     renderRoom();
     return;
   }
@@ -1387,35 +1820,27 @@ async function submitSpeedAnswer(choiceIndex, questionIndex) {
     const data = snapshot.data();
     if (data.status !== "playing" || data.phase !== "question" || Number(data.currentIndex) !== questionIndex) return;
     if (now >= Number(data.questionDeadlineAt || 0) || data.answers?.[role]) return;
-    const correct = choiceIndex === question.answerIndex;
-    let points = 0;
+    const correct = !!evaluation.correct;
+    let points = Number(evaluation.points || 0);
     let firstCorrectRole = data.firstCorrectRole || null;
     if (correct) {
       if (!firstCorrectRole) {
         firstCorrectRole = role;
         const timeLeft = Math.max(0, Number(data.questionDeadlineAt || now) - now);
-        const speedBonus = Math.min(30, Math.floor(timeLeft / 500));
-        points = 100 + speedBonus;
-      } else {
-        points = 60;
-      }
+        points += Math.min(30, Math.floor(timeLeft / 500));
+      } else points = 60;
     }
-    const answers = { ...(data.answers || {}), [role]: { choice: choiceIndex, correct, points, answeredAtMs: now } };
+    const answer = { ...evaluation, correct, points, answeredAtMs: now };
+    const answers = { ...(data.answers || {}), [role]: answer };
     const scores = { nam: Number(data.scores?.nam || 0), ngoc: Number(data.scores?.ngoc || 0) };
     const correctCounts = { nam: Number(data.correctCounts?.nam || 0), ngoc: Number(data.correctCounts?.ngoc || 0) };
     scores[role] += points;
     if (correct) correctCounts[role] += 1;
-    transaction.update(ref, {
-      answers,
-      scores,
-      correctCounts,
-      firstCorrectRole,
-      updatedAt: serverTimestamp(),
-      updatedAtMs: now
-    });
+    transaction.update(ref, { answers, scores, correctCounts, firstCorrectRole, updatedAt: serverTimestamp(), updatedAtMs: now });
     submitted = true;
   });
-  if (!submitted) {
+  if (submitted) delete answerDrafts[draftKey];
+  else {
     matchNotice = "Câu này đã được trả lời hoặc thời gian đã hết.";
     matchNoticeUntil = Date.now() + 1800;
     renderRoom();
@@ -1424,25 +1849,34 @@ async function submitSpeedAnswer(choiceIndex, questionIndex) {
 
 
 async function submitStreakAnswer(choiceIndex, questionIndex) {
+  return submitStreakResponse({ choice: choiceIndex }, questionIndex);
+}
+
+async function submitStreakResponse(response, questionIndex) {
   const role = currentRole();
   if (!role || !roomId || !roomData || roomData.gameMode !== "streak") return;
   const questions = speedQuestions();
   const question = questions[questionIndex];
-  if (!question || !Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= question.options.length) return;
+  if (!question) return;
+  const evaluation = evaluateArenaResponse(question, response);
+  if (evaluation.type === "true_false" && evaluation.answeredCount !== evaluation.totalStatements) throw new Error("Hãy chọn Đúng/Sai cho đủ các nhận định trước khi nộp.");
+  if (evaluation.type === "short_answer" && !evaluation.responseText) throw new Error("Bạn chưa nhập câu trả lời ngắn.");
   const now = Date.now();
+  const draftKey = answerDraftKey(questionIndex);
   if (soloMode) {
     const mine = roomData.playerProgress?.[role];
     if (!mine || mine.completed || Number(mine.currentIndex || 0) !== questionIndex || mine.answers?.[questionIndex]) return;
-    const correct = choiceIndex === question.answerIndex;
+    const correct = !!evaluation.correct;
     const nextStreak = correct ? Number(mine.streak || 0) + 1 : 0;
     const bonus = correct && nextStreak >= 3 ? (nextStreak - 2) * 2 : 0;
     const points = correct ? 100 + bonus : 0;
-    const answers = { ...(mine.answers || {}), [questionIndex]: { choice: choiceIndex, correct, points, bonus, answeredAtMs: now } };
+    const answers = { ...(mine.answers || {}), [questionIndex]: { ...evaluation, correct, points, bonus, answeredAtMs: now } };
     roomData.playerProgress[role] = { ...mine, score: Number(mine.score || 0) + points, correctCount: Number(mine.correctCount || 0) + (correct ? 1 : 0), streak: nextStreak, bestStreak: Math.max(Number(mine.bestStreak || 0), nextStreak), answers };
     roomData.scores[role] = roomData.playerProgress[role].score;
     roomData.correctCounts[role] = roomData.playerProgress[role].correctCount;
     roomData.streaks[role] = nextStreak;
     roomData.bestStreaks[role] = roomData.playerProgress[role].bestStreak;
+    delete answerDrafts[draftKey];
     renderRoom();
     return;
   }
@@ -1457,12 +1891,11 @@ async function submitStreakAnswer(choiceIndex, questionIndex) {
     const playerProgress = { nam: { ...(data.playerProgress?.nam || {}) }, ngoc: { ...(data.playerProgress?.ngoc || {}) } };
     const mine = { currentIndex: 0, score: 0, correctCount: 0, streak: 0, bestStreak: 0, completed: false, answers: {}, ...(playerProgress[role] || {}) };
     if (mine.completed || Number(mine.currentIndex || 0) !== questionIndex || mine.answers?.[questionIndex]) return;
-    const correct = choiceIndex === question.answerIndex;
+    const correct = !!evaluation.correct;
     const nextStreak = correct ? Number(mine.streak || 0) + 1 : 0;
     const bonus = correct && nextStreak >= 3 ? (nextStreak - 2) * 2 : 0;
     const points = correct ? 100 + bonus : 0;
-    const answers = { ...(mine.answers || {}), [questionIndex]: { choice: choiceIndex, correct, points, bonus, answeredAtMs: now } };
-    // Chưa tăng currentIndex: người chơi cần xem phản hồi trước khi tự bấm sang câu mới.
+    const answers = { ...(mine.answers || {}), [questionIndex]: { ...evaluation, correct, points, bonus, answeredAtMs: now } };
     playerProgress[role] = { ...mine, score: Number(mine.score || 0) + points, correctCount: Number(mine.correctCount || 0) + (correct ? 1 : 0), streak: nextStreak, bestStreak: Math.max(Number(mine.bestStreak || 0), nextStreak), answers };
     const scores = { nam: Number(data.scores?.nam || 0), ngoc: Number(data.scores?.ngoc || 0) };
     const correctCounts = { nam: Number(data.correctCounts?.nam || 0), ngoc: Number(data.correctCounts?.ngoc || 0) };
@@ -1475,7 +1908,8 @@ async function submitStreakAnswer(choiceIndex, questionIndex) {
     transaction.update(ref, { playerProgress, scores, correctCounts, streaks, bestStreaks, updatedAt: serverTimestamp(), updatedAtMs: now });
     submitted = true;
   });
-  if (!submitted) { matchNotice = "Câu này đã được trả lời hoặc lượt chơi vừa thay đổi."; matchNoticeUntil = Date.now() + 1800; renderRoom(); }
+  if (submitted) delete answerDrafts[draftKey];
+  else { matchNotice = "Câu này đã được trả lời hoặc lượt chơi vừa thay đổi."; matchNoticeUntil = Date.now() + 1800; renderRoom(); }
 }
 
 async function advanceStreakQuestion(questionIndex) {
@@ -1671,6 +2105,7 @@ async function saveHistory(data) {
 
 function showLibrary() {
   if (!root) return;
+  exitArenaFullscreen(false);
   soloMode = false;
   stopSubscriptions();
   stopTimer();

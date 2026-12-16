@@ -822,6 +822,77 @@
       .csh-assignment-toast button { min-height:40px; }
     }
     @media (prefers-reduced-motion:reduce) { .csh-assignment-toast { animation:none; } .assignment-task-actions button { transition:none; } }
+
+    /* Learning Arena: persistent in-app fullscreen controls for desktop and mobile. */
+    .arena-fullscreen-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border: 1px solid rgba(218, 211, 250, .95);
+      border-radius: 16px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 8px 22px rgba(70, 56, 130, .08);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    #arena-screen-root.arena-fullscreen-fallback {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99999 !important;
+    }
+    #arena-screen-root:fullscreen,
+    #arena-screen-root.arena-fullscreen-fallback {
+      width: 100vw !important;
+      height: 100vh !important;
+      min-height: 100vh !important;
+      height: 100dvh !important;
+      min-height: 100dvh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: linear-gradient(135deg, #f6f5ff 0%, #fff7fb 55%, #f3f9ff 100%) !important;
+      box-shadow: none !important;
+      overscroll-behavior: contain;
+    }
+    #arena-screen-root:fullscreen .arena-fullscreen-toolbar,
+    #arena-screen-root.arena-fullscreen-fallback .arena-fullscreen-toolbar {
+      top: 0;
+      border-radius: 0 0 16px 16px;
+    }
+    body.arena-fullscreen-active { overflow: hidden !important; }
+    body.arena-fullscreen-active #mobile-app-header,
+    body.arena-fullscreen-active #hub-topbar,
+    body.arena-fullscreen-active #mobile-bottom-nav,
+    body.arena-fullscreen-active #hub-overview-section,
+    body.arena-fullscreen-active footer { display: none !important; }
+    body.arena-fullscreen-active #app-main {
+      position: static !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    .arena-tf-row { min-width: 0; }
+    .arena-tf-row button { touch-action: manipulation; }
+    @media (max-width: 640px) {
+      .arena-fullscreen-toolbar { gap: 6px; padding: 8px; border-radius: 14px; }
+      .arena-fullscreen-toolbar button { min-height: 42px; padding-left: 10px; padding-right: 10px; }
+      #arena-screen-root:fullscreen,
+      #arena-screen-root.arena-fullscreen-fallback { padding-left: 9px !important; padding-right: 9px !important; }
+    }
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
