@@ -1,5 +1,5 @@
 /* Couple Study Hub · PWA shell cache + notification display hooks. */
-const CACHE_NAME = "couple-study-hub-static-v9-arena-question-types-fullscreen-pairs";
+const CACHE_NAME = "couple-study-hub-static-v10-arena-grouped-random-tf";
 const APP_SHELL = [
   "./",
   "./index.html",

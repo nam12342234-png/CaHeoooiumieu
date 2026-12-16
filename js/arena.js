@@ -855,6 +855,10 @@ function normalizeQuestionSet(raw) {
   // Old files often store statements a/b/c/d as four separate Đúng/Sai rows.
   // Merge them into one question before enforcing the 200-question limit.
   const groupedSource = groupLegacyTrueFalseQuestions(raw.questions);
+  const incompleteLegacyGroups = groupedSource.filter((item) => item?._legacyGrouped && item.statements?.length !== 4);
+  if (incompleteLegacyGroups.length) {
+    throw new Error(`Có ${incompleteLegacyGroups.length} nhóm Đúng/Sai bị thiếu ý a, b, c hoặc d. Có thể bạn đã bốc ngẫu nhiên từng dòng trước khi gom nhóm. Hãy dùng file đề đã gom đủ 4 ý trước khi chọn ngẫu nhiên.`);
+  }
   const questions = groupedSource.map((item, index) => normalizeQuestionItem(item, index)).filter(Boolean);
   if (questions.length > 200) throw new Error("Mỗi bộ đề tối đa 200 mục/câu hỏi sau khi nhóm các nhận định Đúng/Sai.");
   const speedCount = questions.filter(isPlayableArenaQuestion).length;
@@ -930,10 +934,31 @@ function parseTruthValue(value) {
 function extractFlatTrueFalse(item) {
   if (!item || typeof item !== "object" || Array.isArray(item)) return null;
   const options = Array.isArray(item.options) ? item.options.map((value) => String(value).trim()) : [];
-  if (options.length !== 2 || !options.some((value) => parseTruthValue(value) === true) || !options.some((value) => parseTruthValue(value) === false)) return null;
   const answerIndex = Number(item.answerIndex);
-  if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex > 1) return null;
-  const questionText = String(item.question || item.prompt || "").trim();
+  const binaryOptions = options.length === 2
+    && options.some((value) => parseTruthValue(value) === true)
+    && options.some((value) => parseTruthValue(value) === false)
+    && Number.isInteger(answerIndex) && answerIndex >= 0 && answerIndex < 2;
+
+  // Older imports may already have normalized each legacy row into a
+  // one-statement true_false record. Its statement text still contains the
+  // original stem + (a)/(b)/(c)/(d), so recover it before displaying it alone.
+  const nestedStatement = Array.isArray(item.statements) && item.statements.length === 1
+    ? item.statements[0]
+    : null;
+  const explicitType = normalizeQuestionTypeToken(item.type || item.questionType || item.kind || "");
+  const normalizedSingle = !!nestedStatement
+    && ["true_false", "truefalse", "tf", "true/false", "dung_sai", "boolean_group", "true_false_group"].includes(explicitType);
+  if (!binaryOptions && !normalizedSingle) return null;
+
+  const questionText = String(binaryOptions
+    ? (item.question || item.prompt || "")
+    : (nestedStatement.text || nestedStatement.statement || nestedStatement.question || "")).trim();
+  const answer = binaryOptions
+    ? parseTruthValue(options[answerIndex])
+    : parseTruthValue(nestedStatement.answer ?? nestedStatement.correct ?? nestedStatement.expected);
+  if (typeof answer !== "boolean") return null;
+
   const patterns = [
     /(?:[—–-]\s*)?(?:Nhận định|Mệnh đề|Phát biểu|Ý)\s*\(?([a-d])\)?\s*[:：]\s*(.+)$/i,
     /\(?([a-d])\)\s*[:：]\s*(.+)$/i,
@@ -946,13 +971,19 @@ function extractFlatTrueFalse(item) {
     const base = questionText.slice(0, questionText.length - suffix.length).replace(/[\s—–:;,-]+$/g, "").trim();
     const statementText = String(match[2] || item.term || "").trim();
     if (!base || !statementText) continue;
+    const pairs = [
+      ...(Array.isArray(item.pairs) ? item.pairs : []),
+      ...(item.term && item.meaning ? [{ term: item.term, meaning: item.meaning }] : [])
+    ].map((pair) => ({ term: String(pair?.term || "").trim(), meaning: String(pair?.meaning || "").trim() }))
+      .filter((pair) => pair.term && pair.meaning);
     return {
       base,
       key: base.toLocaleLowerCase("vi").replace(/\s+/g, " "),
       label: String(match[1]).toLowerCase(),
       text: statementText,
-      answer: parseTruthValue(options[answerIndex]),
+      answer,
       id: item.id,
+      pairs,
       term: typeof item.term === "string" ? item.term.trim() : "",
       meaning: typeof item.meaning === "string" ? item.meaning.trim() : "",
       explanation: item.explanation || ""
@@ -963,41 +994,68 @@ function extractFlatTrueFalse(item) {
 
 function groupLegacyTrueFalseQuestions(rawQuestions) {
   const source = Array.isArray(rawQuestions) ? rawQuestions : [];
-  const grouped = [];
-  let index = 0;
-  while (index < source.length) {
-    const first = extractFlatTrueFalse(source[index]);
-    if (!first) {
-      grouped.push(source[index]);
-      index++;
-      continue;
+  const output = new Array(source.length);
+  const buckets = new Map();
+
+  // Do not require a/b/c/d rows to be adjacent. Randomized/filtered imports
+  // can scatter statements throughout the file; collect them by shared stem.
+  source.forEach((item, index) => {
+    const flat = extractFlatTrueFalse(item);
+    if (!flat) {
+      output[index] = item;
+      return;
     }
-    const candidates = [first];
-    let cursor = index + 1;
-    while (cursor < source.length) {
-      const next = extractFlatTrueFalse(source[cursor]);
-      if (!next || next.key !== first.key || candidates.some((item) => item.label === next.label)) break;
-      candidates.push(next);
-      cursor++;
-      if (candidates.length >= 4) break;
+
+    let group = buckets.get(flat.key);
+    if (!group) {
+      group = {
+        id: flat.id,
+        type: "true_false",
+        question: flat.base,
+        statements: [],
+        pairs: [],
+        _explanations: [],
+        _firstIndex: index,
+        _legacyGrouped: true
+      };
+      buckets.set(flat.key, group);
+      output[index] = group;
+    } else {
+      // The group is emitted at its first occurrence only.
+      output[index] = null;
     }
-    candidates.sort((a, b) => a.label.localeCompare(b.label));
-    grouped.push({
-      id: first.id,
+
+    if (!group.statements.some((statement) => statement.label === flat.label)) {
+      group.statements.push({ label: flat.label, text: flat.text, answer: flat.answer });
+    }
+    for (const pair of flat.pairs || []) {
+      if (!group.pairs.some((existing) => existing.term === pair.term && existing.meaning === pair.meaning)) group.pairs.push(pair);
+    }
+    if (flat.term && flat.meaning && !group.pairs.some((pair) => pair.term === flat.term && pair.meaning === flat.meaning)) {
+      group.pairs.push({ term: flat.term, meaning: flat.meaning });
+    }
+    if (String(flat.explanation || "").trim()) group._explanations.push(String(flat.explanation).trim());
+  });
+
+  return output.filter((item) => item !== null && item !== undefined).map((item) => {
+    if (!item || !item._legacyGrouped || !Array.isArray(item.statements)) return item;
+    const statements = [...item.statements].sort((a, b) => String(a.label).localeCompare(String(b.label)));
+    const explanations = [...new Set(item._explanations || [])];
+    return {
+      id: item.id,
       type: "true_false",
-      question: first.base,
-      statements: candidates.map((item) => ({ label: item.label, text: item.text, answer: item.answer })),
-      pairs: candidates.filter((item) => item.term && item.meaning).map((item) => ({ term: item.term, meaning: item.meaning })),
-      explanation: [...new Set(candidates.map((item) => String(item.explanation || "").trim()).filter(Boolean))].join(" ")
-    });
-    index += candidates.length;
-  }
-  return grouped;
+      question: item.question,
+      statements,
+      pairs: item.pairs || [],
+      explanation: item.explanation || explanations.join(" "),
+      _legacyGrouped: true
+    };
+  });
 }
 
 function isPlayableArenaQuestion(question) {
   const type = getQuestionType(question);
-  if (type === "true_false") return Array.isArray(question.statements) && question.statements.length > 0 && question.statements.every((item) => item?.text && typeof item.answer === "boolean");
+  if (type === "true_false") return Array.isArray(question.statements) && question.statements.length > 0 && (!(question._legacyGrouped) || question.statements.length === 4) && question.statements.every((item) => item?.text && typeof item.answer === "boolean");
   if (type === "short_answer") return !!String(question.question || "").trim() && Array.isArray(question.acceptedAnswers) && question.acceptedAnswers.length > 0;
   return !!question.question && Array.isArray(question.options) && question.options.length >= 2 && Number.isInteger(question.answerIndex) && question.answerIndex >= 0 && question.answerIndex < question.options.length;
 }
@@ -1387,7 +1445,7 @@ function renderArenaQuestionInput(question, questionIndex, actionName, savedAnsw
       </div>`;
     }).join("");
     const selectedCount = question.statements.filter((_, index) => typeof (chosen[index] ?? draft.choices?.[index]) === "boolean").length;
-    return `<div class="mt-4 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-indigo-800">Chọn Đúng / Sai cho từng nhận định trong nhóm</b><span class="text-xs font-bold text-slate-500">${selectedCount}/${question.statements.length} đã chọn</span></div>${rows}${!savedAnswer ? `<button data-action="submit-structured-answer" data-question-index="${questionIndex}" class="mt-1 min-h-12 w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm disabled:opacity-40" ${selectedCount !== question.statements.length || locked ? "disabled" : ""}>Nộp cả câu Đúng / Sai →</button>` : ""}</div>`;
+    return `<div class="mt-4 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-indigo-800">Câu gồm đủ 4 ý a–d · chọn Đúng/Sai cho từng ý</b><span class="text-xs font-bold text-slate-500">${selectedCount}/${question.statements.length} đã chọn</span></div>${rows}${!savedAnswer ? `<button data-action="submit-structured-answer" data-question-index="${questionIndex}" class="mt-1 min-h-12 w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-extrabold text-white shadow-sm disabled:opacity-40" ${selectedCount !== question.statements.length || locked ? "disabled" : ""}>Nộp cả câu Đúng / Sai →</button>` : ""}</div>`;
   }
   if (type === "short_answer") {
     const draft = readAnswerDraft(questionIndex);

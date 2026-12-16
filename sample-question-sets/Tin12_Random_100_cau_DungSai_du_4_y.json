@@ -1,0 +1,1696 @@
+{
+  "title": "Ôn Tập Tin Học 12 HK1 – Đề ngẫu nhiên 100 câu (Đúng/Sai đủ nhóm a–d)",
+  "subject": "Tin",
+  "mode": "both",
+  "description": "Chọn ngẫu nhiên 100 mục sau khi đã gom các nhận định Đúng/Sai a, b, c, d thành một câu hoàn chỉnh. Mỗi câu Đúng/Sai được hiển thị đủ bốn nhận định và chọn Đúng/Sai từng ý trước khi nộp một lần.",
+  "questions": [
+    {
+      "id": 51,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Hạn chế của hệ thống xử lý ngôn ngữ tự nhiên và chatbot AI hiện nay là gì?",
+      "options": [
+        "Chưa hiểu sâu mọi sắc thái ẩn ý và đôi khi đưa ra thông tin sai lệch",
+        "Không thể viết tiếng Việt",
+        "Tự xóa dữ liệu sau 5 giây",
+        "Không cộng trừ được"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Hạn chế của hệ thống xử lý ngôn ngữ tự nhiên và chatbot AI hiện nay là gì?",
+      "meaning": "Chưa hiểu sâu mọi sắc thái ẩn ý và đôi khi đưa ra thông tin sai lệch",
+      "explanation": "AI còn hạn chế về hiểu ngữ cảnh phức tạp và có thể mắc sai sót."
+    },
+    {
+      "id": 180,
+      "question": "[BÀI 9 - Tạo danh sách, bảng] Trong bảng <table>, cặp thẻ nào tạo ô dữ liệu?",
+      "options": [
+        "<td>...</td>",
+        "<tr>...</tr>",
+        "<caption>...</caption>",
+        "<dl>...</dl>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 9] Trong bảng <table>, cặp thẻ nào tạo ô dữ liệu?",
+      "meaning": "<td>...</td>",
+      "explanation": "<td> tạo ô dữ liệu trong bảng."
+    },
+    {
+      "id": 108,
+      "question": "[BÀI 6 - Giao tiếp và ứng xử trong không gian mạng] Khi thấy bạn bị công kích trên mạng, em nên khuyên bạn thế nào?",
+      "options": [
+        "Ngừng đọc bình luận tiêu cực và tìm hỗ trợ từ bố mẹ, thầy cô",
+        "Thức đêm tranh cãi với nick ảo",
+        "Xóa tài khoản học tập",
+        "Bỏ học trốn tránh"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 6] Khi thấy bạn bị công kích trên mạng, em nên khuyên bạn thế nào?",
+      "meaning": "Ngừng đọc bình luận tiêu cực và tìm hỗ trợ từ bố mẹ, thầy cô",
+      "explanation": "Nhờ bố mẹ, thầy cô hỗ trợ giúp bạn vượt qua áp lực an toàn."
+    },
+    {
+      "id": 143,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Thẻ <caption> trong bảng dùng để làm gì?",
+      "options": [
+        "Tạo tiêu đề cho bảng dữ liệu",
+        "Gộp mọi cột",
+        "Đổi màu viền",
+        "Ẩn bảng"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Thẻ <caption> trong bảng dùng để làm gì?",
+      "meaning": "Tạo tiêu đề cho bảng dữ liệu",
+      "explanation": "Thẻ <caption> tạo tiêu đề cho bảng."
+    },
+    {
+      "id": 49,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Các mô hình ngôn ngữ lớn nâng cao chất lượng qua từng phiên bản bằng cách nào?",
+      "options": [
+        "Học từ dữ liệu lớn và tinh chỉnh qua phản hồi",
+        "Thuê người gõ câu trả lời trực tiếp",
+        "Sao chép một trang web duy nhất",
+        "Xóa bộ nhớ mỗi ngày"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Các mô hình ngôn ngữ lớn nâng cao chất lượng qua từng phiên bản bằng cách nào?",
+      "meaning": "Học từ dữ liệu lớn và tinh chỉnh qua phản hồi",
+      "explanation": "Mô hình AI cải thiện nhờ học trên dữ liệu lớn và tinh chỉnh thuật toán."
+    },
+    {
+      "id": 169,
+      "question": "[BÀI 8 - Định dạng văn bản] Thẻ nào tạo chú thích mô tả cho hình ảnh trong <figure>?",
+      "options": [
+        "<figcaption>",
+        "<caption>",
+        "<legend>",
+        "<label>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 8] Thẻ nào tạo chú thích mô tả cho hình ảnh trong <figure>?",
+      "meaning": "<figcaption>",
+      "explanation": "<figcaption> tạo chú thích cho <figure>."
+    },
+    {
+      "id": 59,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] AI thu thập nhiều dữ liệu cá nhân dễ dẫn đến lo ngại gì?",
+      "options": [
+        "Xâm phạm quyền riêng tư và rò rỉ dữ liệu cá nhân",
+        "Đầy bộ nhớ vệ tinh",
+        "Giảm tốc độ ánh sáng",
+        "Hỏng bàn phím"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] AI thu thập nhiều dữ liệu cá nhân dễ dẫn đến lo ngại gì?",
+      "meaning": "Xâm phạm quyền riêng tư và rò rỉ dữ liệu cá nhân",
+      "explanation": "Thu thập nhiều dữ liệu cá nhân làm tăng nguy cơ xâm phạm quyền riêng tư."
+    },
+    {
+      "id": 188,
+      "question": "[BÀI 9 - Tạo danh sách, bảng] Thuộc tính nào thiết lập màu nền trong bảng/ô HTML?",
+      "options": [
+        "bgcolor",
+        "bordercolor",
+        "textcolor",
+        "fontbg"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 9] Thuộc tính nào thiết lập màu nền trong bảng/ô HTML?",
+      "meaning": "bgcolor",
+      "explanation": "Thuộc tính bgcolor đặt màu nền cho bảng hoặc ô."
+    },
+    {
+      "id": 48,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Kiến trúc mạng nơ-ron đột phá (2017) làm nền tảng cho các mô hình ngôn ngữ lớn như GPT là gì?",
+      "options": [
+        "Kiến trúc Transformer",
+        "Kiến trúc Von Neumann",
+        "Mạng Token Ring",
+        "Giao thức FTP"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Kiến trúc mạng nơ-ron đột phá (2017) làm nền tảng cho các mô hình ngôn ngữ lớn như GPT là gì?",
+      "meaning": "Kiến trúc Transformer",
+      "explanation": "Kiến trúc Transformer là nền tảng của mô hình GPT."
+    },
+    {
+      "id": 276,
+      "question": "[BÀI 14 - Định dạng văn bản bằng CSS] Để căn đều cả hai bên trái và phải cho đoạn văn, ta dùng gì?",
+      "options": [
+        "text-align: justify;",
+        "text-align: center;",
+        "text-align: left;",
+        "text-align: right;"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 14] Để căn đều cả hai bên trái và phải cho đoạn văn, ta dùng gì?",
+      "meaning": "text-align: justify;",
+      "explanation": "text-align: justify; căn đều hai bên đoạn văn."
+    },
+    {
+      "id": 87,
+      "question": "[BÀI 3 - Một số thiết bị mạng thông dụng] Cổng kết nối vật lý chuẩn thường cắm cáp mạng xoắn đôi LAN là cổng nào?",
+      "options": [
+        "Cổng Ethernet (RJ-45)",
+        "Cổng HDMI",
+        "Cổng VGA",
+        "Cổng tai nghe 3.5mm"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 3] Cổng kết nối vật lý chuẩn thường cắm cáp mạng xoắn đôi LAN là cổng nào?",
+      "meaning": "Cổng Ethernet (RJ-45)",
+      "explanation": "Cổng Ethernet (RJ-45) là cổng chuẩn nối cáp mạng LAN."
+    },
+    {
+      "id": 105,
+      "question": "[BÀI 6 - Giao tiếp và ứng xử trong không gian mạng] Trợ lí ảo tích hợp giọng nói do Microsoft phát triển là gì?",
+      "options": [
+        "Cortana",
+        "Siri",
+        "Bixby",
+        "Google Assistant"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 6] Trợ lí ảo tích hợp giọng nói do Microsoft phát triển là gì?",
+      "meaning": "Cortana",
+      "explanation": "Cortana là trợ lí ảo do Microsoft phát triển."
+    },
+    {
+      "id": 58,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Rủi ro thiếu minh bạch (hộp đen) của AI gây ra hệ quả gì?",
+      "options": [
+        "Khó giải thích lý do ra quyết định và dễ tiềm ẩn thiên vị dữ liệu",
+        "Làm dây cáp nóng chảy",
+        "Tắt màn hình sau 1 phút",
+        "Xóa sạch ổ cứng"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Rủi ro thiếu minh bạch (hộp đen) của AI gây ra hệ quả gì?",
+      "meaning": "Khó giải thích lý do ra quyết định và dễ tiềm ẩn thiên vị dữ liệu",
+      "explanation": "Tính thiếu minh bạch khiến khó kiểm soát nguyên nhân quyết định và thiên vị của AI."
+    },
+    {
+      "id": 193,
+      "type": "true_false",
+      "question": "[BÀI 9 - Đúng/Sai] Đánh giá tính Đúng/Sai về cấu trúc bảng <table>",
+      "statements": [
+        {
+          "label": "a",
+          "text": "Thẻ <tr> tạo một hàng trong bảng.",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "Thuộc tính rowspan=\"2\" gộp 2 ô theo chiều dọc (2 hàng).",
+          "answer": true
+        },
+        {
+          "label": "c",
+          "text": "Thuộc tính colspan=\"3\" gộp 3 ô theo chiều ngang (3 cột).",
+          "answer": true
+        },
+        {
+          "label": "d",
+          "text": "Nội dung trong <td> mặc định in đậm và căn giữa như <th>.",
+          "answer": false
+        }
+      ],
+      "pairs": [
+        {
+          "term": "[BÀI 9] Thẻ <tr> tạo một hàng trong bảng.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 9] Thuộc tính rowspan=\"2\" gộp 2 ô theo chiều dọc (2 hàng).",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 9] Thuộc tính colspan=\"3\" gộp 3 ô theo chiều ngang (3 cột).",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 9] Nội dung trong <td> mặc định in đậm và căn giữa như <th>.",
+          "meaning": "Sai"
+        }
+      ],
+      "explanation": "Ý a, b, c Đúng; ý d Sai vì <td> chữ thường, căn trái."
+    },
+    {
+      "id": 132,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Trên macOS, trình soạn thảo văn bản có sẵn để viết HTML là gì?",
+      "options": [
+        "TextEdit",
+        "Notepad",
+        "Access",
+        "CorelDRAW"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Trên macOS, trình soạn thảo văn bản có sẵn để viết HTML là gì?",
+      "meaning": "TextEdit",
+      "explanation": "TextEdit là trình soạn thảo văn bản trên macOS."
+    },
+    {
+      "id": 126,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Đặc điểm đúng về phần tử <title> là gì?",
+      "options": [
+        "Nằm trong <head>, chỉ chứa văn bản thuần và không chứa phần tử con khác",
+        "Nằm trong <body> và chứa bảng <table>",
+        "Là thẻ đơn không có thẻ đóng",
+        "Dùng để chèn video"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Đặc điểm đúng về phần tử <title> là gì?",
+      "meaning": "Nằm trong <head>, chỉ chứa văn bản thuần và không chứa phần tử con khác",
+      "explanation": "<title> nằm trong <head> và chỉ chứa văn bản thuần."
+    },
+    {
+      "id": 137,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Đâu là cách viết đúng tên đầy đủ tiếng Anh của HTML?",
+      "options": [
+        "Hyper Text Markup Language",
+        "Hyperlink Text Manage Language",
+        "Home Text Marking Language",
+        "Hyper Tool Markup Level"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Đâu là cách viết đúng tên đầy đủ tiếng Anh của HTML?",
+      "meaning": "Hyper Text Markup Language",
+      "explanation": "Tên đầy đủ là Hyper Text Markup Language."
+    },
+    {
+      "id": 74,
+      "question": "[BÀI 3 - Một số thiết bị mạng thông dụng] Trong tiếng Việt, Router thường được gọi là gì?",
+      "options": [
+        "Bộ định tuyến",
+        "Bộ chuyển mạch",
+        "Bộ tập trung",
+        "Bộ điều chế"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 3] Trong tiếng Việt, Router thường được gọi là gì?",
+      "meaning": "Bộ định tuyến",
+      "explanation": "Router là Bộ định tuyến."
+    },
+    {
+      "id": 178,
+      "question": "[BÀI 9 - Tạo danh sách, bảng] Trong <ol>, thuộc tính type có thể nhận giá trị nào?",
+      "options": [
+        "\"1\", \"A\", \"a\", \"I\", \"i\"",
+        "\"disc\", \"circle\", \"square\"",
+        "\"solid\", \"dashed\"",
+        "\"left\", \"center\""
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 9] Trong <ol>, thuộc tính type có thể nhận giá trị nào?",
+      "meaning": "\"1\", \"A\", \"a\", \"I\", \"i\"",
+      "explanation": "Thuộc tính type của <ol> nhận 5 giá trị: \"1\", \"A\", \"a\", \"I\", \"i\"."
+    },
+    {
+      "id": 14,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Hệ thống AI chuyên phân tích dữ liệu thị trường chứng khoán và dự báo biến động tài chính thuộc loại AI nào?",
+      "options": [
+        "AI hẹp (AI yếu)",
+        "AI tổng quát (AI mạnh)",
+        "AI siêu trí tuệ có ý thức tự thân",
+        "AI sinh học nhân tạo"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Hệ thống AI chuyên phân tích dữ liệu thị trường chứng khoán và dự báo biến động tài chính thuộc loại AI nào?",
+      "meaning": "AI hẹp (AI yếu)",
+      "explanation": "AI phân tích tài chính chuyên biệt cho từng nhiệm vụ thuộc loại AI hẹp."
+    },
+    {
+      "id": 70,
+      "question": "[BÀI 3 - Một số thiết bị mạng thông dụng] Thiết bị nào kết nối các mạng LAN độc lập với nhau và định tuyến gói tin ra Internet?",
+      "options": [
+        "Router (Bộ định tuyến)",
+        "Hub (Bộ tập trung)",
+        "Card mạng NIC",
+        "Đầu bấm RJ-45"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 3] Thiết bị nào kết nối các mạng LAN độc lập với nhau và định tuyến gói tin ra Internet?",
+      "meaning": "Router (Bộ định tuyến)",
+      "explanation": "Router kết nối các mạng LAN và định tuyến ra Internet."
+    },
+    {
+      "id": 187,
+      "question": "[BÀI 9 - Tạo danh sách, bảng] Tiêu đề bảng và ô tiêu đề gộp 3 cột dùng thẻ/thuộc tính nào?",
+      "options": [
+        "<caption> và <th colspan=\"3\">",
+        "<title> và <td rowspan=\"3\">",
+        "<h1> và <tr colspan=\"3\">",
+        "<legend> và <th width=\"3\">"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 9] Tiêu đề bảng và ô tiêu đề gộp 3 cột dùng thẻ/thuộc tính nào?",
+      "meaning": "<caption> và <th colspan=\"3\">",
+      "explanation": "<caption> tạo tiêu đề bảng và <th colspan=\"3\"> gộp 3 cột."
+    },
+    {
+      "id": 54,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Bản đồ số tích hợp GPS và AI giúp ích gì cho giao thông?",
+      "options": [
+        "Dự báo mật độ giao thông để gợi ý đường đi phù hợp, tránh ùn tắc",
+        "Bơm lốp xe tự động",
+        "Biến xe thành máy bay",
+        "Thay thế biển báo"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Bản đồ số tích hợp GPS và AI giúp ích gì cho giao thông?",
+      "meaning": "Dự báo mật độ giao thông để gợi ý đường đi phù hợp, tránh ùn tắc",
+      "explanation": "AI kết hợp GPS phân tích giao thông để gợi ý tuyến đường hợp lý."
+    },
+    {
+      "id": 156,
+      "question": "[BÀI 8 - Định dạng văn bản] Trong thuộc tính style, các cặp thuộc tính: giá trị ngăn cách nhau bằng dấu gì?",
+      "options": [
+        "Dấu chấm phẩy ;",
+        "Dấu phẩy ,",
+        "Dấu chấm than !",
+        "Dấu gạch chéo /"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 8] Trong thuộc tính style, các cặp thuộc tính: giá trị ngăn cách nhau bằng dấu gì?",
+      "meaning": "Dấu chấm phẩy ;",
+      "explanation": "Các khai báo trong style cách nhau bằng dấu chấm phẩy ;."
+    },
+    {
+      "id": 103,
+      "question": "[BÀI 6 - Giao tiếp và ứng xử trong không gian mạng] Khi thảo luận ý kiến trái chiều trên mạng xã hội, thái độ đúng là gì?",
+      "options": [
+        "Trao đổi lịch sự, ôn hòa và tôn trọng quan điểm khác biệt",
+        "Dùng lời lẽ thô tục",
+        "Tiết lộ địa chỉ nhà riêng đối phương",
+        "Kêu gọi report vô cớ"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 6] Khi thảo luận ý kiến trái chiều trên mạng xã hội, thái độ đúng là gì?",
+      "meaning": "Trao đổi lịch sự, ôn hòa và tôn trọng quan điểm khác biệt",
+      "explanation": "Thảo luận lịch sự và tôn trọng quan điểm khác nhau là ứng xử văn minh."
+    },
+    {
+      "id": 50,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Ưu điểm của chatbot AI hiện đại so với chatbot kịch bản cũ là gì?",
+      "options": [
+        "Hiểu ngữ cảnh tốt hơn và sinh ngôn ngữ tự nhiên",
+        "Không bao giờ sai sót",
+        "Không cần máy chủ hay điện",
+        "Chỉ trả lời bằng số nhị phân"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Ưu điểm của chatbot AI hiện đại so với chatbot kịch bản cũ là gì?",
+      "meaning": "Hiểu ngữ cảnh tốt hơn và sinh ngôn ngữ tự nhiên",
+      "explanation": "Chatbot AI hiện đại hiểu ngữ cảnh và diễn đạt tự nhiên hơn."
+    },
+    {
+      "id": 215,
+      "question": "[BÀI 11 - Chèn tệp tin đa phương tiện và khung nội tuyến] Thuộc tính alt trong thẻ <img> có công dụng gì?",
+      "options": [
+        "Cung cấp văn bản thay thế khi ảnh lỗi và hỗ trợ tiếp cận",
+        "Xoay ảnh 90 độ",
+        "Thêm nhạc nền",
+        "Nén ảnh còn 1KB"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 11] Thuộc tính alt trong thẻ <img> có công dụng gì?",
+      "meaning": "Cung cấp văn bản thay thế khi ảnh lỗi và hỗ trợ tiếp cận",
+      "explanation": "alt cung cấp nội dung thay thế khi hình ảnh bị lỗi."
+    },
+    {
+      "id": 200,
+      "question": "[BÀI 10 - Tạo liên kết] Liên kết ngoài (External link) là liên kết thế nào?",
+      "options": [
+        "Liên kết tới một trang web hoặc tài nguyên khác",
+        "Liên kết nhảy trong cùng trang",
+        "Liên kết tới tệp cùng thư mục",
+        "Liên kết trong bảng"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 10] Liên kết ngoài (External link) là liên kết thế nào?",
+      "meaning": "Liên kết tới một trang web hoặc tài nguyên khác",
+      "explanation": "Liên kết ngoài dẫn tới trang web hoặc tài nguyên khác."
+    },
+    {
+      "id": 75,
+      "question": "[BÀI 3 - Một số thiết bị mạng thông dụng] Mạng không dây Wi-Fi truyền dữ liệu bằng môi trường truyền dẫn nào?",
+      "options": [
+        "Sóng vô tuyến điện",
+        "Tia X",
+        "Sóng siêu âm dưới nước",
+        "Cáp đồng xoắn đôi"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 3] Mạng không dây Wi-Fi truyền dữ liệu bằng môi trường truyền dẫn nào?",
+      "meaning": "Sóng vô tuyến điện",
+      "explanation": "Wi-Fi sử dụng sóng vô tuyến điện để truyền dữ liệu."
+    },
+    {
+      "id": 15,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Công việc nào sau đây trợ lí ảo Siri trên iPhone KHÔNG thể tự ý thực hiện thay người dùng nếu không có xác thực bảo mật ngân hàng?",
+      "options": [
+        "Tự động thanh toán hóa đơn ngân hàng mà không cần xác thực của người dùng",
+        "Kiểm tra dự báo thời tiết trong ngày",
+        "Đặt lịch hẹn và nhắc nhở trên lịch cá nhân",
+        "Gọi điện thoại hoặc gửi tin nhắn cho người trong danh bạ"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Công việc nào sau đây trợ lí ảo Siri trên iPhone KHÔNG thể tự ý thực hiện thay người dùng nếu không có xác thực bảo mật ngân hàng?",
+      "meaning": "Tự động thanh toán hóa đơn ngân hàng mà không cần xác thực của người dùng",
+      "explanation": "Siri không tự động thanh toán hóa đơn ngân hàng độc lập."
+    },
+    {
+      "id": 2,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Trợ lí ảo thông minh do tập đoàn Samsung phát triển và tích hợp trên các thiết bị Galaxy có tên là gì?",
+      "options": [
+        "Bixby",
+        "Siri",
+        "Cortana",
+        "Alexa"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Trợ lí ảo thông minh do tập đoàn Samsung phát triển và tích hợp trên các thiết bị Galaxy có tên là gì?",
+      "meaning": "Bixby",
+      "explanation": "Bixby là trợ lí ảo do Samsung phát triển cho điện thoại và thiết bị Galaxy."
+    },
+    {
+      "id": 12,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Việc nghiên cứu phát triển các robot thông minh có khả năng giữ thăng bằng, di chuyển linh hoạt và thao tác vật thể thuộc lĩnh vực nào của AI?",
+      "options": [
+        "Lĩnh vực điều khiển và robot học (Robotics)",
+        "Lĩnh vực kế toán kiểm toán",
+        "Lĩnh vực soạn thảo văn bản hành chính",
+        "Lĩnh vực lưu trữ cơ sở dữ liệu quan hệ"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Việc nghiên cứu phát triển các robot thông minh có khả năng giữ thăng bằng, di chuyển linh hoạt và thao tác vật thể thuộc lĩnh vực nào của AI?",
+      "meaning": "Lĩnh vực điều khiển và robot học (Robotics)",
+      "explanation": "Nghiên cứu robot thông minh thuộc lĩnh vực điều khiển và robot học."
+    },
+    {
+      "id": 23,
+      "type": "true_false",
+      "question": "[BÀI 1 - Đúng/Sai] Đánh giá tính Đúng/Sai của các nhận định về 5 đặc trưng cơ bản của \"AI\"",
+      "statements": [
+        {
+          "label": "a",
+          "text": "Khả năng học giúp hệ thống AI trích xuất tri thức từ dữ liệu để cải thiện hiệu suất.",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "Xe tự lái nhận diện biển báo giao thông và người đi bộ nhờ cảm biến, camera là biểu hiện của khả năng nhận thức.",
+          "answer": true
+        },
+        {
+          "label": "c",
+          "text": "Dây chuyền lắp ráp cơ khí hoạt động theo một kịch bản cố định từ năm này qua năm khác là ví dụ về khả năng suy luận của AI.",
+          "answer": false
+        },
+        {
+          "label": "d",
+          "text": "Khả năng hiểu ngôn ngữ giúp trợ lí ảo giao tiếp được với con người bằng ngôn ngữ tự nhiên.",
+          "answer": true
+        }
+      ],
+      "pairs": [
+        {
+          "term": "[BÀI 1] Khả năng học giúp hệ thống AI trích xuất tri thức từ dữ liệu để cải thiện hiệu suất.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 1] Xe tự lái nhận diện biển báo giao thông và người đi bộ nhờ cảm biến, camera là biểu hiện của khả năng nhận thức.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 1] Dây chuyền lắp ráp cơ khí hoạt động theo một kịch bản cố định từ năm này qua năm khác là ví dụ về khả năng suy luận của AI.",
+          "meaning": "Sai"
+        },
+        {
+          "term": "[BÀI 1] Khả năng hiểu ngôn ngữ giúp trợ lí ảo giao tiếp được với con người bằng ngôn ngữ tự nhiên.",
+          "meaning": "Đúng"
+        }
+      ],
+      "explanation": "Ý a, b, d Đúng; ý c Sai vì máy tự động hóa cứng nhắc không phải AI."
+    },
+    {
+      "id": 165,
+      "question": "[BÀI 8 - Định dạng văn bản] Hai thẻ nào đều hiển thị chữ in nghiêng?",
+      "options": [
+        "<em> và <i>",
+        "<strong> và <b>",
+        "<mark> và <small>",
+        "<div> và <span>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 8] Hai thẻ nào đều hiển thị chữ in nghiêng?",
+      "meaning": "<em> và <i>",
+      "explanation": "Cả <em> và <i> đều tạo chữ nghiêng."
+    },
+    {
+      "id": 46,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Hệ thống IBM Watson for Oncology hỗ trợ chuyên sâu trong lĩnh vực nào?",
+      "options": [
+        "Hỗ trợ bác sĩ chẩn đoán và điều trị bệnh ung thư",
+        "Dự báo quỹ đạo vệ tinh",
+        "Thiết kế cầu đường",
+        "Quản lý kho siêu thị"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Hệ thống IBM Watson for Oncology hỗ trợ chuyên sâu trong lĩnh vực nào?",
+      "meaning": "Hỗ trợ bác sĩ chẩn đoán và điều trị bệnh ung thư",
+      "explanation": "IBM Watson for Oncology hỗ trợ chẩn đoán và điều trị ung thư."
+    },
+    {
+      "id": 144,
+      "type": "true_false",
+      "question": "[BÀI 7 - Đúng/Sai] Xét cấu trúc cơ bản và các thẻ của ngôn ngữ \"HTML\"",
+      "statements": [
+        {
+          "label": "a",
+          "text": "HTML là ngôn ngữ đánh dấu siêu văn bản dùng để tạo cấu trúc trang web.",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "Tệp HTML có thể lưu với phần mở rộng .html hoặc .htm.",
+          "answer": true
+        },
+        {
+          "label": "c",
+          "text": "Khai báo <!DOCTYPE html> là phần tử HTML bắt buộc có thẻ đóng </!DOCTYPE html>.",
+          "answer": false
+        },
+        {
+          "label": "d",
+          "text": "Cặp <!-- ... --> dùng để viết chú thích trong HTML.",
+          "answer": true
+        }
+      ],
+      "pairs": [
+        {
+          "term": "[BÀI 7] HTML là ngôn ngữ đánh dấu siêu văn bản dùng để tạo cấu trúc trang web.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 7] Tệp HTML có thể lưu với phần mở rộng .html hoặc .htm.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 7] Khai báo <!DOCTYPE html> là phần tử HTML bắt buộc có thẻ đóng </!DOCTYPE html>.",
+          "meaning": "Sai"
+        },
+        {
+          "term": "[BÀI 7] Cặp <!-- ... --> dùng để viết chú thích trong HTML.",
+          "meaning": "Đúng"
+        }
+      ],
+      "explanation": "Ý a, b, d Đúng; ý c Sai vì <!DOCTYPE html> không có thẻ đóng."
+    },
+    {
+      "id": 185,
+      "question": "[BÀI 9 - Tạo danh sách, bảng] Trình bày thuật ngữ và giải nghĩa dùng cấu trúc nào?",
+      "options": [
+        "<dl> gồm <dt> và <dd>",
+        "<table>",
+        "<ol>",
+        "<form>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 9] Trình bày thuật ngữ và giải nghĩa dùng cấu trúc nào?",
+      "meaning": "<dl> gồm <dt> và <dd>",
+      "explanation": "<dl> với <dt> và <dd> dùng cho danh sách mô tả."
+    },
+    {
+      "id": 71,
+      "question": "[BÀI 3 - Một số thiết bị mạng thông dụng] Thiết bị nào cho phép điện thoại, laptop kết nối không dây Wi-Fi vào mạng cục bộ?",
+      "options": [
+        "Wireless Access Point (WAP - Điểm truy cập không dây)",
+        "Hub 24 cổng",
+        "Cáp quang biển",
+        "Máy in laser"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 3] Thiết bị nào cho phép điện thoại, laptop kết nối không dây Wi-Fi vào mạng cục bộ?",
+      "meaning": "Wireless Access Point (WAP - Điểm truy cập không dây)",
+      "explanation": "WAP tạo điểm truy cập không dây Wi-Fi vào mạng."
+    },
+    {
+      "id": 99,
+      "question": "[BÀI 6 - Giao tiếp và ứng xử trong không gian mạng] Bộ Quy tắc ứng xử trên mạng xã hội được ban hành theo Quyết định nào?",
+      "options": [
+        "Quyết định số 874/QĐ-BTTTT ngày 17/6/2021",
+        "Quyết định số 100/QĐ-BGDĐT",
+        "Nghị định số 01/2000/NĐ-CP",
+        "Thông tư số 99/2025/TT-BTC"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 6] Bộ Quy tắc ứng xử trên mạng xã hội được ban hành theo Quyết định nào?",
+      "meaning": "Quyết định số 874/QĐ-BTTTT ngày 17/6/2021",
+      "explanation": "Ban hành kèm theo Quyết định 874/QĐ-BTTTT ngày 17/6/2021."
+    },
+    {
+      "id": 189,
+      "type": "true_false",
+      "question": "[BÀI 9 - Đúng/Sai] Xét các nhận định sau về các loại danh sách trong \"HTML\"",
+      "statements": [
+        {
+          "label": "a",
+          "text": "Danh sách <ol> hỗ trợ type với các giá trị \"1\", \"A\", \"a\", \"I\", \"i\".",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "Thuộc tính start trong <ol> quy định giá trị bắt đầu đánh số.",
+          "answer": true
+        },
+        {
+          "label": "c",
+          "text": "Trong <dl>, <dd> là tên thuật ngữ còn <dt> là nội dung giải nghĩa.",
+          "answer": false
+        },
+        {
+          "label": "d",
+          "text": "list-style-type: none; ẩn ký hiệu đầu dòng của danh sách <ul>.",
+          "answer": true
+        }
+      ],
+      "pairs": [
+        {
+          "term": "[BÀI 9] Danh sách <ol> hỗ trợ type với các giá trị \"1\", \"A\", \"a\", \"I\", \"i\".",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 9] Thuộc tính start trong <ol> quy định giá trị bắt đầu đánh số.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 9] Trong <dl>, <dd> là tên thuật ngữ còn <dt> là nội dung giải nghĩa.",
+          "meaning": "Sai"
+        },
+        {
+          "term": "[BÀI 9] list-style-type: none; ẩn ký hiệu đầu dòng của danh sách <ul>.",
+          "meaning": "Đúng"
+        }
+      ],
+      "explanation": "Ý a, b, d Đúng; ý c Sai vì ngược lại."
+    },
+    {
+      "id": 227,
+      "type": "true_false",
+      "question": "[BÀI 11 - Đúng/Sai] Xét các nhận định sau về chèn hình ảnh và đa phương tiện trong \"HTML\"",
+      "statements": [
+        {
+          "label": "a",
+          "text": "Thuộc tính src trong <img> là bắt buộc.",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "Ảnh gốc 960×750 đặt width=\"800\" không đặt height sẽ có chiều cao 625px.",
+          "answer": true
+        },
+        {
+          "label": "c",
+          "text": "Thẻ <audio> hỗ trợ thuộc tính width và height.",
+          "answer": false
+        },
+        {
+          "label": "d",
+          "text": "Thuộc tính controls hiển thị thanh điều khiển phát.",
+          "answer": true
+        }
+      ],
+      "pairs": [
+        {
+          "term": "[BÀI 11] Thuộc tính src trong <img> là bắt buộc.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 11] Ảnh gốc 960×750 đặt width=\"800\" không đặt height sẽ có chiều cao 625px.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 11] Thẻ <audio> hỗ trợ thuộc tính width và height.",
+          "meaning": "Sai"
+        },
+        {
+          "term": "[BÀI 11] Thuộc tính controls hiển thị thanh điều khiển phát.",
+          "meaning": "Đúng"
+        }
+      ],
+      "explanation": "Ý a, b, d Đúng; ý c Sai."
+    },
+    {
+      "id": 83,
+      "question": "[BÀI 3 - Một số thiết bị mạng thông dụng] Thiết bị nào thu và phát lại sóng Wi-Fi để mở rộng vùng phủ sóng?",
+      "options": [
+        "Repeater (Bộ lặp sóng)",
+        "Modem Dial-up",
+        "Máy chiếu",
+        "Đầu đọc thẻ"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 3] Thiết bị nào thu và phát lại sóng Wi-Fi để mở rộng vùng phủ sóng?",
+      "meaning": "Repeater (Bộ lặp sóng)",
+      "explanation": "Repeater thu và phát lại tín hiệu để mở rộng vùng phủ sóng."
+    },
+    {
+      "id": 235,
+      "question": "[BÀI 12 - Tạo biểu mẫu (Form)] Phát biểu nào SAI về biểu mẫu (Form) trong HTML?",
+      "options": [
+        "Chương trình xử lý dữ liệu biểu mẫu ở phía máy chủ thuộc phạm vi của HTML",
+        "Biểu mẫu thu thập thông tin người dùng",
+        "Cặp <form>...</form> tạo biểu mẫu",
+        "Mỗi điều khiển thường có name để nhận diện dữ liệu"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 12] Phát biểu nào SAI về biểu mẫu (Form) trong HTML?",
+      "meaning": "Chương trình xử lý dữ liệu biểu mẫu ở phía máy chủ thuộc phạm vi của HTML",
+      "explanation": "Chương trình xử lý dữ liệu phía máy chủ không thuộc phạm vi của HTML."
+    },
+    {
+      "id": 35,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Thuật ngữ viết tắt IoT trong lĩnh vực công nghệ thông tin có nghĩa là gì?",
+      "options": [
+        "Internet vạn vật (Internet of Things)",
+        "Trí tuệ nhân tạo tổng quát",
+        "Giao thức truyền tải siêu văn bản",
+        "Mạng cục bộ không dây tốc độ cao"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Thuật ngữ viết tắt IoT trong lĩnh vực công nghệ thông tin có nghĩa là gì?",
+      "meaning": "Internet vạn vật (Internet of Things)",
+      "explanation": "IoT là Internet of Things (Internet vạn vật)."
+    },
+    {
+      "id": 197,
+      "question": "[BÀI 10 - Tạo liên kết] Phát biểu nào SAI về siêu văn bản và đường dẫn liên kết?",
+      "options": [
+        "Tệp văn bản thuần .txt là siêu văn bản chứa liên kết",
+        "Siêu văn bản tích hợp văn bản, hình ảnh, liên kết",
+        "Đường dẫn tuyệt đối có đầy đủ giao thức và tên miền",
+        "Đường dẫn tương đối xác định dựa trên thư mục hiện tại"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 10] Phát biểu nào SAI về siêu văn bản và đường dẫn liên kết?",
+      "meaning": "Tệp văn bản thuần .txt là siêu văn bản chứa liên kết",
+      "explanation": "Tệp .txt không phải là siêu văn bản."
+    },
+    {
+      "id": 241,
+      "question": "[BÀI 12 - Tạo biểu mẫu (Form)] Thuộc tính nào đặt tên tham chiếu tới giá trị dữ liệu của điều khiển?",
+      "options": [
+        "name",
+        "alt",
+        "src",
+        "target"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 12] Thuộc tính nào đặt tên tham chiếu tới giá trị dữ liệu của điều khiển?",
+      "meaning": "name",
+      "explanation": "Thuộc tính name xác định tên dữ liệu khi gửi."
+    },
+    {
+      "id": 157,
+      "question": "[BÀI 8 - Định dạng văn bản] Thẻ nào KHÔNG còn được hỗ trợ trong chuẩn HTML5 hiện đại?",
+      "options": [
+        "<font>",
+        "<strong>",
+        "<em>",
+        "<mark>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 8] Thẻ nào KHÔNG còn được hỗ trợ trong chuẩn HTML5 hiện đại?",
+      "meaning": "<font>",
+      "explanation": "HTML5 loại bỏ thẻ <font> và dùng CSS để định dạng."
+    },
+    {
+      "id": 1,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Hệ chuyên gia đầu tiên được phát triển vào thập niên 1970 nhằm hỗ trợ bác sĩ chẩn đoán nhiễm trùng máu và đề xuất thuốc kháng sinh là hệ thống nào?",
+      "options": [
+        "MYCIN",
+        "ChatGPT",
+        "AlphaGo",
+        "ELIZA"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Hệ chuyên gia đầu tiên được phát triển vào thập niên 1970 nhằm hỗ trợ bác sĩ chẩn đoán nhiễm trùng máu và đề xuất thuốc kháng sinh là hệ thống nào?",
+      "meaning": "MYCIN",
+      "explanation": "MYCIN là hệ chuyên gia nổi tiếng trong y học (thập niên 1970) hỗ trợ chẩn đoán nhiễm trùng máu và gợi ý kháng sinh."
+    },
+    {
+      "id": 155,
+      "question": "[BÀI 8 - Định dạng văn bản] Hệ màu phối hợp 3 màu cơ bản Đỏ, Xanh lá, Xanh dương là gì?",
+      "options": [
+        "Hệ màu RGB",
+        "Hệ màu CMYK",
+        "Hệ màu Grayscale",
+        "Hệ màu ASCII"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 8] Hệ màu phối hợp 3 màu cơ bản Đỏ, Xanh lá, Xanh dương là gì?",
+      "meaning": "Hệ màu RGB",
+      "explanation": "Hệ màu RGB gồm Red, Green, Blue."
+    },
+    {
+      "id": 182,
+      "question": "[BÀI 9 - Tạo danh sách, bảng] Giá trị nào KHÔNG phải kiểu đường viền (border-style) trong CSS?",
+      "options": [
+        "shadow",
+        "solid",
+        "dashed",
+        "dotted"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 9] Giá trị nào KHÔNG phải kiểu đường viền (border-style) trong CSS?",
+      "meaning": "shadow",
+      "explanation": "shadow không phải kiểu đường viền."
+    },
+    {
+      "id": 226,
+      "question": "[BÀI 11 - Chèn tệp tin đa phương tiện và khung nội tuyến] Ảnh gốc 960 × 750 pixel đặt width=\"800\" (không đặt height) thì kích thước hiển thị là bao nhiêu?",
+      "options": [
+        "800 × 625 pixel",
+        "800 × 750 pixel",
+        "800 × 800 pixel",
+        "960 × 800 pixel"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 11] Ảnh gốc 960 × 750 pixel đặt width=\"800\" (không đặt height) thì kích thước hiển thị là bao nhiêu?",
+      "meaning": "800 × 625 pixel",
+      "explanation": "Chiều cao tự tính theo tỉ lệ gốc: 750 × 800 / 960 = 625 → 800 × 625 pixel."
+    },
+    {
+      "id": 148,
+      "type": "true_false",
+      "question": "[BÀI 7 - Đúng/Sai] Đánh giá tính Đúng/Sai về các phần tử \"HTML\"",
+      "statements": [
+        {
+          "label": "a",
+          "text": "<title> nằm trong <head> và chỉ chứa văn bản thuần.",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "Thẻ <abbr> dùng để định nghĩa từ viết tắt.",
+          "answer": true
+        },
+        {
+          "label": "c",
+          "text": "Thẻ <datalist> cấm người dùng nhập giá trị khác ngoài danh sách gợi ý.",
+          "answer": false
+        },
+        {
+          "label": "d",
+          "text": "Thẻ <caption> dùng bên trong <table> để tạo tiêu đề bảng.",
+          "answer": true
+        }
+      ],
+      "pairs": [
+        {
+          "term": "[BÀI 7] <title> nằm trong <head> và chỉ chứa văn bản thuần.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 7] Thẻ <abbr> dùng để định nghĩa từ viết tắt.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 7] Thẻ <datalist> cấm người dùng nhập giá trị khác ngoài danh sách gợi ý.",
+          "meaning": "Sai"
+        },
+        {
+          "term": "[BÀI 7] Thẻ <caption> dùng bên trong <table> để tạo tiêu đề bảng.",
+          "meaning": "Đúng"
+        }
+      ],
+      "explanation": "Ý a, b, d Đúng; ý c Sai vì <datalist> vẫn cho phép tự nhập."
+    },
+    {
+      "id": 161,
+      "question": "[BÀI 8 - Định dạng văn bản] Đoạn mã nào hiển thị tiêu đề cấp 1 chữ đậm màu đỏ?",
+      "options": [
+        "<h1 style=\"color: red;\"><strong>Cảnh báo</strong></h1>",
+        "<h1 color=\"red\"><italic>Cảnh báo</italic></h1>",
+        "<p style=\"background: red;\">Cảnh báo</p>",
+        "<h6>Cảnh báo</h6>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 8] Đoạn mã nào hiển thị tiêu đề cấp 1 chữ đậm màu đỏ?",
+      "meaning": "<h1 style=\"color: red;\"><strong>Cảnh báo</strong></h1>",
+      "explanation": "<h1 style=\"color: red;\"><strong>Cảnh báo</strong></h1> tạo tiêu đề cấp 1 đậm màu đỏ."
+    },
+    {
+      "id": 77,
+      "question": "[BÀI 3 - Một số thiết bị mạng thông dụng] Loại Modem nào kết nối Internet qua đường dây mạng điện thoại công cộng?",
+      "options": [
+        "Modem quay số (Dial-up Modem)",
+        "Modem cáp quang",
+        "Modem vệ tinh",
+        "Modem 5G"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 3] Loại Modem nào kết nối Internet qua đường dây mạng điện thoại công cộng?",
+      "meaning": "Modem quay số (Dial-up Modem)",
+      "explanation": "Modem quay số (Dial-up) kết nối qua đường dây điện thoại."
+    },
+    {
+      "id": 288,
+      "type": "true_false",
+      "question": "[BÀI 14 - Đúng/Sai] Xét các nhận định sau về các thuộc tính định dạng văn bản bằng \"CSS\"",
+      "statements": [
+        {
+          "label": "a",
+          "text": "font-weight nhận normal, bold hoặc số từ 100 đến 900.",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "text-decoration: line-through; tạo đường gạch ngang giữa chữ.",
+          "answer": true
+        },
+        {
+          "label": "c",
+          "text": "Đơn vị rem tính theo cỡ chữ phần tử gốc html.",
+          "answer": true
+        },
+        {
+          "label": "d",
+          "text": "text-align: justify; dùng để thụt đầu dòng đoạn văn.",
+          "answer": false
+        }
+      ],
+      "pairs": [
+        {
+          "term": "[BÀI 14] font-weight nhận normal, bold hoặc số từ 100 đến 900.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 14] text-decoration: line-through; tạo đường gạch ngang giữa chữ.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 14] Đơn vị rem tính theo cỡ chữ phần tử gốc html.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 14] text-align: justify; dùng để thụt đầu dòng đoạn văn.",
+          "meaning": "Sai"
+        }
+      ],
+      "explanation": "Ý a, b, c Đúng; ý d Sai."
+    },
+    {
+      "id": 184,
+      "question": "[BÀI 9 - Tạo danh sách, bảng] Danh sách không thứ tự chấm tròn đặc có mục a² > b² viết thế nào?",
+      "options": [
+        "<ul style=\"list-style-type: disc;\"><li>a<sup>2</sup> &gt; b<sup>2</sup></li></ul>",
+        "<ol style=\"list-style-type: disc;\"><li>a<sub>2</sub></li></ol>",
+        "<ul><li>a^2 > b^2</li></ul>",
+        "<dl><dt>a<sup>2</sup></dt></dl>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 9] Danh sách không thứ tự chấm tròn đặc có mục a² > b² viết thế nào?",
+      "meaning": "<ul style=\"list-style-type: disc;\"><li>a<sup>2</sup> &gt; b<sup>2</sup></li></ul>",
+      "explanation": "Dùng <ul style=\"list-style-type: disc;\"> và <sup>2</sup>."
+    },
+    {
+      "id": 158,
+      "question": "[BÀI 8 - Định dạng văn bản] Thẻ nào hiển thị chữ có kích thước nhỏ hơn chữ thông thường?",
+      "options": [
+        "<small>",
+        "<strong>",
+        "<h1>",
+        "<mark>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 8] Thẻ nào hiển thị chữ có kích thước nhỏ hơn chữ thông thường?",
+      "meaning": "<small>",
+      "explanation": "Thẻ <small> hiển thị chữ nhỏ hơn."
+    },
+    {
+      "id": 39,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Sự kết hợp giữa Trí tuệ nhân tạo (AI) và Internet vạn vật (IoT) tạo thành công nghệ AIoT được ứng dụng hiệu quả trong lĩnh vực nào?",
+      "options": [
+        "Giám sát môi trường, cảnh báo thiên tai và theo dõi biến đổi khí hậu",
+        "Thay thế hoàn toàn việc trồng cây xanh",
+        "Ngăn chặn mọi trận động đất",
+        "In sách báo bằng máy in cơ học"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Sự kết hợp giữa Trí tuệ nhân tạo (AI) và Internet vạn vật (IoT) tạo thành công nghệ AIoT được ứng dụng hiệu quả trong lĩnh vực nào?",
+      "meaning": "Giám sát môi trường, cảnh báo thiên tai và theo dõi biến đổi khí hậu",
+      "explanation": "AIoT giúp giám sát môi trường, thiên tai và biến đổi khí hậu."
+    },
+    {
+      "id": 140,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Thuộc tính for của <label> khớp với id của <input> có tác dụng gì?",
+      "options": [
+        "Nhấp vào nhãn sẽ kích hoạt/chuyển tiêu điểm tới ô nhập liệu tương ứng",
+        "Đóng trình duyệt",
+        "Xóa biểu mẫu",
+        "Tải lại trang"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Thuộc tính for của <label> khớp với id của <input> có tác dụng gì?",
+      "meaning": "Nhấp vào nhãn sẽ kích hoạt/chuyển tiêu điểm tới ô nhập liệu tương ứng",
+      "explanation": "Khi nhấp vào nhãn liên kết sẽ tương tác với ô nhập liệu tương ứng."
+    },
+    {
+      "id": 274,
+      "question": "[BÀI 14 - Định dạng văn bản bằng CSS] Giá trị số của font-weight (từ 100 đến 900), giá trị nào KHÔNG hợp lệ?",
+      "options": [
+        "1000",
+        "400",
+        "700",
+        "900"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 14] Giá trị số của font-weight (từ 100 đến 900), giá trị nào KHÔNG hợp lệ?",
+      "meaning": "1000",
+      "explanation": "font-weight nhận giá trị số từ 100 đến 900, không có 1000."
+    },
+    {
+      "id": 17,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Ngoài y tế và giao thông, AI còn được ứng dụng hiệu quả trong khoa học tự nhiên để làm gì?",
+      "options": [
+        "Dự đoán thời tiết, biến đổi khí hậu và thăm dò địa chất",
+        "Thay thế hoàn toàn các định luật vật lý cơ bản",
+        "Loại bỏ hoàn toàn nhu cầu sử dụng mạng Internet",
+        "Tự động in ấn sách giáo khoa giấy"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Ngoài y tế và giao thông, AI còn được ứng dụng hiệu quả trong khoa học tự nhiên để làm gì?",
+      "meaning": "Dự đoán thời tiết, biến đổi khí hậu và thăm dò địa chất",
+      "explanation": "AI hỗ trợ dự đoán thời tiết, biến đổi khí hậu và thăm dò địa chất."
+    },
+    {
+      "id": 41,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Nguy cơ hệ thống AI bị tin tặc tấn công hoặc tạo Deepfake lừa đảo thuộc nhóm cảnh báo rủi ro nào?",
+      "options": [
+        "Rủi ro về an ninh, an toàn",
+        "Rủi ro thiếu điện lưới",
+        "Rủi ro giảm độ phân giải màn hình",
+        "Rủi ro tăng giá bàn phím"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Nguy cơ hệ thống AI bị tin tặc tấn công hoặc tạo Deepfake lừa đảo thuộc nhóm cảnh báo rủi ro nào?",
+      "meaning": "Rủi ro về an ninh, an toàn",
+      "explanation": "Tấn công hệ thống AI và Deepfake thuộc rủi ro an ninh, an toàn."
+    },
+    {
+      "id": 206,
+      "question": "[BÀI 10 - Tạo liên kết] Đoạn mã nào biến ảnh images/eiffel.jpg thành liên kết tới info.html?",
+      "options": [
+        "<a href=\"info.html\"><img src=\"images/eiffel.jpg\"></a>",
+        "<img src=\"images/eiffel.jpg\" href=\"info.html\">",
+        "<a src=\"images/eiffel.jpg\" href=\"info.html\"></a>",
+        "<link href=\"info.html\"><img src=\"images/eiffel.jpg\"></link>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 10] Đoạn mã nào biến ảnh images/eiffel.jpg thành liên kết tới info.html?",
+      "meaning": "<a href=\"info.html\"><img src=\"images/eiffel.jpg\"></a>",
+      "explanation": "Lồng <img> trong <a href=\"info.html\">...</a> tạo liên kết hình ảnh."
+    },
+    {
+      "id": 245,
+      "question": "[BÀI 12 - Tạo biểu mẫu (Form)] Thuộc tính nào yêu cầu người dùng bắt buộc phải nhập dữ liệu?",
+      "options": [
+        "required",
+        "readonly",
+        "disabled",
+        "checked"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 12] Thuộc tính nào yêu cầu người dùng bắt buộc phải nhập dữ liệu?",
+      "meaning": "required",
+      "explanation": "Thuộc tính required yêu cầu bắt buộc nhập."
+    },
+    {
+      "id": 223,
+      "question": "[BÀI 11 - Chèn tệp tin đa phương tiện và khung nội tuyến] Trong <audio> hoặc <video>, thẻ nào khai báo nhiều nguồn định dạng dự phòng?",
+      "options": [
+        "<source>",
+        "<option>",
+        "<param>",
+        "<track>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 11] Trong <audio> hoặc <video>, thẻ nào khai báo nhiều nguồn định dạng dự phòng?",
+      "meaning": "<source>",
+      "explanation": "Thẻ <source> khai báo các nguồn định dạng khác nhau."
+    },
+    {
+      "id": 125,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Phát biểu nào SAI về <!DOCTYPE html> và phần tử HTML?",
+      "options": [
+        "<!DOCTYPE html> là phần tử HTML có thẻ đóng </!DOCTYPE>",
+        "<!DOCTYPE html> khai báo chuẩn HTML5",
+        "<html> là phần tử gốc của tài liệu HTML",
+        "<head> chứa thông tin mô tả như <title>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Phát biểu nào SAI về <!DOCTYPE html> và phần tử HTML?",
+      "meaning": "<!DOCTYPE html> là phần tử HTML có thẻ đóng </!DOCTYPE>",
+      "explanation": "<!DOCTYPE html> là khai báo phiên bản HTML5, không có thẻ đóng."
+    },
+    {
+      "id": 36,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Hệ thống camera an ninh tự động phát hiện người lạ đột nhập và nhận diện biển số xe ứng dụng công nghệ nào của AI?",
+      "options": [
+        "Nhận dạng hình ảnh và video (Thị giác máy tính)",
+        "Dịch thuật văn bản tự động",
+        "Mô phỏng cấu trúc phân tử hóa học",
+        "Sáng tác nhạc giao hưởng"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Hệ thống camera an ninh tự động phát hiện người lạ đột nhập và nhận diện biển số xe ứng dụng công nghệ nào của AI?",
+      "meaning": "Nhận dạng hình ảnh và video (Thị giác máy tính)",
+      "explanation": "Camera thông minh dùng AI nhận dạng hình ảnh và video."
+    },
+    {
+      "id": 136,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Thẻ nào định nghĩa từ viết tắt trong HTML?",
+      "options": [
+        "<abbr>",
+        "<address>",
+        "<aside>",
+        "<area>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Thẻ nào định nghĩa từ viết tắt trong HTML?",
+      "meaning": "<abbr>",
+      "explanation": "Thẻ <abbr> định nghĩa từ viết tắt."
+    },
+    {
+      "id": 142,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Sự khác nhau giữa <ul> và <ol> là gì?",
+      "options": [
+        "<ul> không có thứ tự, <ol> có thứ tự",
+        "<ul> là bảng, <ol> là biểu mẫu",
+        "<ul> chèn ảnh, <ol> chèn nhạc",
+        "Giống nhau hoàn toàn"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Sự khác nhau giữa <ul> và <ol> là gì?",
+      "meaning": "<ul> không có thứ tự, <ol> có thứ tự",
+      "explanation": "<ul> không thứ tự, <ol> có thứ tự."
+    },
+    {
+      "id": 11,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Tính năng ra lệnh bằng giọng nói để tìm kiếm thông tin, đặt báo thức hoặc gọi điện trên điện thoại thông minh thuộc nhóm ứng dụng nào của AI?",
+      "options": [
+        "Trợ lí ảo (Virtual Assistant)",
+        "Hệ thống điều khiển lò phản ứng hạt nhân",
+        "Phần mềm nén tệp tin truyền thống",
+        "Trình biên dịch ngôn ngữ máy"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Tính năng ra lệnh bằng giọng nói để tìm kiếm thông tin, đặt báo thức hoặc gọi điện trên điện thoại thông minh thuộc nhóm ứng dụng nào của AI?",
+      "meaning": "Trợ lí ảo (Virtual Assistant)",
+      "explanation": "Trợ lí ảo nhận diện giọng nói và ngôn ngữ tự nhiên để hỗ trợ người dùng."
+    },
+    {
+      "id": 164,
+      "question": "[BÀI 8 - Định dạng văn bản] Thẻ nào dùng để gạch chân văn bản?",
+      "options": [
+        "<u>",
+        "<s>",
+        "<del>",
+        "<pre>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 8] Thẻ nào dùng để gạch chân văn bản?",
+      "meaning": "<u>",
+      "explanation": "Thẻ <u> gạch chân văn bản."
+    },
+    {
+      "id": 53,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] Để cập nhật kiến thức mới, hệ thống AI hiện đại thường làm gì?",
+      "options": [
+        "Cập nhật dữ liệu định kỳ và kết hợp tìm kiếm thông tin thời gian thực",
+        "Cấm hỏi sự kiện sau năm 2020",
+        "Xóa bộ nhớ máy chủ mỗi ngày",
+        "Chỉ trả lời lịch sử cổ đại"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] Để cập nhật kiến thức mới, hệ thống AI hiện đại thường làm gì?",
+      "meaning": "Cập nhật dữ liệu định kỳ và kết hợp tìm kiếm thông tin thời gian thực",
+      "explanation": "Cập nhật định kỳ và kết hợp tìm kiếm trực tuyến giúp AI có thông tin mới hơn."
+    },
+    {
+      "id": 129,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Tên thẻ HTML được đặt trong cặp ký hiệu nào?",
+      "options": [
+        "< và >",
+        "[ và ]",
+        "{ và }",
+        "( và )"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Tên thẻ HTML được đặt trong cặp ký hiệu nào?",
+      "meaning": "< và >",
+      "explanation": "Thẻ HTML được đặt trong cặp dấu < và >."
+    },
+    {
+      "id": 120,
+      "type": "true_false",
+      "question": "[BÀI 6 - Đúng/Sai] Đánh giá tính Đúng/Sai về hành vi trên không gian mạng",
+      "statements": [
+        {
+          "label": "a",
+          "text": "Không gian mạng giúp kết nối và giao tiếp mọi lúc, mọi nơi.",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "Tự ý đăng ảnh riêng tư của người khác khi chưa xin phép là thiếu tôn trọng.",
+          "answer": true
+        },
+        {
+          "label": "c",
+          "text": "Người nghiện game thường cởi mở và rất thích giao tiếp ngoài đời thực.",
+          "answer": false
+        },
+        {
+          "label": "d",
+          "text": "Khi thấy tin giả trên mạng xã hội, ta nên dùng chức năng Báo cáo (Report).",
+          "answer": true
+        }
+      ],
+      "pairs": [
+        {
+          "term": "[BÀI 6] Không gian mạng giúp kết nối và giao tiếp mọi lúc, mọi nơi.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 6] Tự ý đăng ảnh riêng tư của người khác khi chưa xin phép là thiếu tôn trọng.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 6] Người nghiện game thường cởi mở và rất thích giao tiếp ngoài đời thực.",
+          "meaning": "Sai"
+        },
+        {
+          "term": "[BÀI 6] Khi thấy tin giả trên mạng xã hội, ta nên dùng chức năng Báo cáo (Report).",
+          "meaning": "Đúng"
+        }
+      ],
+      "explanation": "Ý a, b, d Đúng; ý c Sai vì người nghiện game thường dễ cáu gắt, lầm lì."
+    },
+    {
+      "id": 219,
+      "question": "[BÀI 11 - Chèn tệp tin đa phương tiện và khung nội tuyến] Giá trị số trên thuộc tính width và height của thẻ HTML mặc định tính theo đơn vị gì?",
+      "options": [
+        "Pixel (px)",
+        "Centimét (cm)",
+        "Mét (m)",
+        "Phần trăm (%)"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 11] Giá trị số trên thuộc tính width và height của thẻ HTML mặc định tính theo đơn vị gì?",
+      "meaning": "Pixel (px)",
+      "explanation": "Mặc định tính theo pixel (px)."
+    },
+    {
+      "id": 261,
+      "question": "[BÀI 13 - Khái niệm, vai trò của CSS] Mẫu định dạng CSS nào căn giữa tiêu đề <h1>?",
+      "options": [
+        "h1 { text-align: center; }",
+        "h1 { \"align\": center; }",
+        "h1 ( text-align: center; )",
+        "<h1 { \"center\": text; }>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 13] Mẫu định dạng CSS nào căn giữa tiêu đề <h1>?",
+      "meaning": "h1 { text-align: center; }",
+      "explanation": "h1 { text-align: center; } căn giữa tiêu đề h1."
+    },
+    {
+      "id": 205,
+      "question": "[BÀI 10 - Tạo liên kết] Để tạo liên kết nội bộ đến một phần trong trang, phần tử đích cần thuộc tính gì?",
+      "options": [
+        "Thuộc tính id",
+        "Thuộc tính href",
+        "Thuộc tính src",
+        "Thuộc tính alt"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 10] Để tạo liên kết nội bộ đến một phần trong trang, phần tử đích cần thuộc tính gì?",
+      "meaning": "Thuộc tính id",
+      "explanation": "Phần tử đích cần có thuộc tính id."
+    },
+    {
+      "id": 85,
+      "question": "[BÀI 3 - Một số thiết bị mạng thông dụng] Chức năng cơ bản của Switch trong mạng văn phòng là gì?",
+      "options": [
+        "Kết nối các thiết bị trong cùng mạng LAN",
+        "Đổi tín hiệu quang sang vệ tinh",
+        "Soạn thảo HTML",
+        "Cung cấp điện xoay chiều"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 3] Chức năng cơ bản của Switch trong mạng văn phòng là gì?",
+      "meaning": "Kết nối các thiết bị trong cùng mạng LAN",
+      "explanation": "Switch kết nối các thiết bị trong cùng mạng LAN."
+    },
+    {
+      "id": 113,
+      "question": "[BÀI 6 - Giao tiếp và ứng xử trong không gian mạng] Hậu quả của việc nghiện mạng xã hội và game kéo dài là gì?",
+      "options": [
+        "Suy giảm sức khỏe thể chất, tinh thần và kết quả học tập",
+        "Tăng chiều cao vượt trội",
+        "Tăng trí nhớ dài hạn",
+        "Tiết kiệm mọi chi phí"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 6] Hậu quả của việc nghiện mạng xã hội và game kéo dài là gì?",
+      "meaning": "Suy giảm sức khỏe thể chất, tinh thần và kết quả học tập",
+      "explanation": "Nghiện không gian mạng gây hại sức khỏe và học tập."
+    },
+    {
+      "id": 130,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Cú pháp nào tạo chú thích trong mã HTML?",
+      "options": [
+        "<!-- Nội dung -->",
+        "// Nội dung",
+        "/* Nội dung */",
+        "# Nội dung"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Cú pháp nào tạo chú thích trong mã HTML?",
+      "meaning": "<!-- Nội dung -->",
+      "explanation": "Chú thích HTML viết trong <!-- ... -->."
+    },
+    {
+      "id": 281,
+      "question": "[BÀI 14 - Định dạng văn bản bằng CSS] Thuộc tính nào đặt kiểu chữ nghiêng (italic)?",
+      "options": [
+        "font-style",
+        "font-weight",
+        "font-size",
+        "text-indent"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 14] Thuộc tính nào đặt kiểu chữ nghiêng (italic)?",
+      "meaning": "font-style",
+      "explanation": "font-style quy định kiểu chữ nghiêng/thẳng."
+    },
+    {
+      "id": 16,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Ứng dụng nào sau đây KHÔNG thuộc nhóm ứng dụng AI trong lĩnh vực sản xuất công nghiệp?",
+      "options": [
+        "Hệ thống điều phối lộ trình điều trị bệnh nhân ung thư trong bệnh viện",
+        "Robot tự động hàn và lắp ráp linh kiện trên dây chuyền ô tô",
+        "Hệ thống thị giác máy tính phát hiện sản phẩm lỗi trên băng chuyền",
+        "Hệ thống dự báo bảo trì máy móc trong nhà máy thông minh"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Ứng dụng nào sau đây KHÔNG thuộc nhóm ứng dụng AI trong lĩnh vực sản xuất công nghiệp?",
+      "meaning": "Hệ thống điều phối lộ trình điều trị bệnh nhân ung thư trong bệnh viện",
+      "explanation": "Điều phối điều trị bệnh nhân thuộc lĩnh vực Y tế, không phải sản xuất công nghiệp."
+    },
+    {
+      "id": 257,
+      "question": "[BÀI 13 - Khái niệm, vai trò của CSS] Trong thiết kế web bằng CSS, 1px tương đương bao nhiêu cm?",
+      "options": [
+        "2,54 / 96 cm",
+        "1 cm",
+        "10 cm",
+        "2,54 cm"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 13] Trong thiết kế web bằng CSS, 1px tương đương bao nhiêu cm?",
+      "meaning": "2,54 / 96 cm",
+      "explanation": "1px = 2,54 / 96 cm."
+    },
+    {
+      "id": 256,
+      "question": "[BÀI 13 - Khái niệm, vai trò của CSS] Để viết CSS trực tiếp trong tài liệu HTML, ta đặt quy tắc CSS trong cặp thẻ nào ở <head>?",
+      "options": [
+        "<style>...</style>",
+        "<script>...</script>",
+        "<css>...</css>",
+        "<design>...</design>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 13] Để viết CSS trực tiếp trong tài liệu HTML, ta đặt quy tắc CSS trong cặp thẻ nào ở <head>?",
+      "meaning": "<style>...</style>",
+      "explanation": "Dùng cặp thẻ style trong <head> để khai báo CSS trong."
+    },
+    {
+      "id": 262,
+      "question": "[BÀI 13 - Khái niệm, vai trò của CSS] Quy tắc nào đặt màu chữ nâu (brown) và cỡ chữ 12px cho <p>?",
+      "options": [
+        "p { \"color\": brown; font-size: 12px; }",
+        "p { font-color: brown; \"size\": 12px; }",
+        "p { \"background\": brown; text-size: 12px; }",
+        "<p> \"color\": brown; </p>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 13] Quy tắc nào đặt màu chữ nâu (brown) và cỡ chữ 12px cho <p>?",
+      "meaning": "p { \"color\": brown; font-size: 12px; }",
+      "explanation": "p { \"color\": brown; font-size: 12px; } là cú pháp đúng."
+    },
+    {
+      "id": 259,
+      "question": "[BÀI 13 - Khái niệm, vai trò của CSS] Cách nào KHÔNG phải cách thiết lập CSS?",
+      "options": [
+        "CSS ngoại tuyến",
+        "CSS trong",
+        "CSS ngoài",
+        "CSS nội tuyến"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 13] Cách nào KHÔNG phải cách thiết lập CSS?",
+      "meaning": "CSS ngoại tuyến",
+      "explanation": "Không có khái niệm CSS ngoại tuyến."
+    },
+    {
+      "id": 203,
+      "question": "[BÀI 10 - Tạo liên kết] Đoạn mã nào tạo liên kết \"Google\" tới https://www.google.com/?",
+      "options": [
+        "<a href=\"https://www.google.com/\">Google</a>",
+        "<a src=\"https://www.google.com/\">Google</a>",
+        "<link href=\"https://www.google.com/\">Google</link>",
+        "<a url=\"https://www.google.com/\">Google</a>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 10] Đoạn mã nào tạo liên kết \"Google\" tới https://www.google.com/?",
+      "meaning": "<a href=\"https://www.google.com/\">Google</a>",
+      "explanation": "<a href=\"https://www.google.com/\">Google</a> là cú pháp đúng."
+    },
+    {
+      "id": 238,
+      "question": "[BÀI 12 - Tạo biểu mẫu (Form)] Phần tử nào xác định các vùng nhập dữ liệu khác nhau qua type?",
+      "options": [
+        "<input>",
+        "<caption>",
+        "<iframe>",
+        "<blockquote>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 12] Phần tử nào xác định các vùng nhập dữ liệu khác nhau qua type?",
+      "meaning": "<input>",
+      "explanation": "<input> xác định vùng nhập liệu theo type."
+    },
+    {
+      "id": 5,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Sự kiện nào sau đây được coi là cột mốc khai sinh chính thức của thuật ngữ và ngành Trí tuệ nhân tạo (AI) vào năm 1956?",
+      "options": [
+        "Hội thảo Dartmouth do John McCarthy tổ chức",
+        "Alan Turing công bố Phép thử Turing",
+        "Máy tính Deep Blue đánh bại vua cờ Garri Kasparov",
+        "OpenAI phát hành công cụ ChatGPT"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Sự kiện nào sau đây được coi là cột mốc khai sinh chính thức của thuật ngữ và ngành Trí tuệ nhân tạo (AI) vào năm 1956?",
+      "meaning": "Hội thảo Dartmouth do John McCarthy tổ chức",
+      "explanation": "Hội thảo Dartmouth năm 1956 là cột mốc khai sinh chính thức của Trí tuệ nhân tạo."
+    },
+    {
+      "id": 115,
+      "question": "[BÀI 6 - Giao tiếp và ứng xử trong không gian mạng] Khi thấy tin giả trên Facebook, người dùng nên làm gì?",
+      "options": [
+        "Báo cáo (Report) bài viết/tin giả và không chia sẻ",
+        "Chia sẻ về trang cá nhân",
+        "Bình luận khen ngợi",
+        "Đăng lại lên nhiều nhóm"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 6] Khi thấy tin giả trên Facebook, người dùng nên làm gì?",
+      "meaning": "Báo cáo (Report) bài viết/tin giả và không chia sẻ",
+      "explanation": "Báo cáo tin giả và không chia sẻ giúp ngăn thông tin sai lệch."
+    },
+    {
+      "id": 56,
+      "question": "[BÀI 2 - AI trong khoa học và đời sống] AlphaGo của Google DeepMind đã chiến thắng nhà vô địch ở môn nào?",
+      "options": [
+        "Cờ vây",
+        "Cờ tướng",
+        "Bóng đá robot",
+        "Đua xe"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 2] AlphaGo của Google DeepMind đã chiến thắng nhà vô địch ở môn nào?",
+      "meaning": "Cờ vây",
+      "explanation": "AlphaGo nổi tiếng với chiến thắng ở môn cờ vây."
+    },
+    {
+      "id": 9,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Xét theo phạm vi năng lực, Trí tuệ nhân tạo (AI) được phân chia thành mấy loại chính?",
+      "options": [
+        "2 loại: AI hẹp (AI yếu) và AI tổng quát (AI mạnh)",
+        "3 loại: AI cơ bản, AI trung cấp và AI cao cấp",
+        "4 loại: AI văn bản, AI hình ảnh, AI âm thanh và AI video",
+        "5 loại tương ứng với 5 giác quan của con người"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Xét theo phạm vi năng lực, Trí tuệ nhân tạo (AI) được phân chia thành mấy loại chính?",
+      "meaning": "2 loại: AI hẹp (AI yếu) và AI tổng quát (AI mạnh)",
+      "explanation": "AI được phân thành 2 loại: AI hẹp (AI yếu) và AI tổng quát (AI mạnh)."
+    },
+    {
+      "id": 13,
+      "question": "[BÀI 1 - Làm quen với Trí tuệ nhân tạo] Trong y học hiện đại, AI hỗ trợ bác sĩ phân tích loại hình ảnh chẩn đoán sọ não nào để phát hiện sớm khối u hoặc đột quỵ?",
+      "options": [
+        "Ảnh chụp cắt lớp vi tính (CT) và cộng hưởng từ (MRI)",
+        "Ảnh chụp màn hình điện thoại",
+        "Ảnh vệ tinh dự báo bão biển",
+        "Ảnh bản đồ địa chính khu dân cư"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 1] Trong y học hiện đại, AI hỗ trợ bác sĩ phân tích loại hình ảnh chẩn đoán sọ não nào để phát hiện sớm khối u hoặc đột quỵ?",
+      "meaning": "Ảnh chụp cắt lớp vi tính (CT) và cộng hưởng từ (MRI)",
+      "explanation": "AI hỗ trợ phân tích ảnh CT và MRI sọ não trong y tế."
+    },
+    {
+      "id": 204,
+      "question": "[BÀI 10 - Tạo liên kết] Liên kết tới project/product.html từ thư mục gốc viết thế nào?",
+      "options": [
+        "<a href=\"project/product.html\">Product List</a>",
+        "<a href=\"../project/product.html\">Product List</a>",
+        "<a href=\"product.html/project\">Product List</a>",
+        "<a href=\"#project/product.html\">Product List</a>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 10] Liên kết tới project/product.html từ thư mục gốc viết thế nào?",
+      "meaning": "<a href=\"project/product.html\">Product List</a>",
+      "explanation": "Đường dẫn vào thư mục con là project/product.html."
+    },
+    {
+      "id": 246,
+      "type": "true_false",
+      "question": "[BÀI 12 - Đúng/Sai] Xét các nhận định sau về các phần tử và thuộc tính của biểu mẫu (Form) \"HTML\"",
+      "statements": [
+        {
+          "label": "a",
+          "text": "Cặp <form>...</form> tạo biểu mẫu.",
+          "answer": true
+        },
+        {
+          "label": "b",
+          "text": "Các <input type=\"radio\"> cùng name cho phép chọn 1 phương án.",
+          "answer": true
+        },
+        {
+          "label": "c",
+          "text": "Thuộc tính required dùng để vô hiệu hóa không cho gõ chữ.",
+          "answer": false
+        },
+        {
+          "label": "d",
+          "text": "Thẻ <textarea> tạo vùng nhập văn bản nhiều dòng.",
+          "answer": true
+        }
+      ],
+      "pairs": [
+        {
+          "term": "[BÀI 12] Cặp <form>...</form> tạo biểu mẫu.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 12] Các <input type=\"radio\"> cùng name cho phép chọn 1 phương án.",
+          "meaning": "Đúng"
+        },
+        {
+          "term": "[BÀI 12] Thuộc tính required dùng để vô hiệu hóa không cho gõ chữ.",
+          "meaning": "Sai"
+        },
+        {
+          "term": "[BÀI 12] Thẻ <textarea> tạo vùng nhập văn bản nhiều dòng.",
+          "meaning": "Đúng"
+        }
+      ],
+      "explanation": "Ý a, b, d Đúng; ý c Sai."
+    },
+    {
+      "id": 100,
+      "question": "[BÀI 6 - Giao tiếp và ứng xử trong không gian mạng] Phương tiện nào KHÔNG phải công cụ giao tiếp trong không gian mạng?",
+      "options": [
+        "Thư viết tay gửi qua bưu điện truyền thống",
+        "Thư điện tử (Email)",
+        "Mạng xã hội",
+        "Diễn đàn trực tuyến"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 6] Phương tiện nào KHÔNG phải công cụ giao tiếp trong không gian mạng?",
+      "meaning": "Thư viết tay gửi qua bưu điện truyền thống",
+      "explanation": "Thư giấy gửi bưu điện là giao tiếp truyền thống ngoài không gian mạng."
+    },
+    {
+      "id": 260,
+      "question": "[BÀI 13 - Khái niệm, vai trò của CSS] Trong quy tắc CSS, phần nằm trong cặp ngoặc nhọn { ... } gọi là gì?",
+      "options": [
+        "Vùng mô tả",
+        "Bộ chọn toàn cục",
+        "Liên kết ngoài",
+        "Phần tử gốc"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 13] Trong quy tắc CSS, phần nằm trong cặp ngoặc nhọn { ... } gọi là gì?",
+      "meaning": "Vùng mô tả",
+      "explanation": "Phần trong { ... } là Vùng mô tả."
+    },
+    {
+      "id": 179,
+      "question": "[BÀI 9 - Tạo danh sách, bảng] Thuộc tính list-style-type trên <ul> nhận giá trị nào?",
+      "options": [
+        "disc, circle, square, none",
+        "1, A, I, i",
+        "colspan, rowspan",
+        "bold, italic"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 9] Thuộc tính list-style-type trên <ul> nhận giá trị nào?",
+      "meaning": "disc, circle, square, none",
+      "explanation": "list-style-type nhận các giá trị disc, circle, square, none."
+    },
+    {
+      "id": 141,
+      "question": "[BÀI 7 - HTML và cấu trúc trang web] Thẻ nào cung cấp danh sách gợi ý cho ô nhập liệu nhưng vẫn cho nhập giá trị mới?",
+      "options": [
+        "<datalist>",
+        "<fieldset>",
+        "<optgroup>",
+        "<output>"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 7] Thẻ nào cung cấp danh sách gợi ý cho ô nhập liệu nhưng vẫn cho nhập giá trị mới?",
+      "meaning": "<datalist>",
+      "explanation": "Thẻ <datalist> cung cấp danh sách giá trị gợi ý."
+    },
+    {
+      "id": 68,
+      "question": "[BÀI 3 - Một số thiết bị mạng thông dụng] Thiết bị mạng nào thiết lập kênh truyền tạm thời trực tiếp giữa cổng gửi và cổng nhận dựa trên địa chỉ MAC?",
+      "options": [
+        "Switch (Bộ chuyển mạch)",
+        "Hub (Bộ tập trung)",
+        "Repeater (Bộ lặp tín hiệu)",
+        "Cáp đồng trục"
+      ],
+      "answerIndex": 0,
+      "term": "[BÀI 3] Thiết bị mạng nào thiết lập kênh truyền tạm thời trực tiếp giữa cổng gửi và cổng nhận dựa trên địa chỉ MAC?",
+      "meaning": "Switch (Bộ chuyển mạch)",
+      "explanation": "Switch thiết lập kênh truyền tạm thời giữa cổng gửi và cổng nhận."
+    }
+  ]
+}
